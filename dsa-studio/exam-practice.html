@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DSA Visual Studio — Cấu trúc Dữ liệu &amp; Giải thuật (HCMUT CO2003)</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Merriweather:wght@400;700&family=Patrick+Hand&display=swap">
+</head>
+<body data-default-tab="exam" data-default-subtab="complexity" data-style="modern" data-palette="midnight" data-font="sans" data-fontsize="md">
+
+  <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+  <header class="app-header">
+    <a class="brand" href="index.html">
+      <div class="brand-icon">DS</div>
+      <div>
+        <div class="brand-title">DSA Visual Studio</div>
+        <div class="brand-sub">Ôn thi cuối kỳ toàn diện • CO2003 (L.O.1 → L.O.4)</div>
+      </div>
+    </a>
+
+    <nav class="main-tabs" aria-label="Main Tabs">
+      <button class="main-tab-btn active" data-main-tab="theory">🧠 Lý thuyết &amp; Mô phỏng (9 Phân hệ)</button>
+      <button class="main-tab-btn" data-main-tab="exam">📝 Đề thi &amp; Quiz + Trực quan</button>
+      <button class="main-tab-btn" data-main-tab="gemini">✨ Gia sư Gemini AI</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn btn-primary btn-sm" id="teach-open-header-btn" title="Mở Phòng Giảng dạy Chi tiết toàn màn hình (Từ gốc tới ngọn + Code C++ + Mô phỏng từng bước)">🎓 Bài giảng</button>
+      <button class="btn btn-amber btn-sm" id="dsa-ref-open-btn" title="Mở Sổ tra cứu Big-O, Khuôn mẫu C++ &amp; Công thức DSA (mở được từ mọi tab)">📋 Tra cứu DSA</button>
+      <div class="theme-studio-wrap">
+        <button class="btn btn-sm" id="theme-studio-btn" title="Tùy biến Phong cách (Hoạt hình, Tranh vẽ, Minimalism, Technical), Bảng màu &amp; Font chữ">🎨 Giao diện</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HEADER APPEARANCE & THEME STUDIO PANEL ==================== -->
+  <div class="theme-studio-panel" id="theme-studio-panel" role="dialog" aria-label="Tùy biến Giao diện, Màu sắc &amp; Font chữ">
+    <div class="ts-header">
+      <strong style="font-size:13.5px;color:var(--cyan)">🎨 Studio Tùy biến Giao diện</strong>
+      <div class="flex items-center gap-2">
+        <button class="btn btn-sm" id="ts-reset-btn" title="Khôi phục giao diện mặc định">↺ Mặc định</button>
+        <button class="btn btn-sm btn-rose" id="ts-close-btn" title="Đóng (Esc)">✕</button>
+      </div>
+    </div>
+
+    <div class="ts-group">
+      <div class="ts-label"><span>✨ Combo nhanh (1 chạm đổi trọn bộ)</span></div>
+      <div class="ts-presets-row" id="ts-presets-row"></div>
+    </div>
+
+    <div class="ts-group">
+      <div class="ts-label"><span>🖼 Phong cách Hiển thị</span><span id="ts-style-cur" style="color:var(--cyan)"></span></div>
+      <div class="ts-grid-styles" id="ts-styles-grid"></div>
+    </div>
+
+    <div class="ts-group">
+      <div class="ts-label"><span>🎨 Bảng Màu (4 Tối • 4 Sáng)</span><span id="ts-palette-cur" style="color:var(--cyan)"></span></div>
+      <div class="ts-grid-palettes" id="ts-palettes-grid"></div>
+    </div>
+
+    <div class="ts-group">
+      <div class="ts-label"><span>🔤 Bộ Font chữ (Hỗ trợ Tiếng Việt)</span></div>
+      <div class="ts-grid-fonts" id="ts-fonts-grid"></div>
+    </div>
+
+    <div class="ts-group">
+      <div class="ts-label"><span>🔎 Cỡ chữ Hiển thị</span></div>
+      <div class="ts-size-row" id="ts-size-row">
+        <button class="ts-size-btn" data-ts-size="sm">A- Nhỏ</button>
+        <button class="ts-size-btn active" data-ts-size="md">A Chuẩn</button>
+        <button class="ts-size-btn" data-ts-size="lg">A+ Lớn</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="app-main">
+
+    <!-- ====================================================================
+         TAB 1: LÝ THUYẾT & 9 PHÂN HỆ MÔ PHỎNG TRỰC QUAN TOÀN DIỆN DSA
+         ==================================================================== -->
+    <section id="tab-theory" class="tab-panel active">
+      <div class="sub-nav">
+        <button class="sub-tab-btn active" data-sub-tab="complexity">⏱ 1. Độ phức tạp &amp; Đệ quy</button>
+        <button class="sub-tab-btn" data-sub-tab="linear">🔗 2. List, Stack &amp; Queue</button>
+        <button class="sub-tab-btn" data-sub-tab="sorting">📊 3. Sắp xếp (Sorting)</button>
+        <button class="sub-tab-btn" data-sub-tab="hashing">🔍 4. Tìm kiếm &amp; Bảng Băm</button>
+        <button class="sub-tab-btn" data-sub-tab="bst">🌲 5. Cây Nhị phân &amp; BST</button>
+        <button class="sub-tab-btn" data-sub-tab="avl-splay">⚖ 6. Cây AVL &amp; Splay</button>
+        <button class="sub-tab-btn" data-sub-tab="btree">🗂 7. Cây B-Tree</button>
+        <button class="sub-tab-btn" data-sub-tab="heap">🏔 8. Heap &amp; PQ</button>
+        <button class="sub-tab-btn" data-sub-tab="graph">🕸 9. Đồ thị (Graph)</button>
+      </div>
+
+      <!-- Collapsible Theory Handbook Banner (Opens Left Slide-Over Drawer for active sub-tab) -->
+      <div class="theory-handbook-bar" id="theory-handbook-bar">
+        <div class="theory-handbook-info">
+          <span class="badge badge-emerald">📖 Sổ tay Lý thuyết</span>
+          <strong id="theory-bar-title">Độ phức tạp &amp; Đệ quy (Ch1–3)</strong>
+          <span class="text-muted text-sm" id="theory-bar-stats">• 5 dạng bài tập &amp; ví dụ • 20 câu thực chiến</span>
+        </div>
+        <div class="theory-handbook-actions">
+          <button class="btn btn-primary btn-sm" id="teach-open-lab-bar-btn" title="Mở Bài giảng chi tiết toàn màn hình từ gốc tới ngọn cho chương này">🎓 Bài giảng chi tiết (Toàn màn hình)</button>
+          <button class="btn btn-emerald btn-sm" data-open-theory-drawer="theory">📚 Sổ tay Lý thuyết</button>
+          <button class="btn btn-sm" data-open-theory-drawer="formulas">📐 Công thức</button>
+          <button class="btn btn-sm" data-open-theory-drawer="exercises">📝 Dạng bài</button>
+        </div>
+      </div>
+
+      <!-- -------- SUB-TAB 1.1: COMPLEXITY & RECURSION -------- -->
+      <div id="sub-complexity" class="sub-panel active">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header"><div class="card-title">⚙ Phân tích Độ phức tạp &amp; Đệ quy (L.O.1)</div></div>
+            <label class="text-sm text-muted">Chọn bài mẫu từ Đề thi &amp; Quiz HCMUT:</label>
+            <select id="cx-preset-select" class="w-full mt-2 mb-3"></select>
+
+            <label class="text-sm text-muted">Chế độ phân tích:</label>
+            <select id="cx-mode-select" class="w-full mt-2 mb-3">
+              <option value="recursion">🌳 Cây gọi Đệ quy &amp; Đếm lời gọi (Recursion Tree)</option>
+              <option value="loop">🔁 Đếm số phép toán Vòng lặp &amp; Big-O</option>
+              <option value="master">📐 Định lý Thợ (Master Theorem) &amp; Truy hồi</option>
+              <option value="bigo-rank">📈 So sánh Tốc độ tăng Big-O &amp; Đo thực nghiệm</option>
+            </select>
+
+            <div class="grid-2-compact mb-3">
+              <div><label class="text-sm text-muted">Tham số N / Đầu vào:</label><input type="number" id="cx-n-input" value="5" min="1" max="100000" class="w-full"></div>
+              <div><label class="text-sm text-muted">Tham số phụ (k / y / b):</label><input type="number" id="cx-k-input" value="2" min="1" max="1000" class="w-full"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-primary" id="cx-run-btn" style="flex:1 0 auto">▶ Phân tích &amp; Mô phỏng</button>
+            </div>
+
+            <div class="callout">
+              <strong>Quy tắc Big-O nhanh (CO2003):</strong><br>
+              <code>O(1) &lt; O(log n) &lt; O(√n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ) &lt; O(n!)</code><br>
+              • Vòng lặp nhân/chia hằng số <code>k</code>: <code>O(log_k n)</code>.<br>
+              • Vòng lặp <code>i = n; i &gt; 0; i /= 2</code> lồng <code>j = 0..i</code>: tổng <code>n + n/2 + n/4 + ... = 2n ⇒ O(n)</code>!
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">📈 Kết quả Trực quan &amp; Cây gọi Đệ quy</div></div>
+            <div class="metrics-row" id="cx-metrics"></div>
+            <div class="wt-split">
+              <div id="cx-visual-output"></div>
+              <div id="cx-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- SUB-TAB 1.2: LINKED LIST, STACK & QUEUE -------- -->
+      <div id="sub-linear" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header"><div class="card-title">⚙ Danh sách Liên kết, Stack &amp; Circular Queue</div></div>
+            <label class="text-sm text-muted">Chọn bài mẫu từ Đề thi HCMUT:</label>
+            <select id="lin-preset-select" class="w-full mt-2 mb-3"></select>
+
+            <label class="text-sm text-muted">Cấu trúc &amp; Bài toán mô phỏng:</label>
+            <select id="lin-mode-select" class="w-full mt-2 mb-3">
+              <option value="infix-postfix">📚 Stack: Chuyển Trung tố → Hậu tố (Infix → Postfix)</option>
+              <option value="eval-prefix">🧮 Stack: Tính giá trị Biểu thức Tiền tố / Hậu tố</option>
+              <option value="brackets">🧩 Stack: Kiểm tra Ngoặc hợp lệ &amp; Max Stack</option>
+              <option value="circular-queue">🔄 Hàng đợi vòng (Circular Queue: front / rear)</option>
+              <option value="linked-list">🔗 Danh sách liên kết (Đơn / Đôi: Thao tác &amp; Con trỏ)</option>
+            </select>
+
+            <label class="text-sm text-muted" id="lin-input-label">Biểu thức / Dữ liệu đầu vào:</label>
+            <input type="text" id="lin-input" value="4 + 3 * (6 * 3 - 12)" class="w-full mt-2 mb-2 mono">
+
+            <label class="text-sm text-muted" id="lin-param-label">Tham số bổ sung (VD: kích thước mảng / chuỗi lệnh):</label>
+            <input type="text" id="lin-param" value="" class="w-full mt-2 mb-3 mono" placeholder="Tùy chọn theo chế độ...">
+
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <button class="btn btn-primary" id="lin-run-btn" style="flex:1 0 auto">▶ Nạp &amp; Chạy</button>
+              <button class="btn btn-emerald btn-sm" id="lin-play-btn">▶ Tự chạy</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <button class="btn btn-sm" id="lin-prev-btn">◀ Bước trước</button>
+              <span class="badge badge-cyan" id="lin-step-badge" style="padding:5px 10px">Bước 1 / 1</span>
+              <button class="btn btn-sm" id="lin-next-btn">Bước sau ▶</button>
+            </div>
+
+            <div class="callout callout-emerald">
+              <strong>Lưu ý đi thi Stack &amp; Queue:</strong><br>
+              • Độ ưu tiên toán tử: <code>^</code> (liên kết phải!) &gt; <code>* /</code> &gt; <code>+ -</code>.<br>
+              • Circular Queue mảng <code>m</code> ô: <code>count = (rear - front + m) % m + 1</code> (hoặc <code>(rear - front + m) % m</code> tùy quy ước).<br>
+              • Chèn nút <code>q</code> trước <code>p</code> trong DLL: <code>q→next=p; q→prev=p→prev; p→prev→next=q; p→prev=q;</code>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">🔬 Trực quan hóa Cấu trúc Tuyến tính từng Bước</div></div>
+            <div class="metrics-row" id="lin-metrics"></div>
+            <div class="wt-split">
+              <div id="lin-visual-output"></div>
+              <div id="lin-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- SUB-TAB 1.3: SORTING ALGORITHMS -------- -->
+      <div id="sub-sorting" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header"><div class="card-title">⚙ Cấu hình Giải thuật Sắp xếp (L.O.3)</div></div>
+            <label class="text-sm text-muted">Chọn bài mẫu từ Đề thi HCMUT:</label>
+            <select id="sort-preset-select" class="w-full mt-2 mb-3"></select>
+
+            <label class="text-sm text-muted">Giải thuật sắp xếp:</label>
+            <select id="sort-algo-select" class="w-full mt-2 mb-2">
+              <option value="quick-mid">QuickSort — Pivot = a[N/2] (Hoare — Đề 171/181/193/221)</option>
+              <option value="quick-first">QuickSort — Pivot = a[low] (Hoare — Đề 193/232)</option>
+              <option value="quick-last">QuickSort — Pivot = a[high] (Lomuto — Đề 182)</option>
+              <option value="shell">Shell Sort — Theo chuỗi bước nhảy (Gap)</option>
+              <option value="insertion">Straight Insertion Sort (Đếm so sánh — Đề 181/232)</option>
+              <option value="selection">Straight Selection Sort</option>
+              <option value="bubble">Bubble Sort (Cải tiến sớm dừng)</option>
+              <option value="merge">Merge Sort (Chia để trị O(n log n))</option>
+              <option value="heap">Heap Sort (Build Max-Heap O(n) + Extract)</option>
+            </select>
+
+            <label class="text-sm text-muted">Dãy số đầu vào (cách nhau dấu phẩy/khoảng trắng):</label>
+            <input type="text" id="sort-array-input" value="22, 67, 13, 99, 4, 35, 44, 64, 17, 18" class="w-full mt-2 mb-2 mono">
+
+            <label class="text-sm text-muted">Chuỗi step (chỉ dùng cho Shell Sort, VD: 3, 1 hoặc 5, 3, 1):</label>
+            <input type="text" id="sort-gaps-input" value="3, 1" class="w-full mt-2 mb-3 mono">
+
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <button class="btn btn-primary" id="sort-run-btn" style="flex:1 0 auto">▶ Chạy Mô phỏng</button>
+              <button class="btn btn-emerald btn-sm" id="sort-play-btn">▶ Tự chạy</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <button class="btn btn-sm" id="sort-prev-btn">◀ Bước trước</button>
+              <span class="badge badge-cyan" id="sort-step-badge" style="padding:5px 10px">Bước 1 / 1</span>
+              <button class="btn btn-sm" id="sort-next-btn">Bước sau ▶</button>
+            </div>
+
+            <hr class="md-hr">
+            <div class="fw-700 text-sm mb-2">🔎 Kiểm tra phần tử có thể là Pivot sau Partition (Đề 182 E1):</div>
+            <div class="flex flex-wrap gap-2">
+              <input type="text" id="sort-pivot-check-input" value="1, 4, 3, 6, 5, 7, 10, 8, 20, 19, 25" style="flex:1 1 160px;min-width:0" class="mono">
+              <button class="btn btn-sm btn-amber" id="sort-pivot-check-btn">Tìm Pivot</button>
+            </div>
+            <div id="sort-pivot-check-result" class="mt-2 text-sm"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">📊 Biểu đồ Sắp xếp Trực quan &amp; Bảng Trạng thái qua từng Pass</div></div>
+            <div class="metrics-row" id="sort-metrics"></div>
+            <div class="wt-split">
+              <div>
+                <div id="sort-bars-container"></div>
+                <div class="mt-3" id="sort-passes-container"></div>
+              </div>
+              <div id="sort-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- SUB-TAB 1.4: SEARCHING & HASH TABLE -------- -->
+      <div id="sub-hashing" class="sub-panel">
+        <div class="grid-sidebar-left mb-3">
+          <div class="card">
+            <div class="card-header"><div class="card-title">⚙ Cấu hình Bảng Băm (Hash Table — L.O.3/4)</div></div>
+            <label class="text-sm text-muted">Chọn bài mẫu từ Đề thi HCMUT:</label>
+            <select id="hash-preset-select" class="w-full mt-2 mb-3"></select>
+
+            <div class="grid-2-compact mb-2">
+              <div><label class="text-sm text-muted">Kích thước M:</label><input type="number" id="hash-size" value="11" min="3" max="107" class="w-full"></div>
+              <div>
+                <label class="text-sm text-muted">Hàm băm h(k):</label>
+                <select id="hash-fn" class="w-full">
+                  <option value="mod" selected>k mod M</option>
+                  <option value="linear-ab">(a·k + b) mod M</option>
+                  <option value="mult">⌊M·(k·A mod 1)⌋</option>
+                  <option value="rot">rot(k, d) mod M</option>
+                </select>
+              </div>
+              <div><label class="text-sm text-muted">Tham số a / d:</label><input type="number" id="hash-a" value="3" class="w-full"></div>
+              <div><label class="text-sm text-muted">Tham số b:</label><input type="number" id="hash-b" value="1" class="w-full"></div>
+            </div>
+
+            <label class="text-sm text-muted">Giải quyết đụng độ (Collision Resolution):</label>
+            <select id="hash-method" class="w-full mt-2 mb-2">
+              <option value="linear">Linear Probing: (h(k) + c₁·i) mod M</option>
+              <option value="quadratic" selected>Quadratic / Custom: (h(k) + c₁·i + c₂·i² + b₀) mod M</option>
+              <option value="double">Double Hashing: (h₁(k) + i·h₂(k)) mod M</option>
+              <option value="chaining">Separate Chaining (Danh sách liên kết)</option>
+            </select>
+
+            <div class="grid-2-compact mb-2">
+              <div><label class="text-sm text-muted">c₁ (bậc 1 / offset):</label><input type="number" id="hash-c1" value="2" class="w-full"></div>
+              <div><label class="text-sm text-muted">c₂ (bậc 2) / R (Double):</label><input type="number" id="hash-c2" value="0" class="w-full"></div>
+              <div><label class="text-sm text-muted">Hằng số cộng thêm b₀ (khi i&gt;0):</label><input type="number" id="hash-b0" value="1" class="w-full"></div>
+              <div>
+                <label class="text-sm text-muted">Kiểu h₂ (Double Hash):</label>
+                <select id="hash-h2type" class="w-full">
+                  <option value="1_plus_mod">1 + (k mod R)</option>
+                  <option value="raw_mod">k mod R</option>
+                  <option value="r_minus_mod">R − (k mod R)</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="text-sm text-muted">Dãy khóa chèn tuần tự:</label>
+            <input type="text" id="hash-keys-input" value="5, 7, 12, 25, 36, 58" class="w-full mt-2 mb-2 mono">
+
+            <label class="text-sm text-muted">Khóa cần xóa sau khi chèn (tùy chọn, VD: 12):</label>
+            <input type="text" id="hash-del-input" value="" class="w-full mt-2 mb-3 mono" placeholder="Để trống nếu chỉ chèn">
+
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <button class="btn btn-primary" id="hash-run-btn" style="flex:1 0 auto">▶ Chạy Bảng Băm</button>
+              <button class="btn btn-sm" id="hash-prev-btn">◀</button>
+              <span class="badge badge-cyan" id="hash-step-badge">Bước 1/1</span>
+              <button class="btn btn-sm" id="hash-next-btn">▶</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">🗄 Trạng thái Bảng Băm, Chuỗi Dò tìm &amp; Phân tích Đụng độ</div></div>
+            <div class="metrics-row" id="hash-metrics"></div>
+            <div class="wt-split">
+              <div id="hash-visual-output"></div>
+              <div id="hash-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Searching Algorithms Card -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔎 So sánh &amp; Truy vết Tìm kiếm: Binary Search · Jump Search · Interpolation Search</div></div>
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <select id="srch-preset-select" style="flex:1 1 240px;min-width:0"></select>
+            <select id="srch-algo-select">
+              <option value="interpolation">Interpolation Search (Nội suy)</option>
+              <option value="binary">Binary Search chuẩn (low ≤ high)</option>
+              <option value="binary-bug">Binary Search biến thể (low &lt; high — Đề 221 Q5)</option>
+              <option value="jump">Jump Search (Bước nhảy khối m)</option>
+              <option value="linear">Linear Search (Tuần tự)</option>
+            </select>
+            <label class="text-sm text-muted">Target:</label>
+            <input type="number" id="srch-target" value="48" style="width:82px" class="mono">
+            <label class="text-sm text-muted">Block m:</label>
+            <input type="number" id="srch-block" value="4" min="1" max="20" style="width:66px" class="mono">
+            <button class="btn btn-primary btn-sm" id="srch-run-btn">▶ Tìm kiếm</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <label class="text-sm text-muted">Mảng tăng dần:</label>
+            <input type="text" id="srch-array-input" value="1, 5, 8, 11, 19, 22, 31, 35, 40, 45, 48, 49, 50" style="flex:1 1 260px;min-width:0" class="mono">
+            <button class="btn btn-sm" id="srch-prev-btn">◀</button>
+            <span class="badge badge-emerald" id="srch-step-badge">Bước 1/1</span>
+            <button class="btn btn-sm" id="srch-next-btn">▶</button>
+          </div>
+          <div class="wt-split">
+            <div id="srch-visual-output"></div>
+            <div id="srch-walkthrough" class="wt-pane"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- SUB-TAB 1.5: BINARY TREE & BST -------- -->
+      <div id="sub-bst" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header"><div class="card-title">⚙ Cây Nhị phân &amp; BST (L.O.2/3)</div></div>
+            <label class="text-sm text-muted">Chọn bài mẫu từ Đề thi HCMUT:</label>
+            <select id="bst-preset-select" class="w-full mt-2 mb-3"></select>
+
+            <label class="text-sm text-muted">Chế độ dựng cây:</label>
+            <select id="bst-mode-select" class="w-full mt-2 mb-3">
+              <option value="build">➕ Chèn / Xóa tuần tự vào cây BST</option>
+              <option value="pre-in">🧩 Khôi phục cây từ PreOrder (NLR) + InOrder (LNR)</option>
+              <option value="in-post">🧩 Khôi phục cây từ InOrder (LNR) + PostOrder (LRN)</option>
+              <option value="post-bst">🧩 Khôi phục cây BST chỉ từ PostOrder (LRN)</option>
+              <option value="bracket">🌳 Nhập cây bằng chuỗi dấu ngoặc 67(51(...),71(...))</option>
+            </select>
+
+            <div id="bst-inputs-build">
+              <label class="text-sm text-muted">Dãy khóa chèn vào BST:</label>
+              <input type="text" id="bst-insert-input" value="3, 7, 12, 5, 10, 2, 8, 9" class="w-full mt-2 mb-2 mono">
+              <label class="text-sm text-muted">Dãy khóa xóa (tùy chọn):</label>
+              <input type="text" id="bst-delete-input" value="" class="w-full mt-2 mb-2 mono" placeholder="VD: 7, 10">
+              <label class="text-sm text-muted">Chiến lược xóa nút 2 con:</label>
+              <select id="bst-del-strat" class="w-full mt-2 mb-3">
+                <option value="pred" selected>Lớn nhất cây con trái (Predecessor — chuẩn HCMUT)</option>
+                <option value="succ">Nhỏ nhất cây con phải (Successor)</option>
+              </select>
+            </div>
+
+            <div id="bst-inputs-recon" style="display:none">
+              <label class="text-sm text-muted" id="bst-seq1-label">Chuỗi thứ nhất (PreOrder / InOrder / PostOrder):</label>
+              <input type="text" id="bst-seq1-input" value="A, B, C, D, E, K, F, G" class="w-full mt-2 mb-2 mono">
+              <label class="text-sm text-muted" id="bst-seq2-label">Chuỗi thứ hai (InOrder / PostOrder):</label>
+              <input type="text" id="bst-seq2-input" value="B, C, A, D, K, E, F, G" class="w-full mt-2 mb-3 mono">
+            </div>
+
+            <div id="bst-inputs-bracket" style="display:none">
+              <label class="text-sm text-muted">Biểu diễn dấu ngoặc (hỗ trợ cả N và - cho NULL):</label>
+              <textarea id="bst-bracket-input" class="code-editor mt-2 mb-3" style="min-height:66px">67(51(47(44,N),56(N,63)),71(69,82(73,86)))</textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <button class="btn btn-primary" id="bst-run-btn" style="flex:1 0 auto">▶ Dựng cây &amp; Duyệt</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <button class="btn btn-sm" id="bst-prev-btn">◀ Bước trước</button>
+              <span class="badge badge-cyan" id="bst-step-badge">Bước 1 / 1</span>
+              <button class="btn btn-sm" id="bst-next-btn">Bước sau ▶</button>
+            </div>
+
+            <div class="callout">
+              <strong>Lưu ý quy ước chiều cao HCMUT:</strong><br>
+              • Trong đa số đề CO2003 (HK201, HK211, HK221, HK231): cây 1 nút gốc có <strong>chiều cao <code>H = 1</code></strong> (mức gốc là <code>level 0</code>) ⇒ số nút <code>H ≤ N ≤ 2ᴴ − 1</code>.<br>
+              • Độ sâu (<code>depth</code>) của gốc = <code>0</code> (= số nút tổ tiên).
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">🌲 Sơ đồ Cây Nhị phân / BST &amp; Kết quả 4 Phép duyệt</div></div>
+            <div class="metrics-row" id="bst-metrics"></div>
+            <div class="wt-split wt-split-svg">
+              <div>
+                <div class="dsa-svg-stage" id="bst-svg-container"></div>
+                <div class="mt-3" id="bst-traversals-box"></div>
+              </div>
+              <div id="bst-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- SUB-TAB 1.6: AVL TREE & SPLAY TREE -------- -->
+      <div id="sub-avl-splay" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header"><div class="card-title">⚙ Cây Cân bằng AVL &amp; Splay Tree (Ch8)</div></div>
+            <label class="text-sm text-muted">Chọn bài mẫu từ Đề thi &amp; Quiz HCMUT:</label>
+            <select id="avls-preset-select" class="w-full mt-2 mb-3"></select>
+
+            <label class="text-sm text-muted">Loại cây tự cân bằng:</label>
+            <select id="avls-type-select" class="w-full mt-2 mb-2">
+              <option value="avl" selected>⚖ Cây AVL (LL / RR / LR / RL — Xóa thay bằng Max trái)</option>
+              <option value="splay-bu">🌀 Splay Tree — Bottom-Up Delete (Zig/Zag/Zig-Zig/Zig-Zag)</option>
+              <option value="splay-td">🌀 Splay Tree — Top-Down Delete (Quiz Splay HCMUT)</option>
+            </select>
+
+            <label class="text-sm text-muted">Cây ban đầu (tùy chọn — dấu ngoặc hoặc PreOrder BST):</label>
+            <input type="text" id="avls-init-input" value="" class="w-full mt-2 mb-2 mono" placeholder="Để trống = cây rỗng, hoặc 44(38(...),109(...))">
+
+            <label class="text-sm text-muted">Thao tác tuần tự (VD: 3, 10, 20, 9, 1, 5 hoặc I:50, D:19, S:250):</label>
+            <textarea id="avls-ops-input" class="code-editor mt-2 mb-2" style="min-height:76px">2, 1, 4, 5, 9, 3, 6, 7</textarea>
+
+            <label class="text-sm text-muted">Danh sách khóa xóa thêm sau khi chèn (tùy chọn):</label>
+            <input type="text" id="avls-del-input" value="" class="w-full mt-2 mb-3 mono" placeholder="VD: 19, 23, 83">
+
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <button class="btn btn-primary" id="avls-run-btn" style="flex:1 0 auto">▶ Mô phỏng Từng bước</button>
+              <button class="btn btn-emerald btn-sm" id="avls-play-btn">▶ Tự chạy</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <button class="btn btn-sm" id="avls-prev-btn">◀ Bước trước</button>
+              <span class="badge badge-cyan" id="avls-step-badge">Bước 1 / 1</span>
+              <button class="btn btn-sm" id="avls-next-btn">Bước sau ▶</button>
+            </div>
+
+            <div class="callout callout-emerald">
+              <strong>4 Phép xoay AVL chuẩn thi:</strong><br>
+              • <strong>LL</strong> (Lệch trái-trái): 1 xoay <strong>Phải</strong> tại gốc mất cân bằng.<br>
+              • <strong>RR</strong> (Lệch phải-phải): 1 xoay <strong>Trái</strong> tại gốc mất cân bằng.<br>
+              • <strong>LR</strong> (Right of Left): Xoay <strong>Trái</strong> con trái → Xoay <strong>Phải</strong> gốc.<br>
+              • <strong>RL</strong> (Left of Right): Xoay <strong>Phải</strong> con phải → Xoay <strong>Trái</strong> gốc.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">⚖ Sơ đồ Cây AVL / Splay (Kèm Hệ số Cân bằng BF, Mức Level &amp; Duyệt)</div></div>
+            <div class="metrics-row" id="avls-metrics"></div>
+            <div class="wt-split wt-split-svg">
+              <div>
+                <div class="dsa-svg-stage" id="avls-svg-container"></div>
+                <div class="mt-3" id="avls-summary-box"></div>
+              </div>
+              <div id="avls-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- SUB-TAB 1.7: B-TREE (MULTIWAY TREE) -------- -->
+      <div id="sub-btree" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header"><div class="card-title">⚙ Cấu hình B-Tree Bậc m (Ch8)</div></div>
+            <label class="text-sm text-muted">Chọn bài mẫu từ Đề thi HCMUT:</label>
+            <select id="bt-preset-select" class="w-full mt-2 mb-3"></select>
+
+            <div class="grid-2-compact mb-2">
+              <div>
+                <label class="text-sm text-muted">Bậc cây B-Tree (m):</label>
+                <select id="bt-order-select" class="w-full">
+                  <option value="3" selected>m = 3 (Tối đa 2 khóa/nút)</option>
+                  <option value="4">m = 4 (Tối đa 3 khóa/nút)</option>
+                  <option value="5">m = 5 (Tối đa 4 khóa/nút)</option>
+                  <option value="6">m = 6 (Tối đa 5 khóa/nút)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-sm text-muted">Kiểm tra tổng khóa ∈ [a, b]:</label>
+                <div class="flex gap-1">
+                  <input type="number" id="bt-sum-min" value="10" style="width:50%" title="Cận dưới">
+                  <input type="number" id="bt-sum-max" value="30" style="width:50%" title="Cận trên">
+                </div>
+              </div>
+            </div>
+
+            <label class="text-sm text-muted">Dãy khóa chèn tuần tự vào B-Tree:</label>
+            <textarea id="bt-insert-input" class="code-editor mt-2 mb-2" style="min-height:70px">3, 7, 9, 23, 45, 1, 5, 14, 25, 24, 13, 11, 8, 19, 4, 31, 35, 56</textarea>
+
+            <label class="text-sm text-muted">Dãy khóa xóa sau khi chèn (tùy chọn):</label>
+            <input type="text" id="bt-delete-input" value="" class="w-full mt-2 mb-3 mono" placeholder="VD: 3, 12 hoặc 62, 77, 79">
+
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <button class="btn btn-primary" id="bt-run-btn" style="flex:1 0 auto">▶ Dựng &amp; Mô phỏng B-Tree</button>
+              <button class="btn btn-emerald btn-sm" id="bt-play-btn">▶ Tự chạy</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <button class="btn btn-sm" id="bt-prev-btn">◀ Bước trước</button>
+              <span class="badge badge-cyan" id="bt-step-badge">Bước 1 / 1</span>
+              <button class="btn btn-sm" id="bt-next-btn">Bước sau ▶</button>
+            </div>
+
+            <div class="callout">
+              <strong>Tính chất B-Tree bậc <code>m</code> chuẩn HCMUT:</strong><br>
+              • Nút không phải gốc: tối thiểu <code>⌈m/2⌉ − 1</code> khóa, tối đa <code>m − 1</code> khóa.<br>
+              • Nút trong có tối thiểu <code>⌈m/2⌉</code> cây con, tối đa <code>m</code> cây con.<br>
+              • Chiều cao <code>h</code> (gốc ở <code>h=1</code>): tối đa <code>mʰ − 1</code> entries!
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">🗂 Sơ đồ B-Tree Tương tác (Tách nút Split · Mượn khóa · Hợp nhất Merge)</div></div>
+            <div class="metrics-row" id="bt-metrics"></div>
+            <div class="wt-split wt-split-svg">
+              <div>
+                <div class="dsa-svg-stage" id="bt-svg-container"></div>
+                <div class="mt-3" id="bt-summary-box"></div>
+              </div>
+              <div id="bt-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- SUB-TAB 1.8: HEAP & PRIORITY QUEUE -------- -->
+      <div id="sub-heap" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header"><div class="card-title">⚙ Cấu hình Binary Heap (Ch9)</div></div>
+            <label class="text-sm text-muted">Chọn bài mẫu từ Đề thi HCMUT:</label>
+            <select id="hp-preset-select" class="w-full mt-2 mb-3"></select>
+
+            <div class="grid-2-compact mb-2">
+              <div>
+                <label class="text-sm text-muted">Loại Heap:</label>
+                <select id="hp-type-select" class="w-full">
+                  <option value="max" selected>Max-Heap (Cha ≥ Con)</option>
+                  <option value="min">Min-Heap (Cha ≤ Con)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-sm text-muted">Cách dựng ban đầu:</label>
+                <select id="hp-build-select" class="w-full">
+                  <option value="floyd" selected>BuildHeap O(n) (ReHeapDown)</option>
+                  <option value="sequential">Chèn từng phần tử (ReHeapUp)</option>
+                  <option value="given">Giữ nguyên mảng đã là Heap</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="text-sm text-muted">Mảng đầu vào (0-indexed):</label>
+            <input type="text" id="hp-array-input" value="1, 3, 5, 4, 6, 11, 10, 8, 7, 13, 15" class="w-full mt-2 mb-2 mono">
+
+            <label class="text-sm text-muted">Thao tác tiếp theo (VD: <code>pop, pop, insert 40, delval 36, replace 1 9</code>):</label>
+            <input type="text" id="hp-ops-input" value="" class="w-full mt-2 mb-3 mono" placeholder="Để trống nếu chỉ dựng Heap">
+
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <button class="btn btn-primary" id="hp-run-btn" style="flex:1 0 auto">▶ Chạy Mô phỏng Heap</button>
+              <button class="btn btn-emerald btn-sm" id="hp-play-btn">▶ Tự chạy</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <button class="btn btn-sm" id="hp-prev-btn">◀ Bước trước</button>
+              <span class="badge badge-cyan" id="hp-step-badge">Bước 1 / 1</span>
+              <button class="btn btn-sm" id="hp-next-btn">Bước sau ▶</button>
+            </div>
+
+            <div class="callout callout-emerald">
+              <strong>Công thức Chỉ số Heap (0-based):</strong><br>
+              • Cha của <code>i</code>: <code>⌊(i − 1) / 2⌋</code><br>
+              • Con trái: <code>2i + 1</code> · Con phải: <code>2i + 2</code><br>
+              • Nút không phải lá cuối cùng: <code>⌊n / 2⌋ − 1</code>.<br>
+              • BuildHeap bottom-up: <strong><code>O(n)</code></strong>; ReHeapUp/Down: <code>O(log n)</code>.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">🏔 Cây Heap Song song Mảng Biểu diễn (ReHeapUp / ReHeapDown)</div></div>
+            <div class="metrics-row" id="hp-metrics"></div>
+            <div class="wt-split wt-split-svg">
+              <div>
+                <div class="dsa-svg-stage" id="hp-svg-container"></div>
+                <div class="mt-3" id="hp-array-strip"></div>
+              </div>
+              <div id="hp-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- SUB-TAB 1.9: GRAPH ALGORITHMS -------- -->
+      <div id="sub-graph" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header"><div class="card-title">⚙ Cấu hình Đồ thị &amp; Giải thuật (Ch13–14)</div></div>
+            <label class="text-sm text-muted">Chọn đồ thị mẫu từ Đề thi HCMUT:</label>
+            <select id="gr-preset-select" class="w-full mt-2 mb-3"></select>
+
+            <label class="text-sm text-muted">Giải thuật đồ thị:</label>
+            <select id="gr-algo-select" class="w-full mt-2 mb-2">
+              <option value="bfs">🌊 BFS — Duyệt theo Chiều rộng (Queue)</option>
+              <option value="dfs-rec">🕳 DFS Đệ quy — Duyệt theo Chiều sâu</option>
+              <option value="dfs-iter">📚 DFS Dùng Stack (Chồng)</option>
+              <option value="topo-kahn">📋 Topological Sort — Kahn (BFS / In-degree)</option>
+              <option value="topo-dfs">📋 Topological Sort — DFS Finish Order</option>
+              <option value="prim">🌲 MST — Giải thuật Prim</option>
+              <option value="kruskal">🌲 MST — Giải thuật Kruskal (Union-Find)</option>
+              <option value="dijkstra">🧭 Đường đi ngắn nhất — Dijkstra</option>
+            </select>
+
+            <div class="grid-2-compact mb-2">
+              <div><label class="text-sm text-muted">Đỉnh bắt đầu:</label><input type="text" id="gr-start-input" value="A" class="w-full mono"></div>
+              <div><label class="text-sm text-muted">Đỉnh đích (tùy chọn):</label><input type="text" id="gr-target-input" value="" class="w-full mono" placeholder="VD: F"></div>
+            </div>
+
+            <label class="flex items-center gap-2 text-sm mb-2" style="cursor:pointer">
+              <input type="checkbox" id="gr-directed-check">
+              <span>Đồ thị có hướng (Directed Graph)</span>
+            </label>
+
+            <label class="text-sm text-muted">Danh sách cạnh (<code>u v [trọng_số]</code>) hoặc Ma trận kề:</label>
+            <textarea id="gr-edges-input" class="code-editor mt-2 mb-3" style="min-height:115px">F B 1
+C E 1
+A F 2
+B E 2
+G C 2
+C D 3
+G F 4
+G A 5
+A D 5
+A B 6</textarea>
+
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <button class="btn btn-primary" id="gr-run-btn" style="flex:1 0 auto">▶ Chạy Giải thuật</button>
+              <button class="btn btn-emerald btn-sm" id="gr-play-btn">▶ Tự chạy</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button class="btn btn-sm" id="gr-prev-btn">◀ Bước trước</button>
+              <span class="badge badge-cyan" id="gr-step-badge">Bước 1 / 1</span>
+              <button class="btn btn-sm" id="gr-next-btn">Bước sau ▶</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">🕸 Trực quan hóa Đồ thị, Bảng Trạng thái &amp; Thứ tự Duyệt</div></div>
+            <div class="metrics-row" id="gr-metrics"></div>
+            <div class="wt-split wt-split-svg">
+              <div>
+                <div class="dsa-svg-stage" id="gr-svg-container"></div>
+                <div class="mt-3" id="gr-state-table"></div>
+              </div>
+              <div id="gr-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: NGÂN HÀNG ĐỀ THI, QUIZ & LAB HCMUT + TRỰC QUAN SONG SONG
+         ==================================================================== -->
+    <section id="tab-exam" class="tab-panel">
+      <div class="card mb-3" style="padding:10px 14px">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex flex-wrap items-center gap-2" style="flex:1">
+            <strong class="text-sm">📂 Chọn Bộ Đề:</strong>
+            <select id="exam-set-select" style="flex:1 1 240px;min-width:0;max-width:440px"></select>
+            <select id="exam-qtype-select" style="flex:0 1 180px;min-width:0">
+              <option value="all">Mọi dạng câu hỏi</option>
+              <option value="mcq">Trắc nghiệm (A/B/C/D)</option>
+              <option value="short">Trả lời ngắn / Điền số</option>
+              <option value="coding">Tự luận / Code C++ / Harmony</option>
+            </select>
+            <input type="text" id="exam-search-input" placeholder="🔍 Tìm từ khóa (VD: AVL, B-Tree, Shell, 49, Dijkstra, Harmony...)" style="flex:1 1 180px;min-width:0">
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="badge badge-emerald" id="exam-score-badge" style="padding:6px 12px;font-size:12px">Điểm: 0/0</span>
+            <button class="btn btn-sm btn-rose" id="exam-reset-btn" title="Xóa toàn bộ đáp án đã chọn để thi lại">↺ Làm lại</button>
+          </div>
+        </div>
+        <div class="sub-nav" style="margin-bottom:0;padding-bottom:0;border-bottom:none">
+          <button class="sub-tab-btn active" data-exam-filter="all">Tất cả (CO2003)</button>
+          <button class="sub-tab-btn" data-exam-filter="complexity">⏱ Big-O &amp; Đệ quy</button>
+          <button class="sub-tab-btn" data-exam-filter="linear">🔗 List / Stack / Queue</button>
+          <button class="sub-tab-btn" data-exam-filter="sorting">📊 Sắp xếp</button>
+          <button class="sub-tab-btn" data-exam-filter="hashing">🔍 Search &amp; Hash</button>
+          <button class="sub-tab-btn" data-exam-filter="bst">🌲 Cây &amp; BST</button>
+          <button class="sub-tab-btn" data-exam-filter="avl-splay">⚖ AVL &amp; Splay</button>
+          <button class="sub-tab-btn" data-exam-filter="btree">🗂 B-Tree</button>
+          <button class="sub-tab-btn" data-exam-filter="heap">🏔 Heap</button>
+          <button class="sub-tab-btn" data-exam-filter="graph">🕸 Đồ thị</button>
+          <button class="sub-tab-btn" data-exam-filter="coding">💻 Code C++ / Tự luận</button>
+        </div>
+      </div>
+
+      <div class="split-workspace">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📚 Danh sách Câu hỏi Đề thi Cuối kỳ, Giữa kỳ, Quiz &amp; Lab HCMUT</div>
+              <span class="badge badge-cyan" id="exam-count-badge">0 câu</span>
+            </div>
+            <div class="exam-list" id="exam-list"></div>
+          </div>
+
+          <div class="card" id="exam-question-card"></div>
+        </div>
+
+        <div class="card" id="exam-viz-root" style="position:sticky;top:72px">
+          <div class="card-header">
+            <div class="card-title">🔬 <span id="exam-viz-title">Cửa sổ Trực quan hóa Câu hỏi</span></div>
+            <div class="flex gap-2 flex-wrap">
+              <button class="btn btn-sm viz-mode-btn" data-mode="sort">Sort</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="hash">Hash</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="search">Search</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="bst">BST</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="avl">AVL/Splay</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="btree">B-Tree</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="heap">Heap</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="graph">Graph</button>
+            </div>
+          </div>
+          <div id="exam-viz-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: GIA SƯ GEMINI AI + CỬA SỔ MÔ PHỎNG TRỰC QUAN SONG SONG
+         ==================================================================== -->
+    <section id="tab-gemini" class="tab-panel">
+      <div class="card mb-3" style="padding:12px 16px">
+        <div class="flex flex-wrap items-center gap-2">
+          <strong style="white-space:nowrap">🔑 Gemini API Key:</strong>
+          <input type="password" id="gemini-api-key" placeholder="Dán API Key từ aistudio.google.com (lưu cục bộ trên trình duyệt)..." style="flex:1 1 200px;min-width:0;font-family:var(--font-mono)">
+          <select id="gemini-model-select" title="Chọn model Gemini">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Khuyên dùng)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          </select>
+          <button class="btn btn-sm" id="gemini-fetch-models-btn" title="Tải danh sách model khả dụng từ API Key của bạn">🔄 DS Model</button>
+          <button class="btn btn-primary btn-sm" id="gemini-save-key-btn">💾 Lưu Key</button>
+          <button class="btn btn-emerald btn-sm" id="gemini-test-btn">🔌 Kiểm tra kết nối</button>
+          <button class="btn btn-rose btn-sm" id="gemini-clear-key-btn">Xóa</button>
+        </div>
+        <div class="flex items-center justify-between flex-wrap gap-2 mt-2">
+          <span class="text-sm" id="gemini-status-msg" style="color:var(--text-secondary)">API Key chỉ lưu trong <code>localStorage</code> máy bạn và gọi trực tiếp tới Google Gemini API. Không có Key vẫn có thể bấm gợi ý để dùng Chế độ Demo!</span>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-sm" style="color:var(--cyan)">Lấy Gemini API Key miễn phí ↗</a>
+        </div>
+      </div>
+
+      <div class="split-workspace">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">✨ Gia sư Gemini AI — Hỏi đáp &amp; Luyện thi DSA (CO2003)</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button class="btn btn-emerald btn-sm" id="ai-open-theory-drawer-btn" title="Mở Sổ tay Lý thuyết, Công thức &amp; Dạng bài bên phải để vừa dò vừa hỏi Gemini">📖 Sổ tay Lý thuyết</button>
+              <button class="btn btn-sm" id="ai-clear-chat-btn">🗑 Làm mới</button>
+            </div>
+          </div>
+
+          <div class="prompt-chips">
+            <button class="prompt-chip" data-ai-chip="Hãy giải thích chi tiết trạng thái đang hiển thị ở cửa sổ mô phỏng bên phải!">🔍 Giải thích màn hình bên phải</button>
+            <button class="prompt-chip" data-ai-chip="Hãy ra 1 câu hỏi kiểm tra trắc nghiệm về cây AVL (chèn/xóa + phép xoay LL/RR/LR/RL) chuẩn đề thi HCMUT CO2003 và nạp lên cửa sổ mô phỏng bên phải!">⚖ Quiz Cây AVL</button>
+            <button class="prompt-chip" data-ai-chip="Hãy ra 1 câu hỏi kiểm tra về Bảng băm (Linear / Quadratic / Double Hashing) chuẩn đề HCMUT và nạp lên cửa sổ mô phỏng bên phải!">🔍 Quiz Bảng Băm</button>
+            <button class="prompt-chip" data-ai-chip="Hãy ra 1 câu hỏi kiểm tra về Heap (BuildHeap O(n) / Delete Max) hoặc B-Tree kèm mô phỏng bên phải!">🏔 Quiz Heap / B-Tree</button>
+            <button class="prompt-chip" data-ai-chip="Hãy ra 1 câu hỏi kiểm tra về Đồ thị (BFS / DFS / Topo / Prim / Kruskal / Dijkstra) kèm mô phỏng bên phải!">🕸 Quiz Đồ thị</button>
+          </div>
+
+          <div class="ai-live-ctx-bar" id="ai-tab3-ctx-bar" title="Gemini tự động đọc toàn bộ thông số đang hiển thị trên màn hình này">
+            <span class="ai-live-ctx-text mono" id="ai-tab3-ctx-label">📍 Đang đồng bộ màn hình...</span>
+            <span class="badge badge-emerald" style="flex-shrink:0">Live Sync</span>
+          </div>
+
+          <div class="chat-messages" id="ai-chat-messages"></div>
+
+          <div class="flex gap-2">
+            <textarea id="ai-user-input" rows="2" style="flex:1;resize:none" placeholder="Đặt câu hỏi về DSA, nhập đáp án (A/B/C/D), hoặc yêu cầu mô phỏng cây AVL / B-Tree / Heap / Sort / Hash / Graph... (Enter để gửi)"></textarea>
+            <button class="btn btn-primary" id="ai-send-btn" style="padding:0 18px">Gửi ➤</button>
+          </div>
+        </div>
+
+        <div class="card" id="ai-viz-root" style="position:sticky;top:72px">
+          <div class="card-header">
+            <div class="card-title">🎛 <span id="ai-viz-title">Cửa sổ Mô phỏng Trực quan (Đồng bộ AI)</span></div>
+            <div class="flex gap-2 flex-wrap">
+              <button class="btn btn-sm viz-mode-btn" data-mode="sort">Sort</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="hash">Hash</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="search">Search</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="bst">BST</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="avl">AVL/Splay</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="btree">B-Tree</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="heap">Heap</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="graph">Graph</button>
+            </div>
+          </div>
+          <div class="text-sm text-muted mb-2">Mỗi khi Gemini đưa ra ví dụ hoặc câu hỏi kiểm tra, cửa sổ này sẽ <strong>tự động cập nhật</strong>. Bạn cũng có thể tự bấm chuyển bước rồi hỏi Gemini: <em>"Tại sao ở bước này lại xoay LR?"</em></div>
+          <div id="ai-viz-body"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== LEFT/RIGHT COLLAPSIBLE THEORY HANDBOOK DRAWER ==================== -->
+  <button class="theory-fab" id="theory-drawer-fab" title="Mở Sổ tay Lý thuyết, Công thức và Bài tập của phần đang xem">
+    <span>📖 Sổ tay Lý thuyết &amp; Dạng bài</span>
+  </button>
+
+  <aside class="theory-drawer" id="theory-drawer" aria-label="Sổ tay Lý thuyết, Công thức và Dạng bài DSA">
+    <div class="theory-drawer-header">
+      <div class="theory-drawer-title-wrap">
+        <div class="theory-drawer-title" id="td-header-title">📖 Sổ tay Lý thuyết</div>
+        <select class="theory-drawer-select" id="td-section-select" title="Chuyển nhanh sang phần lý thuyết khác"></select>
+      </div>
+      <button class="btn btn-sm btn-rose" id="td-close-btn" title="Đóng ngăn kéo (Esc)">✕ Đóng</button>
+    </div>
+
+    <div class="theory-drawer-tabs" role="tablist">
+      <button class="td-tab-btn active" data-td-tab="theory" role="tab">📚 Hệ thống Lý thuyết</button>
+      <button class="td-tab-btn" data-td-tab="formulas" role="tab">📐 Công thức</button>
+      <button class="td-tab-btn" data-td-tab="exercises" role="tab">📝 Dạng bài (<span id="td-ex-count">0</span>)</button>
+    </div>
+
+    <div class="td-gemini-askbar" id="td-gemini-askbar">
+      <span class="text-muted">💡 Vừa dò bên này vừa hỏi Gemini bên trái!</span>
+      <button class="btn btn-primary btn-sm" id="td-ask-gemini-section-btn">✨ Hỏi Gemini phần này</button>
+    </div>
+
+    <div class="theory-drawer-body" id="theory-drawer-body"></div>
+
+    <div class="theory-drawer-footer">
+      <span id="td-footer-info">Đồng bộ tự động với tab đang mô phỏng</span>
+      <button class="btn btn-sm" id="td-goto-exam-btn">📝 Mở Ngân hàng Đề thi →</button>
+    </div>
+  </aside>
+
+  <!-- ==================== GLOBAL DSA REFERENCE SHEET DRAWER ==================== -->
+  <div class="dsa-ref-backdrop" id="dsa-ref-backdrop"></div>
+  <aside class="dsa-ref-drawer" id="dsa-ref-drawer" aria-label="Bảng tra cứu Big-O, Khuôn mẫu C++ và Công thức DSA">
+    <div class="mr-header">
+      <div class="flex items-center gap-2" style="min-width:0;flex:1">
+        <strong style="font-size:14.5px;color:var(--amber);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📋 Bảng Tra cứu Nhanh DSA (CO2003)</strong>
+        <span class="badge badge-amber" id="mr-total-badge" style="flex-shrink:0">0 mục</span>
+      </div>
+      <button class="btn btn-sm btn-rose" id="mr-close-btn" title="Đóng bảng tra cứu (Esc)">✕ Đóng</button>
+    </div>
+
+    <div class="mr-tabs" role="tablist">
+      <button class="mr-tab-btn active" data-mr-tab="complexity" role="tab">📊 Big-O &amp; Giải thuật</button>
+      <button class="mr-tab-btn" data-mr-tab="templates" role="tab">💻 Code C++ Mẫu</button>
+      <button class="mr-tab-btn" data-mr-tab="rules" role="tab">📐 Công thức &amp; Quy ước</button>
+    </div>
+
+    <div class="mr-controls" id="mr-controls">
+      <div class="mr-search-row">
+        <input type="text" id="mr-search-input" class="w-full" placeholder="🔍 Tìm cấu trúc dữ liệu, giải thuật, độ phức tạp (VD: AVL, QuickSort, Dijkstra, B-Tree, Heap...)">
+        <span class="badge badge-cyan" id="mr-match-count" style="flex-shrink:0">0/0</span>
+        <button class="btn btn-sm" id="mr-clear-search-btn" title="Xóa tìm kiếm">✕</button>
+      </div>
+      <div class="mr-chips" id="mr-category-chips"></div>
+    </div>
+
+    <div class="mr-body" id="mr-body"></div>
+  </aside>
+
+  <!-- ==================== FLOATING GEMINI AI SLIDE-OVER DRAWER ==================== -->
+  <button class="ai-fab" id="ai-drawer-fab" title="Mở nhanh trợ lý Gemini theo đúng màn hình bạn đang xem">
+    <span class="ai-fab-dot"></span>
+    <span>✨ Hỏi Gemini về màn hình này</span>
+  </button>
+
+  <aside class="ai-drawer" id="ai-drawer" aria-label="Trợ lý Gemini nổi">
+    <div class="ai-drawer-header">
+      <div style="display:flex;align-items:center;gap:8px">
+        <strong>✨ Trợ lý Gemini AI</strong>
+        <span class="badge badge-emerald" id="drawer-model-badge">gemini-3.5-flash-lite</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="btn btn-sm" id="drawer-clear-btn" title="Xóa lịch sử chat ngắn">🗑</button>
+        <button class="btn btn-sm" id="drawer-goto-tab3-btn" title="Mở chế độ Toàn màn hình (Tab 3)">⤢ Tab 3</button>
+        <button class="btn btn-sm btn-rose" id="drawer-close-btn" title="Đóng ngăn kéo">✕</button>
+      </div>
+    </div>
+
+    <div class="ai-drawer-context">
+      <span id="drawer-context-label" class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📍 Đang đồng bộ màn hình...</span>
+      <span class="badge badge-cyan" style="flex-shrink:0">Live</span>
+    </div>
+
+    <div class="ai-drawer-keybar" id="drawer-keybar">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="drawer-key-status" class="text-muted">Chưa có API Key (đang ở chế độ Demo)</span>
+        <button class="btn btn-sm" id="drawer-toggle-key-btn">🔑 Cài Key</button>
+      </div>
+      <div id="drawer-key-form" style="display:none;margin-top:8px" class="flex flex-wrap gap-2">
+        <input type="password" id="drawer-api-key-input" placeholder="Dán AIzaSy..." style="flex:1 1 160px;min-width:0;font-family:var(--font-mono);font-size:12px">
+        <button class="btn btn-primary btn-sm" id="drawer-save-key-btn">Lưu</button>
+      </div>
+    </div>
+
+    <div class="ai-drawer-chips">
+      <button class="prompt-chip" data-drawer-chip="Hãy giải thích ngắn gọn, dễ hiểu trạng thái cấu trúc dữ liệu / giải thuật mình đang xem trên màn hình hiện tại!">🔍 Giải thích bước này</button>
+      <button class="prompt-chip" data-drawer-chip="Độ phức tạp thời gian &amp; không gian của thao tác đang xem là bao nhiêu và tại sao?">⏱ Phân tích Big-O</button>
+      <button class="prompt-chip" data-drawer-chip="Cho mình 1 gợi ý tư duy ngắn (chưa lộ đáp án) để tự làm tiếp từ màn hình hiện tại.">💡 Gợi ý không lộ đáp án</button>
+      <button class="prompt-chip" data-drawer-chip="Hãy đặt 1 câu hỏi nhanh kiểm tra xem mình đã hiểu đúng phần đang xem chưa!">❓ Hỏi nhanh kiểm tra</button>
+    </div>
+
+    <div class="ai-drawer-messages" id="drawer-chat-messages"></div>
+
+    <div class="ai-drawer-footer">
+      <textarea id="drawer-user-input" rows="2" style="flex:1;resize:none;font-size:12.5px" placeholder="Hỏi nhanh về cấu trúc dữ liệu bên trái... (Enter để gửi)"></textarea>
+      <button class="btn btn-primary btn-sm" id="drawer-send-btn" style="padding:0 14px">Gửi ➤</button>
+    </div>
+  </aside>
+
+  <!-- ==================== FULLSCREEN INTERACTIVE GUIDED TEACHING STUDIO ==================== -->
+  <div class="teach-overlay" id="teach-overlay" role="dialog" aria-modal="true" aria-label="Phòng Giảng dạy Chi tiết DSA Từ Gốc tới Ngọn">
+    <div class="teach-topbar">
+      <div class="teach-topbar-left">
+        <span class="teach-brand-pill">🎓 Giảng dạy từ Gốc tới Ngọn</span>
+        <select id="teach-module-select" class="teach-module-select" aria-label="Chọn Bài học CO2003"></select>
+      </div>
+      <div class="teach-topbar-actions">
+        <button type="button" class="btn btn-emerald btn-sm" id="teach-goto-lab-btn" title="Mở đúng Phòng Lab của bài này để tự nhập dữ liệu thử nghiệm">🔬 Mở Phòng Lab</button>
+        <button type="button" class="btn btn-amber btn-sm" id="teach-goto-exam-btn" title="Luyện câu hỏi đề thi thật cho chuyên đề này">📝 Luyện đề</button>
+        <button type="button" class="btn btn-sm" id="teach-fullscreen-btn" title="Phóng rộng toàn màn hình trình duyệt (Fullscreen)">⤢ Toàn màn hình</button>
+        <button type="button" class="btn btn-rose btn-sm" id="teach-close-btn" title="Thoát phòng giảng dạy (Esc)">✕ Thoát</button>
+      </div>
+    </div>
+
+    <div class="teach-roadmap-bar" id="teach-roadmap-bar" aria-label="Lộ trình các chặng trong bài học"></div>
+
+    <div class="teach-stage-grid">
+      <!-- LEFT PANE: FIRST-PRINCIPLES LESSON + ANNOTATED C++ CODE + CHECKPOINT -->
+      <div class="teach-left-pane">
+        <div class="teach-lesson-scroll" id="teach-lesson-scroll"></div>
+        <div class="teach-lesson-nav">
+          <button type="button" class="btn btn-sm" id="teach-prev-stage-btn">◀ Chặng trước</button>
+          <span class="badge badge-cyan" id="teach-progress-label">Bài 1 · Chặng 1 / 5</span>
+          <button type="button" class="btn btn-primary btn-sm" id="teach-next-stage-btn">Chặng tiếp theo ▶</button>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: LIVE STEP-BY-STEP SYNCHRONIZED DSA VISUALIZATION -->
+      <div class="teach-right-pane">
+        <div class="teach-sim-header">
+          <div class="teach-sim-title-row">
+            <strong style="font-size:13.5px;color:var(--cyan)" id="teach-sim-title">🔬 Mô phỏng Trực quan Từng bước</strong>
+            <span class="badge badge-emerald" id="teach-sim-step-badge">Bước 1 / 1</span>
+          </div>
+          <div class="teach-sim-controls">
+            <button type="button" class="btn btn-sm" id="teach-sim-first-btn" title="Về bước đầu tiên">⏮ Đầu</button>
+            <button type="button" class="btn btn-sm" id="teach-sim-prev-btn" title="Bước mô phỏng trước (Phím ←)">◀ Trước</button>
+            <button type="button" class="btn btn-sm" id="teach-sim-next-btn" title="Bước mô phỏng sau (Phím →)">Sau ▶</button>
+            <button type="button" class="btn btn-sm" id="teach-sim-last-btn" title="Tới kết quả cuối">Cuối ⏭</button>
+            <button type="button" class="btn btn-emerald btn-sm" id="teach-sim-play-btn" title="Tự động chạy từng bước">▶ Tự chạy</button>
+          </div>
+        </div>
+        <div class="teach-sim-scroll">
+          <div class="teach-alt-bar" id="teach-alt-bar" style="display:none"></div>
+          <div class="teach-watch-box" id="teach-watch-box"></div>
+          <div id="teach-sim-stage"></div>
+          <div id="teach-sim-trace" class="mt-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEDICATED BOTTOM-RIGHT COLLAPSIBLE GEMINI DRAWER INSIDE TEACHING STUDIO -->
+    <button type="button" class="teach-ai-fab" id="teach-ai-fab" title="Mở ngăn kéo Gemini ở góc dưới bên phải để hỏi ngay về bài giảng này">
+      <span class="ai-fab-dot"></span>
+      <span>✨ Hỏi Gemini về bài giảng</span>
+    </button>
+
+    <aside class="teach-ai-drawer" id="teach-ai-drawer" aria-label="Gia sư Gemini trong Phòng Giảng dạy">
+      <div class="teach-ai-header">
+        <div class="flex items-center gap-2" style="min-width:0">
+          <strong style="font-size:13px;white-space:nowrap">✨ Gia sư Gemini</strong>
+          <span class="badge badge-emerald" id="teach-ai-model-badge" style="overflow:hidden;text-overflow:ellipsis">gemini-3.5-flash-lite</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" class="btn btn-sm" id="teach-ai-clear-btn" title="Xóa lịch sử hỏi bài giảng">🗑</button>
+          <button type="button" class="btn btn-sm btn-rose" id="teach-ai-close-btn" title="Đóng ngăn kéo Gemini (Esc)">✕</button>
+        </div>
+      </div>
+
+      <div class="teach-ai-ctx">
+        <span id="teach-ai-ctx-label" class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📍 Đang đồng bộ bài giảng...</span>
+        <span class="badge badge-cyan" style="flex-shrink:0">Live</span>
+      </div>
+
+      <div class="ai-drawer-keybar">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="teach-ai-key-status" class="text-muted">Chưa có API Key (chế độ Demo bài giảng)</span>
+          <button type="button" class="btn btn-sm" id="teach-ai-toggle-key-btn">🔑 Cài Key</button>
+        </div>
+        <div id="teach-ai-key-form" style="display:none;margin-top:7px" class="flex flex-wrap gap-2">
+          <input type="password" id="teach-ai-key-input" placeholder="Dán AIzaSy..." style="flex:1 1 150px;min-width:0;font-family:var(--font-mono);font-size:12px">
+          <button type="button" class="btn btn-primary btn-sm" id="teach-ai-save-key-btn">Lưu</button>
+        </div>
+      </div>
+
+      <div class="teach-ai-chips">
+        <button type="button" class="prompt-chip" data-teach-ai-chip="Hãy giảng kỹ và trực giác hơn về chặng bài học mình đang xem, tại sao lại phải làm như vậy?">🔍 Giảng kỹ hơn chặng này</button>
+        <button type="button" class="prompt-chip" data-teach-ai-chip="Hãy phân tích từng dòng đoạn code C++ trong bài giảng này và chỉ ra các lỗi dễ mắc nhất!">💻 Giải thích từng dòng code</button>
+        <button type="button" class="prompt-chip" data-teach-ai-chip="Hãy cho mình một ví dụ đời thực thật trực quan để hiểu ngay khái niệm này!">🌟 Ví dụ đời thực</button>
+        <button type="button" class="prompt-chip" data-teach-ai-chip="Hãy đặt 1 câu hỏi nhỏ kiểm tra xem mình đã thật sự hiểu chặng bài giảng này chưa!">🎯 Kiểm tra hiểu bài</button>
+      </div>
+
+      <div class="teach-ai-messages" id="teach-ai-messages"></div>
+
+      <div class="teach-ai-footer">
+        <textarea id="teach-ai-input" rows="2" style="flex:1;resize:none;font-size:12.5px" placeholder="Hỏi Gemini về bài giảng, code C++ hoặc bước mô phỏng... (Enter để gửi)"></textarea>
+        <button type="button" class="btn btn-primary btn-sm" id="teach-ai-send-btn" style="padding:0 13px">Gửi ➤</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Scripts in strict 4-layer dependency order (Zero-Build, 100% file:// safe!) -->
+  <script src="js/complexity-linear-engine.js"></script>
+  <script src="js/sorting-searching-engine.js"></script>
+  <script src="js/tree-engine.js"></script>
+  <script src="js/heap-graph-engine.js"></script>
+  <script src="js/visual-renderers.js"></script>
+  <script src="js/exam-bank.js"></script>
+  <script src="js/full-exams-data.js"></script>
+  <script src="js/theory-notes-data.js"></script>
+  <script src="js/dsa-reference-data.js"></script>
+  <script src="js/teaching-curriculum-data.js"></script>
+  <script src="js/gemini-tutor.js"></script>
+  <script src="js/extended-labs-ui.js"></script>
+  <script src="js/teaching-studio-ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
