@@ -1614,12 +1614,14 @@
       } else {
         const savedShortVal = examShortDrafts[q.id] || '';
         const savedGrade = examShortGrades[q.id] || null;
-        const activeModelShort = GT ? GT.getSavedModel() : 'gemini';
+        const activeModelShort = GT ? GT.getSavedModel() : 'gemini-3.5-flash-lite';
+        const shortModels = (GT && typeof GT.getModelList === 'function') ? GT.getModelList() : [activeModelShort];
+        const shortModelOptions = shortModels.map(id => `<option value="${esc(id)}"${id === activeModelShort ? ' selected' : ''}>${esc(id)}</option>`).join('');
         interactionHtml = `
           <div class="exam-selfcheck-box mt-3">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div class="fw-700 text-sm">${qt === 'coding' ? '💻 Khu vực phác thảo ý tưởng / Code C++ của bạn:' : '✍️ Nhập đáp án của bạn — Chấm nhanh Offline hoặc ✨ Chấm bằng Gemini:'}</div>
-              ${qt === 'short' ? `<span class="badge badge-cyan mono" style="font-size:10.5px">Model: ${esc(activeModelShort)}</span>` : ''}
+              ${qt === 'short' ? `<select id="exam-short-model-select" class="ai-drawer-model-select" style="flex:0 1 auto;max-width:210px" title="Đổi model Gemini để chấm bài (đồng bộ toàn hệ thống)" aria-label="Chọn model Gemini chấm bài">${shortModelOptions}</select>` : ''}
             </div>
             ${qt === 'coding'
               ? `<textarea id="exam-short-input" class="code-editor w-full mb-2" style="min-height:96px" placeholder="// Phác thảo hàm C++ hoặc ghi chú độ phức tạp trước khi xem lời giải chuẩn...">${esc(savedShortVal)}</textarea>`
@@ -1787,6 +1789,11 @@
             if (e.ctrlKey || e.metaKey) runGeminiShortCheck();
             else runOfflineShortCheck();
           }
+        });
+        $('exam-short-model-select')?.addEventListener('change', (e) => {
+          if (!GT) return;
+          GT.saveModel(e.target.value);
+          appBridge.notifyKeyChanged();
         });
         offBtn?.addEventListener('click', runOfflineShortCheck);
         gemBtn?.addEventListener('click', runGeminiShortCheck);
@@ -2066,8 +2073,19 @@
     });
 
     appBridge.onKeyChanged.push(() => {
-      const q = EB.QUESTIONS.find(x => x.id === activeQId);
-      if (q && (q.qtype || 'mcq') === 'short') renderQuestion();
+      const sel = $('exam-short-model-select');
+      if (sel && GT) {
+        const cur = GT.getSavedModel();
+        const models = (typeof GT.getModelList === 'function') ? GT.getModelList() : [cur];
+        sel.innerHTML = models.map(id => `<option value="${esc(id)}">${esc(id)}</option>`).join('');
+        if (![...sel.options].some(o => o.value === cur)) {
+          const opt = document.createElement('option');
+          opt.value = cur;
+          opt.textContent = cur;
+          sel.appendChild(opt);
+        }
+        sel.value = cur;
+      }
     });
 
     updateScore();
