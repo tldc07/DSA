@@ -1404,6 +1404,38 @@ body.light-theme .math-block { background: #f8fafc; }
   font-size: 10px;
   padding: 2px 7px;
 }
+.ai-drawer-model-select {
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 195px;
+  height: 26px;
+  padding: 0 20px 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  background-color: var(--emerald-dim);
+  color: var(--emerald);
+  font-family: var(--font-mono);
+  font-size: 10.6px;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.ai-drawer-model-select:hover,
+.ai-drawer-model-select:focus {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+}
+.ai-drawer-model-select option {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
 .ai-drawer-messages .msg-ai pre,
 .ai-drawer-messages .chat-msg.ai .chat-bubble pre,
 .teach-ai-messages .chat-msg.ai .chat-bubble pre {

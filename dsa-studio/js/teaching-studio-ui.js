@@ -922,7 +922,7 @@
     const aiInputEl = $('teach-ai-input');
     const aiSendBtn = $('teach-ai-send-btn');
     const aiCtxLabel = $('teach-ai-ctx-label');
-    const aiModelBadge = $('teach-ai-model-badge');
+    const aiModelSel = $('teach-ai-model-select');
     const aiKeyStatus = $('teach-ai-key-status');
     const aiKeyForm = $('teach-ai-key-form');
     const aiKeyInput = $('teach-ai-key-input');
@@ -1757,11 +1757,24 @@
     }
 
     /* ---------------- Bottom-Right Collapsible Gemini Drawer ---------------- */
+    function syncAiModelSelect() {
+      if (!aiModelSel || !GT) return;
+      const savedModel = GT.getSavedModel();
+      const models = (typeof GT.getModelList === 'function') ? GT.getModelList() : [savedModel];
+      aiModelSel.innerHTML = models.map(id => `<option value="${esc(id)}">${esc(id)}</option>`).join('');
+      if (![...aiModelSel.options].some(o => o.value === savedModel)) {
+        const opt = document.createElement('option');
+        opt.value = savedModel;
+        opt.textContent = savedModel;
+        aiModelSel.appendChild(opt);
+      }
+      aiModelSel.value = savedModel;
+    }
+
     function syncAiKeyStatus() {
       if (!GT) return;
       const k = GT.getSavedKey();
-      const m = GT.getSavedModel();
-      if (aiModelBadge) aiModelBadge.textContent = m;
+      syncAiModelSelect();
       if (aiKeyStatus) {
         aiKeyStatus.textContent = k ? '✅ Đã kết nối Gemini API Key' : 'Chưa có API Key (đang ở chế độ Demo bài giảng)';
         aiKeyStatus.style.color = k ? 'var(--emerald)' : 'var(--text-muted)';
@@ -2076,6 +2089,39 @@
         if (aiKeyForm) aiKeyForm.style.display = 'none';
         if (global.AppBridge) global.AppBridge.notifyKeyChanged();
         syncAiKeyStatus();
+      }
+    });
+    aiModelSel?.addEventListener('change', () => {
+      if (!GT) return;
+      GT.saveModel(aiModelSel.value);
+      if (global.AppBridge) global.AppBridge.notifyKeyChanged();
+      else syncAiModelSelect();
+    });
+    $('teach-ai-fetch-models-btn')?.addEventListener('click', async () => {
+      if (!GT) return;
+      const k = (aiKeyInput?.value || GT.getSavedKey()).trim();
+      if (!k) {
+        if (aiKeyStatus) { aiKeyStatus.textContent = '⚠️ Hãy dán API Key trước khi tải DS Model.'; aiKeyStatus.style.color = 'var(--amber)'; }
+        return;
+      }
+      GT.saveKey(k);
+      if (aiKeyStatus) { aiKeyStatus.textContent = '🔄 Đang tải danh sách model...'; aiKeyStatus.style.color = 'var(--cyan)'; }
+      try {
+        const models = await GT.listAvailableModels(k);
+        if (models.length) {
+          if (typeof GT.saveModelList === 'function') GT.saveModelList(models);
+          const cur = GT.getSavedModel();
+          const pick = models.some(m => m.id === cur) ? cur : models[0].id;
+          GT.saveModel(pick);
+          if (global.AppBridge) global.AppBridge.notifyKeyChanged();
+          else syncAiModelSelect();
+          if (aiKeyStatus) { aiKeyStatus.textContent = `✅ Đã tải ${models.length} model khả dụng!`; aiKeyStatus.style.color = 'var(--emerald)'; }
+        } else if (aiKeyStatus) {
+          aiKeyStatus.textContent = 'Không tìm thấy model phù hợp cho key này.';
+          aiKeyStatus.style.color = 'var(--amber)';
+        }
+      } catch (e) {
+        if (aiKeyStatus) { aiKeyStatus.textContent = `⚠️ Lỗi tải model: ${e.message}`; aiKeyStatus.style.color = 'var(--rose)'; }
       }
     });
     aiSendBtn?.addEventListener('click', () => sendAi());

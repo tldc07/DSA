@@ -10,8 +10,15 @@
 
   const STORAGE_KEY = 'hcmut_dsa_sim_gemini_key';
   const STORAGE_MODEL = 'hcmut_dsa_sim_gemini_model';
+  const STORAGE_MODELS_CACHE = 'hcmut_dsa_sim_gemini_models_list';
   const STORAGE_CHAT_PREFIX = 'hcmut_dsa_sim_chat_';
   const MAX_SAVED_MSGS = 80;
+  const DEFAULT_MODELS = [
+    'gemini-3.5-flash-lite',
+    'gemini-3.6-flash',
+    'gemini-3.8-flash',
+    'gemini-2.5-pro'
+  ];
 
   const SYSTEM_INSTRUCTION = `Bạn là Gia sư Cấu trúc Dữ liệu & Giải thuật toàn diện (CO2003 – ĐH Bách Khoa TP.HCM, ngôn ngữ C++, chuẩn đề thi Cuối kỳ & Giữa kỳ HCMUT).
 Nhiệm vụ của bạn:
@@ -75,6 +82,24 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
   }
   function saveModel(model) {
     try { localStorage.setItem(STORAGE_MODEL, model); } catch {}
+  }
+  function getModelList() {
+    let list = [...DEFAULT_MODELS];
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_MODELS_CACHE) || '[]');
+      if (Array.isArray(saved) && saved.length) {
+        list = saved.map(x => String(x || '').trim()).filter(Boolean);
+      }
+    } catch {}
+    const cur = getSavedModel();
+    if (cur && !list.includes(cur)) list.unshift(cur);
+    return [...new Set(list)];
+  }
+  function saveModelList(models) {
+    if (!Array.isArray(models) || !models.length) return;
+    const clean = [...new Set(models.map(m => (typeof m === 'string' ? m : m?.id || '').trim()).filter(Boolean))];
+    if (!clean.length) return;
+    try { localStorage.setItem(STORAGE_MODELS_CACHE, JSON.stringify(clean)); } catch {}
   }
 
   const VALID_SUBTABS = new Set(['complexity', 'linear', 'sorting', 'hashing', 'bst', 'avl-splay', 'btree', 'heap', 'graph']);
@@ -869,6 +894,9 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
     saveKey,
     getSavedModel,
     saveModel,
+    getModelList,
+    saveModelList,
+    DEFAULT_MODELS,
     loadChatHistory,
     saveChatHistory,
     clearChatHistory,
