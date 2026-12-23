@@ -46,6 +46,16 @@
     }
   }
 
+  class StrNode {
+    constructor(data = null, lLen = 0, rLen = 0, left = null, right = null) {
+      this.data = data;
+      this.lLen = lLen;
+      this.rLen = rLen;
+      this.left = left;
+      this.right = right;
+    }
+  }
+
   class CppVec extends Array {
     size() { return this.length; }
     empty() { return this.length === 0; }
@@ -182,7 +192,10 @@
     const raw = TE ? TE.parseBracketTree(str) : null;
     function conv(u) {
       if (!u) return null;
-      const tn = new TreeNode(typeof u.key === 'number' ? u.key : Number(u.key));
+      const keyVal = (typeof u.key === 'number')
+        ? u.key
+        : (!Number.isNaN(Number(u.key)) && String(u.key).trim() !== '' ? Number(u.key) : String(u.key));
+      const tn = new TreeNode(keyVal);
       tn.left = conv(u.left);
       tn.right = conv(u.right);
       tn.height = 1 + Math.max(tn.left ? tn.left.height : 0, tn.right ? tn.right.height : 0);
@@ -526,14 +539,19 @@
     // 1D vector empty: vector<int> a, b;
     s = s.replace(/\bvector\s*<[^>]+>\s+([a-zA-Z_$][\w$]*(?:\s*,\s*[a-zA-Z_$][\w$]*)*)\s*;/g, (_, list) =>
       'let ' + list.split(',').map(v => `${v.trim()} = __vec(0)`).join(', ') + ';');
-    // stack, queue, unordered_map, map, unordered_set, set
-    s = s.replace(/\bstack\s*<[^>]+>\s+([a-zA-Z_$][\w$]*)\s*;/g, 'let $1 = new __Stack();');
-    s = s.replace(/\bqueue\s*<[^>]+>\s+([a-zA-Z_$][\w$]*)\s*;/g, 'let $1 = new __Queue();');
+    // C-style initialized 1D array: int dx[4] = {-1, 1, 0, 0}; or int dx[] = {1, 2};
+    s = s.replace(/\b(?:int|long\s+long|long|double|float|char|bool)\s+([a-zA-Z_$][\w$]*)\s*\[\s*\d*\s*\]\s*=\s*\{([^}]*)\}\s*;/g,
+      'let $1 = __vecFrom([$2]);');
+    // stack, queue, unordered_map, map, unordered_set, set (supports multi-decl: queue<int> qx, qy;)
+    s = s.replace(/\bstack\s*<[^>]+>\s+([a-zA-Z_$][\w$]*(?:\s*,\s*[a-zA-Z_$][\w$]*)*)\s*;/g, (_, list) =>
+      'let ' + list.split(',').map(v => `${v.trim()} = new __Stack()`).join(', ') + ';');
+    s = s.replace(/\bqueue\s*<[^>]+>\s+([a-zA-Z_$][\w$]*(?:\s*,\s*[a-zA-Z_$][\w$]*)*)\s*;/g, (_, list) =>
+      'let ' + list.split(',').map(v => `${v.trim()} = new __Queue()`).join(', ') + ';');
     s = s.replace(/\b(?:unordered_map|map)\s*<[^>]+>\s+([a-zA-Z_$][\w$]*)\s*;/g, 'let $1 = __map();');
     s = s.replace(/\b(?:unordered_set|set)\s*<[^>]+>\s+([a-zA-Z_$][\w$]*)\s*;/g, 'let $1 = __set();');
 
     // Step 11: Function definitions & primitive reference parameter tracking (e.g. int& mn, int& k)
-    const TYPE_RE = '(?:void|bool|char|short|int|long\\s+long|long|float|double|size_t|string|auto|LLNode|Node|TreeNode|BSTNode|AVLNode|BTreeNode|vector\\s*<\\s*vector\\s*<[^>]+>\\s*>|vector\\s*<[^>]+>)';
+    const TYPE_RE = '(?:void|bool|char|short|int|long\\s+long|long|float|double|size_t|string|auto|LLNode|Node|TreeNode|BSTNode|AVLNode|BTreeNode|StrNode|vector\\s*<\\s*vector\\s*<[^>]+>\\s*>|vector\\s*<[^>]+>)';
     const refFuncMeta = {}; // funcName -> [{ idx, name }]
 
     const fnDefRe = new RegExp(`(${TYPE_RE}(?:\\s*[*&])*)\\s+([a-zA-Z_$][\\w$]*)\\s*\\(([^)]*)\\)\\s*\\{`, 'g');
@@ -623,7 +641,7 @@
     }
 
     // Step 12: Stack-allocated struct constructor: LLNode dummy(0, null);
-    s = s.replace(/\b(LLNode|Node|TreeNode|BSTNode|AVLNode)\s+([a-zA-Z_$][\w$]*)\s*\(([^)]*)\)\s*;/g,
+    s = s.replace(/\b(LLNode|Node|TreeNode|BSTNode|AVLNode|StrNode)\s+([a-zA-Z_$][\w$]*)\s*\(([^)]*)\)\s*;/g,
       'let $2 = new $1($3);');
 
     // Step 13: Address-of `&dummy` (e.g. `LLNode* tail = &dummy;` -> `let tail = dummy;`)
@@ -638,7 +656,7 @@
       if (/\breturn\b/.test(typeName)) return full;
       const isStr = /^string\b/.test(typeName);
       const isBool = /^bool\b/.test(typeName);
-      const isPtr = /\*/.test(full) || /^(LLNode|Node|TreeNode|BSTNode|AVLNode|BTreeNode)\b/.test(typeName);
+      const isPtr = /\*/.test(full) || /^(LLNode|Node|TreeNode|BSTNode|AVLNode|BTreeNode|StrNode)\b/.test(typeName);
       const defVal = isStr ? '""' : (isBool ? 'false' : (isPtr ? 'null' : '0'));
       const items = splitTopLevel(declList, ',').map(item => {
         const cleaned = item.replace(/^\*+\s*/, '').trim();
@@ -660,6 +678,9 @@
 
     // Step 18: Restore string & char literals
     s = s.replace(/__STR_(\d+)__/g, (_, idx) => literals[Number(idx)] || '""');
+
+    // Step 19: C++ char arithmetic like `a[i] - 'a'`, `grid[r][c] - '0'`, or `ch - '0'`
+    s = s.replace(/([a-zA-Z_$][\w$.]*(?:\[[^[\]]+\])*)\s*-\s*'([^'\\])'/g, "__charDiff($1, '$2')");
 
     return s;
   }
@@ -754,6 +775,7 @@
         BSTNode: TreeNode,
         AVLNode: TreeNode,
         BTreeNode,
+        StrNode,
         __vec,
         __vecFrom,
         __vec2d,
@@ -761,6 +783,7 @@
         __Queue,
         __map,
         __set,
+        __charDiff: (x, ch) => (typeof x === 'string' ? x.charCodeAt(0) : Number(x)) - String(ch).charCodeAt(0),
         __size: (x) => (x == null ? 0 : (typeof x.size === 'function' ? x.size() : x.length)),
         __empty: (x) => (x == null ? true : (typeof x.empty === 'function' ? x.empty() : x.length === 0)),
         __idiv: (a, b) => {
@@ -849,6 +872,7 @@
     formatVal,
     LLNode,
     TreeNode,
-    BTreeNode
+    BTreeNode,
+    StrNode
   };
 })(window);

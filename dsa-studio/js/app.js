@@ -1276,6 +1276,105 @@
     let activeQId = EB.QUESTIONS[0] ? EB.QUESTIONS[0].id : null;
     const revealedSet = new Set();
 
+    // Persistent Tab-2 Exam Coding Runner state (C++ / JS automated testcases)
+    const EXAM_CODE_PASSED_KEY = 'hcmut_dsa_sim_exam_code_passed_v1';
+    const EXAM_CODE_DRAFTS_KEY = 'hcmut_dsa_sim_exam_code_drafts_v1';
+    function loadExamPassedSet() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(EXAM_CODE_PASSED_KEY) || '[]');
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (_) { return new Set(); }
+    }
+    function saveExamPassedSet(setObj) {
+      try { localStorage.setItem(EXAM_CODE_PASSED_KEY, JSON.stringify([...setObj])); } catch (_) {}
+    }
+    function loadExamDrafts() {
+      try {
+        const obj = JSON.parse(localStorage.getItem(EXAM_CODE_DRAFTS_KEY) || '{}');
+        return (obj && typeof obj === 'object') ? obj : {};
+      } catch (_) { return {}; }
+    }
+    function saveExamDrafts(obj) {
+      try { localStorage.setItem(EXAM_CODE_DRAFTS_KEY, JSON.stringify(obj || {})); } catch (_) {}
+    }
+
+    let examCodePassed = loadExamPassedSet();
+    let examCodeDrafts = loadExamDrafts();
+    let examCodeLang = 'cpp';
+    const activeSubTaskByQid = {};
+    const lastRunByTaskId = {};
+
+    function getExamTasks(qid) {
+      return (window.DSAExamCodingTests && typeof window.DSAExamCodingTests.getForExamQuestion === 'function')
+        ? window.DSAExamCodingTests.getForExamQuestion(qid)
+        : [];
+    }
+
+    function renderExamRunResultHTML(task, res, allSubPassed) {
+      if (!res) {
+        const previewCards = (task.testCases || []).map((tc, i) => `
+          <div class="teach-tc-card exam-cr-tc-preview">
+            <div class="teach-tc-head">
+              <span>Test ${i + 1}: ${esc(tc.label || `Case ${i + 1}`)}</span>
+              <span class="badge badge-cyan">Chưa chạy</span>
+            </div>
+            <div class="teach-tc-grid">
+              <span class="teach-tc-key">Input:</span>
+              <span class="teach-tc-val">${esc(tc.inputDisplay || '')}</span>
+              <span class="teach-tc-key">Expected:</span>
+              <span class="teach-tc-val">${esc(tc.expectedDisplay !== undefined ? tc.expectedDisplay : (window.DSACodeRunner ? window.DSACodeRunner.formatVal(tc.expected) : JSON.stringify(tc.expected)))}</span>
+            </div>
+          </div>`).join('');
+        return `
+          <div class="teach-res-summary">
+            <span>🧪 ${(task.testCases || []).length} testcases tự động sẵn sàng — nhấn <strong>▶ Run &amp; Check</strong> để chấm ngay!</span>
+          </div>
+          <div class="exam-cr-tc-list">${previewCards}</div>`;
+      }
+
+      if (res.compileError) {
+        return `
+          <div class="teach-res-summary is-err">
+            <span>⚠️ LỖI BIÊN DỊCH / CÚ PHÁP (${res.elapsedMs} ms)</span>
+          </div>
+          <div class="exam-cr-tc-list">
+            <div class="teach-tc-card fail">
+              <div class="teach-tc-head"><span>Chi tiết lỗi cú pháp</span><span class="badge badge-rose">ERROR</span></div>
+              <div class="teach-tc-err">${esc(res.compileError)}</div>
+            </div>
+          </div>`;
+      }
+
+      const cls = res.ok ? 'is-pass' : 'is-fail';
+      const headline = res.ok
+        ? `🎉 ACCEPTED — Đạt ${res.passed}/${res.total} testcases (${res.elapsedMs} ms)`
+        : `❌ CHƯA ĐẠT — Đạt ${res.passed}/${res.total} testcases (${res.elapsedMs} ms)`;
+      const cardsHtml = (res.results || []).map(r => `
+        <div class="teach-tc-card ${r.pass ? 'pass' : 'fail'}">
+          <div class="teach-tc-head">
+            <span>${r.pass ? '✅' : '❌'} Test ${r.idx}: ${esc(r.label)}</span>
+            <span class="badge ${r.pass ? 'badge-emerald' : 'badge-rose'}">${r.pass ? 'PASS' : 'FAIL'}</span>
+          </div>
+          <div class="teach-tc-grid">
+            <span class="teach-tc-key">Input:</span>
+            <span class="teach-tc-val">${esc(r.input)}</span>
+            <span class="teach-tc-key">Expected:</span>
+            <span class="teach-tc-val">${esc(r.expected)}</span>
+            <span class="teach-tc-key">Actual:</span>
+            <span class="teach-tc-val">${esc(r.actual)}</span>
+            ${r.stdout ? `<span class="teach-tc-key">Stdout:</span><span class="teach-tc-val">${esc(r.stdout)}</span>` : ''}
+          </div>
+          ${r.error ? `<div class="teach-tc-err">⚠️ ${esc(r.error)}</div>` : ''}
+        </div>`).join('');
+
+      return `
+        <div class="teach-res-summary ${cls}">
+          <span>${headline}</span>
+          ${res.ok && allSubPassed ? `<span class="badge badge-emerald">✓ Đã tự động chấm ĐÚNG câu này!</span>` : ''}
+        </div>
+        <div class="exam-cr-tc-list">${cardsHtml}</div>`;
+    }
+
     function getFiltered() {
       const q = searchQuery.trim().toLowerCase();
       return EB.QUESTIONS.filter(item => {
@@ -1324,6 +1423,12 @@
         if (ans !== undefined) {
           const ok = qt === 'mcq' ? ans === item.correct : ans === 'correct';
           stMark = ok ? '<span class="badge badge-emerald">✓</span>' : '<span class="badge badge-rose">✗</span>';
+        } else if (qt === 'coding') {
+          const itemTasks = getExamTasks(item.id);
+          if (itemTasks.length) {
+            const pCnt = itemTasks.filter(t => examCodePassed.has(t.id)).length;
+            if (pCnt > 0) stMark = `<span class="badge badge-amber">${pCnt}/${itemTasks.length}✓</span>`;
+          }
         }
         const typeTag = qt === 'coding' ? 'Code C++' : (qt === 'short' ? 'Điền số' : 'MCQ');
         return `
@@ -1353,6 +1458,10 @@
       const userAns = appBridge.examAnswers[q.id];
       const isRevealed = userAns !== undefined || revealedSet.has(q.id);
 
+      const examTasks = qt === 'coding' ? getExamTasks(q.id) : [];
+      const activeTaskIdx = examTasks.length ? Math.min(activeSubTaskByQid[q.id] || 0, examTasks.length - 1) : 0;
+      const activeTask = examTasks.length ? examTasks[activeTaskIdx] : null;
+
       let interactionHtml = '';
       if (qt === 'mcq') {
         const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -1370,6 +1479,79 @@
                   <span>${fmtMd(ch)}</span>
                 </button>`;
             }).join('')}
+          </div>`;
+      } else if (qt === 'coding' && activeTask) {
+        const passedSubCnt = examTasks.filter(t => examCodePassed.has(t.id)).length;
+        const allSubPassed = passedSubCnt === examTasks.length;
+        const draftKey = `${activeTask.id}::${examCodeLang}`;
+        const codeVal = Object.prototype.hasOwnProperty.call(examCodeDrafts, draftKey)
+          ? examCodeDrafts[draftKey]
+          : (examCodeLang === 'cpp' ? activeTask.starterCpp : activeTask.starterJs);
+        const lastRes = lastRunByTaskId[activeTask.id] || null;
+
+        const subTabsHtml = examTasks.length > 1
+          ? `<div class="exam-cr-subtabs" role="tablist" aria-label="Chọn hàm cần chạy kiểm tra">
+              ${examTasks.map((t, ti) => {
+                const solved = examCodePassed.has(t.id);
+                return `
+                  <button type="button" class="teach-ex-pill ${ti === activeTaskIdx ? 'active' : ''} ${solved ? 'solved' : ''}" data-exam-subidx="${ti}">
+                    ${solved ? '<span class="teach-ex-check">✓</span>' : ''}
+                    <span>${esc(t.label)}</span>
+                  </button>`;
+              }).join('')}
+            </div>`
+          : '';
+
+        interactionHtml = `
+          <div class="exam-selfcheck-box exam-code-runner mt-3" id="exam-code-runner">
+            <div class="exam-cr-head">
+              <div class="flex flex-wrap items-center gap-2">
+                <strong class="exam-cr-title">🧪 Trình chấm Code C++ / JS tự động</strong>
+                <span class="badge ${allSubPassed ? 'badge-emerald' : 'badge-cyan'}" id="exam-cr-progress-badge">${passedSubCnt}/${examTasks.length} hàm PASS</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="badge badge-violet">${esc(activeTask.expectedBigO)}</span>
+                <span class="badge badge-amber">${(activeTask.testCases || []).length} testcases</span>
+              </div>
+            </div>
+
+            ${subTabsHtml}
+
+            <div class="exam-cr-spec">
+              <div>${fmtMd(activeTask.spec)}</div>
+              <div class="exam-cr-fn-hint">Hàm cần giữ nguyên tên: <code>${esc(activeTask.fnName)}(...)</code></div>
+            </div>
+
+            <div class="teach-editor-toolbar exam-cr-toolbar">
+              <div class="teach-lang-group" role="group" aria-label="Ngôn ngữ lập trình">
+                <button type="button" class="teach-lang-btn ${examCodeLang === 'cpp' ? 'active' : ''}" data-exam-lang="cpp">C++ (CO2003)</button>
+                <button type="button" class="teach-lang-btn ${examCodeLang === 'js' ? 'active' : ''}" data-exam-lang="js">JavaScript</button>
+              </div>
+              <div class="teach-editor-actions">
+                <button type="button" class="btn btn-sm" id="exam-cr-reset" title="Khôi phục khung hàm mẫu">↺ Reset mẫu</button>
+                <button type="button" class="btn btn-sm" id="exam-cr-load-sol" title="Nạp lời giải chuẩn vào khung code để chạy thử">📥 Nạp lời giải chuẩn</button>
+                <button type="button" class="btn btn-sm btn-emerald" id="exam-cr-run" title="Chạy và chấm tự động toàn bộ testcase (Ctrl/⌘ + Enter)">▶ Run &amp; Check</button>
+              </div>
+            </div>
+
+            <div class="exam-cr-editor-wrap">
+              <div class="teach-editor-subbar">
+                <span id="exam-cr-filename">${esc(activeTask.fnName)}.${examCodeLang === 'cpp' ? 'cpp' : 'js'}</span>
+                <span>Tab: thụt lề · Ctrl/⌘ + Enter: Run &amp; Check</span>
+              </div>
+              <textarea id="exam-code-editor" class="teach-code-textarea exam-cr-textarea" spellcheck="false" autocomplete="off" autocapitalize="off">${esc(codeVal)}</textarea>
+            </div>
+
+            <div class="exam-cr-results" id="exam-cr-results-wrap">
+              ${renderExamRunResultHTML(activeTask, lastRes, allSubPassed)}
+            </div>
+
+            <div class="exam-cr-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="exam-reveal-btn">${isRevealed ? '✓ Đang hiện lời giải &amp; phân tích' : '👁 Xem Đáp án &amp; Lời giải chi tiết'}</button>
+              <button type="button" class="btn btn-emerald btn-sm ${userAns === 'correct' ? 'active' : ''}" id="exam-self-ok">✓ Tôi làm đúng</button>
+              <button type="button" class="btn btn-rose btn-sm ${userAns === 'wrong' ? 'active' : ''}" id="exam-self-no">✗ Cần ôn lại</button>
+            </div>
+            ${isRevealed && q.shortAnswer ? `<div class="callout callout-emerald mt-2"><strong>Đáp án chuẩn:</strong> <span class="mono">${esc(q.shortAnswer)}</span></div>` : ''}
           </div>`;
       } else {
         interactionHtml = `
@@ -1453,6 +1635,141 @@
         appBridge.notifyExamAnswers();
       });
 
+      // Wire Tab-2 Exam Code Runner events (if coding question has automated testcases)
+      if (qt === 'coding' && activeTask) {
+        const editorEl = $('exam-code-editor');
+        const resultsWrap = $('exam-cr-results-wrap');
+        const draftKey = `${activeTask.id}::${examCodeLang}`;
+
+        const runCheckNow = () => {
+          if (!editorEl || !window.DSACodeRunner) return;
+          const code = editorEl.value;
+          examCodeDrafts[draftKey] = code;
+          saveExamDrafts(examCodeDrafts);
+
+          const res = window.DSACodeRunner.runCodeTests(activeTask, code, examCodeLang);
+          lastRunByTaskId[activeTask.id] = res;
+
+          let newlyAutoGraded = false;
+          if (res.ok) {
+            if (!examCodePassed.has(activeTask.id)) {
+              examCodePassed.add(activeTask.id);
+              saveExamPassedSet(examCodePassed);
+            }
+            const allNowPassed = examTasks.every(t => examCodePassed.has(t.id));
+            if (allNowPassed && appBridge.examAnswers[q.id] !== 'correct') {
+              appBridge.examAnswers[q.id] = 'correct';
+              revealedSet.add(q.id);
+              newlyAutoGraded = true;
+            }
+          }
+
+          const passedNow = examTasks.filter(t => examCodePassed.has(t.id)).length;
+          const allNow = passedNow === examTasks.length;
+
+          if (newlyAutoGraded) {
+            updateScore();
+            renderList();
+            renderQuestion();
+            appBridge.notifyExamAnswers();
+            appBridge.notifyProgressChanged();
+            return;
+          }
+
+          if (resultsWrap) {
+            resultsWrap.innerHTML = renderExamRunResultHTML(activeTask, res, allNow);
+          }
+          const progBadge = $('exam-cr-progress-badge');
+          if (progBadge) {
+            progBadge.textContent = `${passedNow}/${examTasks.length} hàm PASS`;
+            progBadge.className = `badge ${allNow ? 'badge-emerald' : 'badge-cyan'}`;
+          }
+          if (res.ok) {
+            cardEl.querySelectorAll('[data-exam-subidx]').forEach(btn => {
+              const ti = Number(btn.dataset.examSubidx);
+              if (ti === activeTaskIdx && !btn.classList.contains('solved')) {
+                btn.classList.add('solved');
+                if (!btn.querySelector('.teach-ex-check')) {
+                  btn.insertAdjacentHTML('afterbegin', '<span class="teach-ex-check">✓</span>');
+                }
+              }
+            });
+            renderList();
+            appBridge.notifyProgressChanged();
+          }
+          appBridge.notifyContext();
+        };
+
+        cardEl.querySelectorAll('[data-exam-subidx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (editorEl) {
+              examCodeDrafts[draftKey] = editorEl.value;
+              saveExamDrafts(examCodeDrafts);
+            }
+            activeSubTaskByQid[q.id] = Number(btn.dataset.examSubidx);
+            renderQuestion();
+          });
+        });
+
+        cardEl.querySelectorAll('[data-exam-lang]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nextLang = btn.dataset.examLang;
+            if (nextLang === examCodeLang) return;
+            if (editorEl) {
+              examCodeDrafts[draftKey] = editorEl.value;
+              saveExamDrafts(examCodeDrafts);
+            }
+            examCodeLang = nextLang;
+            delete lastRunByTaskId[activeTask.id];
+            renderQuestion();
+          });
+        });
+
+        editorEl?.addEventListener('input', () => {
+          examCodeDrafts[draftKey] = editorEl.value;
+          saveExamDrafts(examCodeDrafts);
+        });
+
+        editorEl?.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            runCheckNow();
+            return;
+          }
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            const start = editorEl.selectionStart;
+            const end = editorEl.selectionEnd;
+            editorEl.value = editorEl.value.slice(0, start) + '  ' + editorEl.value.slice(end);
+            editorEl.selectionStart = editorEl.selectionEnd = start + 2;
+            examCodeDrafts[draftKey] = editorEl.value;
+            saveExamDrafts(examCodeDrafts);
+          }
+        });
+
+        $('exam-cr-reset')?.addEventListener('click', () => {
+          const starter = examCodeLang === 'cpp' ? activeTask.starterCpp : activeTask.starterJs;
+          if (editorEl) editorEl.value = starter;
+          examCodeDrafts[draftKey] = starter;
+          saveExamDrafts(examCodeDrafts);
+          delete lastRunByTaskId[activeTask.id];
+          if (resultsWrap) resultsWrap.innerHTML = renderExamRunResultHTML(activeTask, null, examTasks.every(t => examCodePassed.has(t.id)));
+          appBridge.notifyContext();
+        });
+
+        $('exam-cr-load-sol')?.addEventListener('click', () => {
+          const sol = examCodeLang === 'cpp' ? activeTask.solutionCpp : activeTask.solutionJs;
+          if (editorEl) editorEl.value = sol;
+          examCodeDrafts[draftKey] = sol;
+          saveExamDrafts(examCodeDrafts);
+          delete lastRunByTaskId[activeTask.id];
+          if (resultsWrap) resultsWrap.innerHTML = renderExamRunResultHTML(activeTask, null, examTasks.every(t => examCodePassed.has(t.id)));
+          appBridge.notifyContext();
+        });
+
+        $('exam-cr-run')?.addEventListener('click', runCheckNow);
+      }
+
       $('exam-prev-q')?.addEventListener('click', () => {
         if (idx > 0) { activeQId = items[idx - 1].id; renderList(); renderQuestion(); }
       });
@@ -1486,10 +1803,14 @@
     $('exam-reset-btn')?.addEventListener('click', () => {
       appBridge.examAnswers = {};
       revealedSet.clear();
+      examCodePassed = new Set();
+      saveExamPassedSet(examCodePassed);
+      Object.keys(lastRunByTaskId).forEach(k => delete lastRunByTaskId[k]);
       updateScore();
       renderList();
       renderQuestion();
       appBridge.notifyExamAnswers();
+      appBridge.notifyProgressChanged();
     });
 
     appBridge.openExamQuestion = (qid) => {
@@ -1524,16 +1845,33 @@
 
     appBridge.providers['exam'] = () => {
       const q = EB.QUESTIONS.find(x => x.id === activeQId);
+      let codeSummary = '';
+      if (q && q.qtype === 'coding') {
+        const tasks = getExamTasks(q.id);
+        const tIdx = tasks.length ? Math.min(activeSubTaskByQid[q.id] || 0, tasks.length - 1) : 0;
+        const activeT = tasks[tIdx];
+        if (activeT) {
+          const dk = `${activeT.id}::${examCodeLang}`;
+          const curCode = examCodeDrafts[dk] || (examCodeLang === 'cpp' ? activeT.starterCpp : activeT.starterJs);
+          const lr = lastRunByTaskId[activeT.id];
+          const resStr = lr
+            ? (lr.compileError ? `Compile Error: ${lr.compileError}` : `Run & Check: ${lr.passed}/${lr.total} PASS`)
+            : 'Chưa chạy Run & Check';
+          codeSummary = `\nHàm đang code (${examCodeLang.toUpperCase()}): ${activeT.label} [${resStr}]\nCode hiện tại của sinh viên:\n\`\`\`${examCodeLang}\n${curCode}\n\`\`\``;
+        }
+      }
       return {
         badge: q ? `Đề thi: ${q.title.slice(0, 42)}` : 'Tab 2: Ngân hàng Đề thi',
         summary: q
-          ? `Tab 2 — Đang làm câu: ${q.title} (${q.source})\nĐề bài: ${q.prompt}\nMô phỏng bên phải: ${examViz.getContextSummary()}`
+          ? `Tab 2 — Đang làm câu: ${q.title} (${q.source})\nĐề bài: ${q.prompt}${codeSummary}\nMô phỏng bên phải: ${examViz.getContextSummary()}`
           : 'Tab 2 — Ngân hàng Đề thi CO2003.'
       };
     };
 
     appBridge.onProgressReset.push(() => {
       revealedSet.clear();
+      examCodePassed = new Set();
+      Object.keys(lastRunByTaskId).forEach(k => delete lastRunByTaskId[k]);
       updateScore();
       renderList();
       renderQuestion();
@@ -1593,6 +1931,11 @@
     function appendMessage(role, text, action = null, autoLoadViz = true, studyLinks = null) {
       const wrap = document.createElement('div');
       wrap.className = `chat-msg ${role}`;
+      const meta = document.createElement('div');
+      meta.className = 'chat-meta';
+      meta.innerHTML = role === 'user'
+        ? `<span class="chat-sender">Bạn</span><span class="chat-avatar" aria-hidden="true">👤</span>`
+        : `<span class="chat-avatar" aria-hidden="true">✦</span><span class="chat-sender">Gemini AI</span>`;
       const bubble = document.createElement('div');
       bubble.className = 'chat-bubble';
       bubble.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : fmtMd(text);
@@ -1612,6 +1955,7 @@
         if (slEl) bubble.appendChild(slEl);
       }
 
+      wrap.appendChild(meta);
       wrap.appendChild(bubble);
       msgsEl.appendChild(wrap);
       msgsEl.scrollTop = msgsEl.scrollHeight;
@@ -1818,6 +2162,11 @@
     function appendDrawerMsg(role, text, studyLinks = null) {
       const wrap = document.createElement('div');
       wrap.className = `chat-msg ${role}`;
+      const meta = document.createElement('div');
+      meta.className = 'chat-meta';
+      meta.innerHTML = role === 'user'
+        ? `<span class="chat-sender">Bạn</span><span class="chat-avatar" aria-hidden="true">👤</span>`
+        : `<span class="chat-avatar" aria-hidden="true">✦</span><span class="chat-sender">Gemini AI</span>`;
       const bubble = document.createElement('div');
       bubble.className = 'chat-bubble';
       bubble.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : fmtMd(text);
@@ -1825,6 +2174,7 @@
         const slEl = appBridge.buildStudyLinksElement(studyLinks);
         if (slEl) bubble.appendChild(slEl);
       }
+      wrap.appendChild(meta);
       wrap.appendChild(bubble);
       msgsEl.appendChild(wrap);
       msgsEl.scrollTop = msgsEl.scrollHeight;

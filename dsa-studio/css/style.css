@@ -948,46 +948,149 @@ input:focus, select:focus, textarea:focus {
   border-radius: var(--radius-md);
   margin-bottom: 12px;
 }
+.msg,
+.chat-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 90%;
+  min-width: 0;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
 .msg {
-  max-width: 92%;
   padding: 11px 14px;
   border-radius: 12px;
   font-size: 13.2px;
   line-height: 1.6;
-  word-wrap: break-word;
+}
+.chat-msg.user {
+  align-self: flex-end;
+  align-items: flex-end;
+  max-width: 84%;
+}
+.chat-msg.ai {
+  align-self: flex-start;
+  align-items: flex-start;
+  max-width: 94%;
+}
+.chat-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  padding: 0 2px;
+}
+.chat-msg.user .chat-meta {
+  color: #38bdf8;
+}
+body[data-palette="parchment"] .chat-msg.user .chat-meta,
+body[data-palette="daylight"] .chat-msg.user .chat-meta,
+body[data-palette="pastel"] .chat-msg.user .chat-meta,
+body[data-palette="nord-light"] .chat-msg.user .chat-meta {
+  color: #0369a1;
+}
+.chat-msg.ai .chat-meta {
+  color: var(--emerald);
+}
+.chat-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.chat-msg.user .chat-avatar {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35);
+}
+.chat-msg.ai .chat-avatar {
+  background: linear-gradient(135deg, var(--emerald), var(--cyan));
+  color: #06281e;
+  box-shadow: 0 1px 4px rgba(16, 185, 129, 0.32);
+}
+.chat-bubble {
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 13.1px;
+  line-height: 1.62;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+.msg-user,
+.chat-msg.user .chat-bubble {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  border-bottom-right-radius: 4px;
+  font-weight: 500;
 }
 .msg-user {
   align-self: flex-end;
-  background: linear-gradient(135deg, #0284c7, #2563eb);
-  color: #fff;
-  border-bottom-right-radius: 3px;
+}
+.chat-msg.user .chat-bubble code {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.msg-ai,
+.chat-msg.ai .chat-bubble {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-left: 3.5px solid var(--emerald);
+  color: var(--text-primary);
+  border-bottom-left-radius: 4px;
 }
 .msg-ai {
   align-self: flex-start;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  color: var(--text-primary);
-  border-bottom-left-radius: 3px;
 }
-.msg-ai code {
-  background: rgba(15, 23, 42, 0.7);
+.msg-ai code,
+.chat-msg.ai .chat-bubble code {
+  background: rgba(15, 23, 42, 0.65);
   padding: 1px 5px;
   border-radius: 4px;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--cyan);
 }
-.msg-ai pre {
+body[data-palette="parchment"] .chat-msg.ai .chat-bubble code,
+body[data-palette="daylight"] .chat-msg.ai .chat-bubble code,
+body[data-palette="pastel"] .chat-msg.ai .chat-bubble code,
+body[data-palette="nord-light"] .chat-msg.ai .chat-bubble code {
+  background: rgba(15, 23, 42, 0.09);
+  color: #0f4c81;
+}
+.msg-ai pre,
+.chat-msg.ai .chat-bubble pre {
   background: #0b1120;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 9px 11px;
   overflow-x: auto;
   margin: 8px 0;
   font-family: var(--font-mono);
   font-size: 12px;
+  color: #e2e8f0;
 }
-.msg-ai pre code { background: transparent; padding: 0; color: #e2e8f0; }
+.msg-ai pre code,
+.chat-msg.ai .chat-bubble pre code {
+  background: transparent !important;
+  padding: 0;
+  color: #e2e8f0 !important;
+}
 
 /* Rich Markdown & Inline/Display Math inside AI Messages & Exam Explanations */
 .md-p { margin: 0 0 8px; }
@@ -1301,7 +1404,9 @@ body.light-theme .math-block { background: #f8fafc; }
   font-size: 10px;
   padding: 2px 7px;
 }
-.ai-drawer-messages .msg-ai pre {
+.ai-drawer-messages .msg-ai pre,
+.ai-drawer-messages .chat-msg.ai .chat-bubble pre,
+.teach-ai-messages .chat-msg.ai .chat-bubble pre {
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -3914,5 +4019,99 @@ body.teach-open .teach-ai-fab.hidden {
     grid-template-columns: 102px minmax(0, 1fr) 64px 50px;
     gap: 5px;
     font-size: 11.5px;
+  }
+}
+
+/* ==========================================================================
+   TAB 2: EXAM BANK AUTOMATED CODE C++ / JS RUN-CHECK CARD (.exam-code-runner)
+   ========================================================================== */
+.exam-code-runner {
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+.exam-cr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(90deg, var(--emerald-dim), var(--cyan-dim));
+  border-bottom: 1px solid var(--border);
+}
+.exam-cr-title {
+  font-size: 13.2px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.exam-cr-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+.exam-cr-spec {
+  padding: 9px 12px;
+  background: var(--bg-input);
+  border-bottom: 1px solid var(--border);
+  font-size: 12.6px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+.exam-cr-fn-hint {
+  margin-top: 5px;
+  font-size: 11.8px;
+  color: var(--text-secondary);
+}
+.exam-cr-toolbar {
+  padding: 8px 12px;
+}
+.exam-cr-editor-wrap {
+  display: flex;
+  flex-direction: column;
+  background: #0b1120;
+  border-bottom: 1.5px solid var(--border-strong);
+}
+.exam-cr-textarea {
+  min-height: 176px !important;
+  max-height: 340px;
+  resize: vertical !important;
+  font-size: 12.6px !important;
+}
+.exam-cr-results {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.exam-cr-tc-list {
+  max-height: 310px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.exam-cr-tc-preview {
+  border-left-color: var(--cyan);
+}
+.exam-cr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-elevated);
+}
+@media (max-width: 680px) {
+  .exam-cr-textarea {
+    min-height: 155px !important;
+  }
+  .exam-cr-tc-list {
+    max-height: 260px;
+    padding: 8px 10px;
   }
 }

@@ -13,6 +13,7 @@
   const KEYS = {
     lessons: 'hcmut_dsa_sim_lessons_done_v1',
     code: 'hcmut_dsa_sim_code_solved_v1',
+    examCode: 'hcmut_dsa_sim_exam_code_passed_v1',
     tips: 'hcmut_dsa_sim_tips_done_v1',
     exam: 'hcmut_dsa_sim_exam_answers_v1'
   };
@@ -136,7 +137,7 @@
       };
     });
 
-    // Global Exam counts (includes essay 'coding' topic questions too!)
+    // Global Exam counts (includes essay 'coding' topic questions + automated Run-Check sub-tasks!)
     let examAnsweredAll = 0, examCorrectAll = 0;
     const essayQs = questions.filter(q => q.topic === 'coding');
     let essayDone = 0, essayCorrect = 0;
@@ -149,6 +150,11 @@
         if (q.topic === 'coding') { essayDone++; if (ok) essayCorrect++; }
       }
     }
+    const examCodeDoneSet = readSet(KEYS.examCode);
+    const allExamSubTasks = (global.DSAExamCodingTests && typeof global.DSAExamCodingTests.getAllSubTasks === 'function')
+      ? global.DSAExamCodingTests.getAllSubTasks()
+      : [];
+    const examCodePassedCnt = allExamSubTasks.filter(t => examCodeDoneSet.has(t.id)).length;
 
     const overallPct = perModule.length
       ? Math.round(perModule.reduce((s, x) => s + x.pct, 0) / perModule.length)
@@ -162,7 +168,8 @@
         code: { done: doneCode, total: totalCode },
         tips: { done: doneTips, total: totalTips },
         exam: { done: examAnsweredAll, correct: examCorrectAll, total: questions.length },
-        essay: { done: essayDone, correct: essayCorrect, total: essayQs.length }
+        essay: { done: essayDone, correct: essayCorrect, total: essayQs.length },
+        examCode: { done: examCodePassedCnt, total: allExamSubTasks.length }
       }
     };
   }
@@ -285,13 +292,14 @@
       }).join('');
 
       const essayCard = t.essay.total > 0 ? `
-        <div class="pt-module-card" id="pt-card-essay">
+        <div class="pt-module-card ${t.essay.correct === t.essay.total && t.essay.total > 0 ? 'is-done' : ''}" id="pt-card-essay">
           <div class="pt-mod-head">
-            <strong class="pt-mod-title">✍️ Tự luận Code C++ (Ngân hàng Đề)</strong>
+            <strong class="pt-mod-title">✍️ Tự luận Code C++ (Run &amp; Check Đề thi)</strong>
             <span class="badge badge-violet">${t.essay.done}/${t.essay.total} câu</span>
           </div>
           <div class="pt-mini-list">
-            ${miniBarRow('📝', 'Đã tự chấm', t.essay.done, t.essay.total, 'var(--violet)', `(${t.essay.correct}✓)`, 'Mở đề', 'data-pt-go="exam" data-pt-topic="coding"')}
+            ${t.examCode && t.examCode.total > 0 ? miniBarRow('🧪', 'Hàm Run-Check', t.examCode.done, t.examCode.total, 'var(--emerald)', 'PASS', 'Code', 'data-pt-go="exam" data-pt-topic="coding"') : ''}
+            ${miniBarRow('📝', 'Câu hoàn thành', t.essay.done, t.essay.total, 'var(--violet)', `(${t.essay.correct}✓)`, 'Mở đề', 'data-pt-go="exam" data-pt-topic="coding"')}
           </div>
         </div>` : '';
 

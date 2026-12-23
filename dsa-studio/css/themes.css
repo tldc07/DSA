@@ -699,7 +699,9 @@ body[data-style="cartoon"] .teach-tip-card,
 body[data-style="cartoon"] .teach-inline-tip-banner,
 body[data-style="cartoon"] .pt-kpi-card,
 body[data-style="cartoon"] .pt-svg-wrap,
-body[data-style="cartoon"] .pt-module-card {
+body[data-style="cartoon"] .pt-module-card,
+body[data-style="cartoon"] .exam-code-runner,
+body[data-style="cartoon"] .chat-bubble {
   border-width: 2.5px;
   border-color: var(--border-ink);
   box-shadow: 4px 4px 0 var(--border-ink);
@@ -720,7 +722,9 @@ body[data-style="sketch"] .teach-tip-card,
 body[data-style="sketch"] .teach-inline-tip-banner,
 body[data-style="sketch"] .pt-kpi-card,
 body[data-style="sketch"] .pt-svg-wrap,
-body[data-style="sketch"] .pt-module-card {
+body[data-style="sketch"] .pt-module-card,
+body[data-style="sketch"] .exam-code-runner,
+body[data-style="sketch"] .chat-bubble {
   border-style: dashed;
   border-width: 2px;
   border-color: var(--border-ink);
@@ -741,6 +745,8 @@ body[data-style="technical"] .teach-tip-card,
 body[data-style="technical"] .teach-inline-tip-banner,
 body[data-style="technical"] .pt-kpi-card,
 body[data-style="technical"] .pt-svg-wrap,
-body[data-style="technical"] .pt-module-card {
+body[data-style="technical"] .pt-module-card,
+body[data-style="technical"] .exam-code-runner,
+body[data-style="technical"] .chat-bubble {
   border-radius: 2px;
 }

@@ -1751,9 +1751,15 @@
       if (!aiMsgsEl) return null;
       const wrap = document.createElement('div');
       wrap.className = `chat-msg ${role}`;
+      const meta = document.createElement('div');
+      meta.className = 'chat-meta';
+      meta.innerHTML = role === 'user'
+        ? `<span class="chat-sender">Bạn</span><span class="chat-avatar" aria-hidden="true">👤</span>`
+        : `<span class="chat-avatar" aria-hidden="true">✦</span><span class="chat-sender">Gemini AI</span>`;
       const bubble = document.createElement('div');
       bubble.className = 'chat-bubble';
       bubble.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : fmtMd(text);
+      wrap.appendChild(meta);
       wrap.appendChild(bubble);
       aiMsgsEl.appendChild(wrap);
       aiMsgsEl.scrollTop = aiMsgsEl.scrollHeight;
