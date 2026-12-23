@@ -1107,6 +1107,57 @@
     ]
   };
 
+  /* ==================== BIDIRECTIONAL SYNC WITH TEACHING STUDIO ====================
+     7 semantically identical problems shared between:
+       - Teaching Studio (DSACodingExercises):   hcmut_dsa_sim_code_solved_v1 / __drafts__ (`id__lang`)
+       - Tab 2 Exam Bank (DSAExamCodingTests):   hcmut_dsa_sim_exam_code_passed_v1 / __drafts__ (`id::lang`)
+     Passing either side automatically marks the linked counterpart PASS, updates Tab 2
+     auto-grading if all sub-tasks pass, syncs drafts when `sameFnName` is true, and
+     keeps ProgressTreeUI 100% consistent! */
+  const STORAGE_KEYS = {
+    teachSolved: 'hcmut_dsa_sim_code_solved_v1',
+    teachDrafts: 'hcmut_dsa_sim_code_drafts_v1',
+    examPassed:  'hcmut_dsa_sim_exam_code_passed_v1',
+    examDrafts:  'hcmut_dsa_sim_exam_code_drafts_v1',
+    examAnswers: 'hcmut_dsa_sim_exam_answers_v1'
+  };
+
+  const SHARED_PAIRS = [
+    { teachId: 'code-cx-hailstone',   examTaskId: 'ex-hk203-hailstone',   examQid: 'lab-hk203-q1-2',     moduleId: 'complexity', label: 'printHailstone()',   sameFnName: true  },
+    { teachId: 'code-lin-dedup',      examTaskId: 'ex-hk203-dedup',       examQid: 'lab-hk203-q1-2',     moduleId: 'linear',     label: 'reduceDuplicate()',  sameFnName: true  },
+    { teachId: 'code-lin-reverse',    examTaskId: 'ex-lab241-revll',      examQid: 'lab241-ll-reverse',  moduleId: 'linear',     label: 'reverseLinkedList()',sameFnName: true  },
+    { teachId: 'code-bst-finds',      examTaskId: 'ex-hk203-finds',       examQid: 'lab-hk203-q3-4',     moduleId: 'bst',        label: 'findS()',            sameFnName: true  },
+    { teachId: 'code-bst-kth',        examTaskId: 'ex-lab241-kth',        examQid: 'lab241-bst-kth',     moduleId: 'bst',        label: 'kthSmallest()',      sameFnName: true  },
+    { teachId: 'code-bst-rangecount', examTaskId: 'ex-lab241-rangecount', examQid: 'lab241-bst-kth',     moduleId: 'bst',        label: 'rangeCount()',       sameFnName: true  },
+    { teachId: 'code-gr-cycle',       examTaskId: 'ex-lab241-cyclic',     examQid: 'lab241-graph-cycle', moduleId: 'graph',      label: 'isCyclic(directed)', sameFnName: false }
+  ];
+
+  const BY_TEACH_ID = {};
+  const BY_EXAM_TASK_ID = {};
+  SHARED_PAIRS.forEach(p => {
+    BY_TEACH_ID[p.teachId] = p;
+    BY_EXAM_TASK_ID[p.examTaskId] = p;
+  });
+
+  function _readSet(k) {
+    try {
+      const a = JSON.parse(localStorage.getItem(k) || '[]');
+      return new Set(Array.isArray(a) ? a : []);
+    } catch (_) { return new Set(); }
+  }
+  function _writeSet(k, s) {
+    try { localStorage.setItem(k, JSON.stringify([...s])); } catch (_) {}
+  }
+  function _readObj(k) {
+    try {
+      const o = JSON.parse(localStorage.getItem(k) || '{}');
+      return (o && typeof o === 'object') ? o : {};
+    } catch (_) { return {}; }
+  }
+  function _writeObj(k, o) {
+    try { localStorage.setItem(k, JSON.stringify(o || {})); } catch (_) {}
+  }
+
   function getForExamQuestion(qid) {
     return BY_EXAM_QID[qid] || [];
   }
@@ -1119,9 +1170,115 @@
     return out;
   }
 
+  function getLinkByTeachId(teachId) {
+    return BY_TEACH_ID[teachId] || null;
+  }
+
+  function getLinkByExamTaskId(examTaskId) {
+    return BY_EXAM_TASK_ID[examTaskId] || null;
+  }
+
+  function syncDraftFromTeach(teachId, lang, code) {
+    const pair = getLinkByTeachId(teachId);
+    if (!pair || !pair.sameFnName) return false;
+    const examDrafts = _readObj(STORAGE_KEYS.examDrafts);
+    examDrafts[`${pair.examTaskId}::${lang}`] = code;
+    _writeObj(STORAGE_KEYS.examDrafts, examDrafts);
+    return true;
+  }
+
+  function syncDraftFromExam(examTaskId, lang, code) {
+    const pair = getLinkByExamTaskId(examTaskId);
+    if (!pair || !pair.sameFnName) return false;
+    const teachDrafts = _readObj(STORAGE_KEYS.teachDrafts);
+    teachDrafts[`${pair.teachId}__${lang}`] = code;
+    _writeObj(STORAGE_KEYS.teachDrafts, teachDrafts);
+    return true;
+  }
+
+  function _tryAutoGradeExamQ(examQid, examPassed) {
+    const tasks = getForExamQuestion(examQid);
+    if (!tasks.length || !tasks.every(t => examPassed.has(t.id))) return false;
+    const answers = (global.AppBridge && global.AppBridge.examAnswers) ? global.AppBridge.examAnswers : _readObj(STORAGE_KEYS.examAnswers);
+    if (answers[examQid] === 'correct') return false;
+    answers[examQid] = 'correct';
+    if (global.AppBridge && global.AppBridge.examAnswers) {
+      global.AppBridge.examAnswers[examQid] = 'correct';
+    }
+    _writeObj(STORAGE_KEYS.examAnswers, answers);
+    return true;
+  }
+
+  function syncPassFromTeach(teachId) {
+    const pair = getLinkByTeachId(teachId);
+    if (!pair) return { pair: null, syncedExam: false, autoGradedQid: null };
+    const examPassed = _readSet(STORAGE_KEYS.examPassed);
+    let syncedExam = false;
+    if (!examPassed.has(pair.examTaskId)) {
+      examPassed.add(pair.examTaskId);
+      _writeSet(STORAGE_KEYS.examPassed, examPassed);
+      syncedExam = true;
+    }
+    const autoGraded = _tryAutoGradeExamQ(pair.examQid, examPassed);
+    if (global.AppBridge && typeof global.AppBridge.notifySharedCodeSync === 'function') {
+      global.AppBridge.notifySharedCodeSync('teach', pair, autoGraded ? pair.examQid : null);
+    }
+    return { pair, syncedExam, autoGradedQid: autoGraded ? pair.examQid : null };
+  }
+
+  function syncPassFromExam(examTaskId) {
+    const pair = getLinkByExamTaskId(examTaskId);
+    if (!pair) return { pair: null, syncedTeach: false };
+    const teachSolved = _readSet(STORAGE_KEYS.teachSolved);
+    let syncedTeach = false;
+    if (!teachSolved.has(pair.teachId)) {
+      teachSolved.add(pair.teachId);
+      _writeSet(STORAGE_KEYS.teachSolved, teachSolved);
+      syncedTeach = true;
+    }
+    if (global.AppBridge && typeof global.AppBridge.notifySharedCodeSync === 'function') {
+      global.AppBridge.notifySharedCodeSync('exam', pair, null);
+    }
+    return { pair, syncedTeach };
+  }
+
+  function reconcileSharedProgress() {
+    const teachSolved = _readSet(STORAGE_KEYS.teachSolved);
+    const examPassed = _readSet(STORAGE_KEYS.examPassed);
+    let tDirty = false, eDirty = false;
+    const autoGradedQids = [];
+    for (const p of SHARED_PAIRS) {
+      if (teachSolved.has(p.teachId) && !examPassed.has(p.examTaskId)) {
+        examPassed.add(p.examTaskId);
+        eDirty = true;
+      } else if (examPassed.has(p.examTaskId) && !teachSolved.has(p.teachId)) {
+        teachSolved.add(p.teachId);
+        tDirty = true;
+      }
+    }
+    if (tDirty) _writeSet(STORAGE_KEYS.teachSolved, teachSolved);
+    if (eDirty) _writeSet(STORAGE_KEYS.examPassed, examPassed);
+    const seenQ = new Set();
+    for (const p of SHARED_PAIRS) {
+      if (!seenQ.has(p.examQid)) {
+        seenQ.add(p.examQid);
+        if (_tryAutoGradeExamQ(p.examQid, examPassed)) autoGradedQids.push(p.examQid);
+      }
+    }
+    return { tDirty, eDirty, autoGradedQids, teachSolved, examPassed };
+  }
+
   global.DSAExamCodingTests = {
     BY_EXAM_QID,
+    SHARED_PAIRS,
     getForExamQuestion,
-    getAllSubTasks
+    getAllSubTasks,
+    getLinkByTeachId,
+    getLinkByExamTaskId,
+    syncDraftFromTeach,
+    syncDraftFromExam,
+    syncPassFromTeach,
+    syncPassFromExam,
+    reconcileSharedProgress
   };
 })(window);

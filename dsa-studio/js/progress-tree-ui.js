@@ -70,10 +70,25 @@
 
     const lessonsDone = readSet(KEYS.lessons);
     const codeDone = readSet(KEYS.code);
+    const examCodeDoneSet = readSet(KEYS.examCode);
     const tipsDone = readSet(KEYS.tips);
     const examAns = (global.AppBridge && global.AppBridge.examAnswers && Object.keys(global.AppBridge.examAnswers).length)
       ? global.AppBridge.examAnswers
       : readObj(KEYS.exam);
+
+    // Read-only union view for the 7 shared problems so Progress Tree ALWAYS reflects synced truth
+    const sharedPairs = (global.DSAExamCodingTests && Array.isArray(global.DSAExamCodingTests.SHARED_PAIRS))
+      ? global.DSAExamCodingTests.SHARED_PAIRS
+      : [];
+    let sharedSyncedDone = 0;
+    for (const p of sharedPairs) {
+      const doneEither = codeDone.has(p.teachId) || examCodeDoneSet.has(p.examTaskId);
+      if (doneEither) {
+        codeDone.add(p.teachId);
+        examCodeDoneSet.add(p.examTaskId);
+        sharedSyncedDone++;
+      }
+    }
 
     const modules = (TC && TC.MODULES) ? TC.MODULES : [];
     const questions = (EB && Array.isArray(EB.QUESTIONS)) ? EB.QUESTIONS : [];
@@ -150,11 +165,12 @@
         if (q.topic === 'coding') { essayDone++; if (ok) essayCorrect++; }
       }
     }
-    const examCodeDoneSet = readSet(KEYS.examCode);
     const allExamSubTasks = (global.DSAExamCodingTests && typeof global.DSAExamCodingTests.getAllSubTasks === 'function')
       ? global.DSAExamCodingTests.getAllSubTasks()
       : [];
     const examCodePassedCnt = allExamSubTasks.filter(t => examCodeDoneSet.has(t.id)).length;
+    const uniqueTotalCode = totalCode + allExamSubTasks.length - sharedPairs.length;
+    const uniqueDoneCode = doneCode + examCodePassedCnt - sharedSyncedDone;
 
     const overallPct = perModule.length
       ? Math.round(perModule.reduce((s, x) => s + x.pct, 0) / perModule.length)
@@ -169,7 +185,9 @@
         tips: { done: doneTips, total: totalTips },
         exam: { done: examAnsweredAll, correct: examCorrectAll, total: questions.length },
         essay: { done: essayDone, correct: essayCorrect, total: essayQs.length },
-        examCode: { done: examCodePassedCnt, total: allExamSubTasks.length }
+        examCode: { done: examCodePassedCnt, total: allExamSubTasks.length },
+        sharedCode: { done: sharedSyncedDone, total: sharedPairs.length },
+        uniqueCode: { done: uniqueDoneCode, total: uniqueTotalCode }
       }
     };
   }
@@ -300,6 +318,7 @@
           <div class="pt-mini-list">
             ${t.examCode && t.examCode.total > 0 ? miniBarRow('🧪', 'Hàm Run-Check', t.examCode.done, t.examCode.total, 'var(--emerald)', 'PASS', 'Code', 'data-pt-go="exam" data-pt-topic="coding"') : ''}
             ${miniBarRow('📝', 'Câu hoàn thành', t.essay.done, t.essay.total, 'var(--violet)', `(${t.essay.correct}✓)`, 'Mở đề', 'data-pt-go="exam" data-pt-topic="coding"')}
+            ${t.sharedCode && t.sharedCode.total > 0 ? `<div class="pt-sync-note">🔗 <strong>${t.sharedCode.done}/${t.sharedCode.total}</strong> bài trùng với Phòng Giảng dạy đã tự đồng bộ 2 chiều · Tổng bài code duy nhất: <strong>${t.uniqueCode.done}/${t.uniqueCode.total}</strong></div>` : ''}
           </div>
         </div>` : '';
 
@@ -310,8 +329,8 @@
             <div class="pt-kpi-lbl">📖 Chặng giảng</div>
           </div>
           <div class="pt-kpi-card">
-            <div class="pt-kpi-val" style="color:var(--emerald)">${t.code.done}/${t.code.total}</div>
-            <div class="pt-kpi-lbl">💻 Bài Code PASS</div>
+            <div class="pt-kpi-val" style="color:var(--emerald)">${t.uniqueCode ? t.uniqueCode.done : t.code.done}/${t.uniqueCode ? t.uniqueCode.total : t.code.total}</div>
+            <div class="pt-kpi-lbl">💻 Bài Code duy nhất</div>
           </div>
           <div class="pt-kpi-card">
             <div class="pt-kpi-val" style="color:var(--violet)">${t.exam.done}/${t.exam.total}</div>

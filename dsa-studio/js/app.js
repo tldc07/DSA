@@ -49,6 +49,12 @@
     onExamAnswersChanged: [],
     onProgressChanged: [],
     onProgressReset: [],
+    onSharedCodeSync: [],
+    notifySharedCodeSync(source, pair, autoGradedQid) {
+      this.onSharedCodeSync.forEach(fn => {
+        try { fn(source, pair, autoGradedQid); } catch (_) {}
+      });
+    },
     switchMainTab: null,
     switchSubTab: null,
     openExamQuestion: null,
@@ -1246,11 +1252,14 @@
      ======================================================================== */
   function initExamTab() {
     if (!EB || !Array.isArray(EB.QUESTIONS)) return;
-    // Hydrate persisted exam answers so progress survives reloads!
+    // Hydrate persisted exam answers & reconcile shared coding progress bidirectionally!
     try {
       const savedAns = JSON.parse(localStorage.getItem('hcmut_dsa_sim_exam_answers_v1') || '{}');
       if (savedAns && typeof savedAns === 'object') appBridge.examAnswers = savedAns;
     } catch (_) {}
+    if (window.DSAExamCodingTests && typeof window.DSAExamCodingTests.reconcileSharedProgress === 'function') {
+      window.DSAExamCodingTests.reconcileSharedProgress();
+    }
     const setSel = $('exam-set-select');
     const qtypeSel = $('exam-qtype-select');
     const searchIn = $('exam-search-input');
@@ -1488,6 +1497,9 @@
           ? examCodeDrafts[draftKey]
           : (examCodeLang === 'cpp' ? activeTask.starterCpp : activeTask.starterJs);
         const lastRes = lastRunByTaskId[activeTask.id] || null;
+        const sharedLink = (window.DSAExamCodingTests && typeof window.DSAExamCodingTests.getLinkByExamTaskId === 'function')
+          ? window.DSAExamCodingTests.getLinkByExamTaskId(activeTask.id)
+          : null;
 
         const subTabsHtml = examTasks.length > 1
           ? `<div class="exam-cr-subtabs" role="tablist" aria-label="Chọn hàm cần chạy kiểm tra">
@@ -1519,7 +1531,14 @@
 
             <div class="exam-cr-spec">
               <div>${fmtMd(activeTask.spec)}</div>
-              <div class="exam-cr-fn-hint">Hàm cần giữ nguyên tên: <code>${esc(activeTask.fnName)}(...)</code></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-1">
+                <div class="exam-cr-fn-hint" style="margin-top:0">Hàm cần giữ nguyên tên: <code>${esc(activeTask.fnName)}(...)</code></div>
+                ${sharedLink ? `
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="badge badge-cyan" title="${sharedLink.sameFnName ? 'Đồng bộ tự động trạng thái PASS &amp; bản nháp code với Phòng Giảng dạy' : 'Đồng bộ tự động trạng thái PASS với bài tương đương trong Phòng Giảng dạy'}">🔗 Đồng bộ Bài giảng</span>
+                    <button type="button" class="btn btn-sm" id="exam-cr-jump-teach" style="padding:2px 8px;font-size:11.5px">🎓 Mở bài giảng gốc →</button>
+                  </div>` : ''}
+              </div>
             </div>
 
             <div class="teach-editor-toolbar exam-cr-toolbar">
@@ -1641,11 +1660,18 @@
         const resultsWrap = $('exam-cr-results-wrap');
         const draftKey = `${activeTask.id}::${examCodeLang}`;
 
+        const syncDraftBoth = (val) => {
+          examCodeDrafts[draftKey] = val;
+          saveExamDrafts(examCodeDrafts);
+          if (window.DSAExamCodingTests && typeof window.DSAExamCodingTests.syncDraftFromExam === 'function') {
+            window.DSAExamCodingTests.syncDraftFromExam(activeTask.id, examCodeLang, val);
+          }
+        };
+
         const runCheckNow = () => {
           if (!editorEl || !window.DSACodeRunner) return;
           const code = editorEl.value;
-          examCodeDrafts[draftKey] = code;
-          saveExamDrafts(examCodeDrafts);
+          syncDraftBoth(code);
 
           const res = window.DSACodeRunner.runCodeTests(activeTask, code, examCodeLang);
           lastRunByTaskId[activeTask.id] = res;
@@ -1655,6 +1681,9 @@
             if (!examCodePassed.has(activeTask.id)) {
               examCodePassed.add(activeTask.id);
               saveExamPassedSet(examCodePassed);
+            }
+            if (window.DSAExamCodingTests && typeof window.DSAExamCodingTests.syncPassFromExam === 'function') {
+              window.DSAExamCodingTests.syncPassFromExam(activeTask.id);
             }
             const allNowPassed = examTasks.every(t => examCodePassed.has(t.id));
             if (allNowPassed && appBridge.examAnswers[q.id] !== 'correct') {
@@ -1726,8 +1755,7 @@
         });
 
         editorEl?.addEventListener('input', () => {
-          examCodeDrafts[draftKey] = editorEl.value;
-          saveExamDrafts(examCodeDrafts);
+          syncDraftBoth(editorEl.value);
         });
 
         editorEl?.addEventListener('keydown', (e) => {
@@ -1742,16 +1770,24 @@
             const end = editorEl.selectionEnd;
             editorEl.value = editorEl.value.slice(0, start) + '  ' + editorEl.value.slice(end);
             editorEl.selectionStart = editorEl.selectionEnd = start + 2;
-            examCodeDrafts[draftKey] = editorEl.value;
-            saveExamDrafts(examCodeDrafts);
+            syncDraftBoth(editorEl.value);
+          }
+        });
+
+        $('exam-cr-jump-teach')?.addEventListener('click', () => {
+          if (editorEl) syncDraftBoth(editorEl.value);
+          const link = window.DSAExamCodingTests && window.DSAExamCodingTests.getLinkByExamTaskId
+            ? window.DSAExamCodingTests.getLinkByExamTaskId(activeTask.id)
+            : null;
+          if (link && appBridge.openTeachingStudio) {
+            appBridge.openTeachingStudio(link.moduleId, 0, 'code', link.teachId);
           }
         });
 
         $('exam-cr-reset')?.addEventListener('click', () => {
           const starter = examCodeLang === 'cpp' ? activeTask.starterCpp : activeTask.starterJs;
           if (editorEl) editorEl.value = starter;
-          examCodeDrafts[draftKey] = starter;
-          saveExamDrafts(examCodeDrafts);
+          syncDraftBoth(starter);
           delete lastRunByTaskId[activeTask.id];
           if (resultsWrap) resultsWrap.innerHTML = renderExamRunResultHTML(activeTask, null, examTasks.every(t => examCodePassed.has(t.id)));
           appBridge.notifyContext();
@@ -1760,8 +1796,7 @@
         $('exam-cr-load-sol')?.addEventListener('click', () => {
           const sol = examCodeLang === 'cpp' ? activeTask.solutionCpp : activeTask.solutionJs;
           if (editorEl) editorEl.value = sol;
-          examCodeDrafts[draftKey] = sol;
-          saveExamDrafts(examCodeDrafts);
+          syncDraftBoth(sol);
           delete lastRunByTaskId[activeTask.id];
           if (resultsWrap) resultsWrap.innerHTML = renderExamRunResultHTML(activeTask, null, examTasks.every(t => examCodePassed.has(t.id)));
           appBridge.notifyContext();
@@ -1867,6 +1902,17 @@
           : 'Tab 2 — Ngân hàng Đề thi CO2003.'
       };
     };
+
+    appBridge.onSharedCodeSync.push((source) => {
+      examCodeDrafts = loadExamDrafts();
+      examCodePassed = loadExamPassedSet();
+      if (source === 'teach') {
+        updateScore();
+        renderList();
+        renderQuestion();
+        appBridge.notifyExamAnswers();
+      }
+    });
 
     appBridge.onProgressReset.push(() => {
       revealedSet.clear();

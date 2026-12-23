@@ -993,6 +993,9 @@
       if (!prob || !codeEditorEl) return;
       codeDrafts[draftKey(prob, curCodeLang)] = codeEditorEl.value;
       saveJsonObj(CODE_DRAFTS_KEY, codeDrafts);
+      if (global.DSAExamCodingTests && typeof global.DSAExamCodingTests.syncDraftFromTeach === 'function') {
+        global.DSAExamCodingTests.syncDraftFromTeach(prob.id, curCodeLang, codeEditorEl.value);
+      }
     }
 
     function stopPlay() {
@@ -1557,6 +1560,9 @@
       const isSolved = solvedCodeIds.has(prob.id);
       const diffCls = prob.difficulty === 'Cơ bản' ? 'badge-cyan' : (prob.difficulty === 'Vận dụng' ? 'badge-violet' : 'badge-amber');
       const solCode = curCodeLang === 'cpp' ? (prob.solutionCpp || '') : (prob.solutionJs || '');
+      const sharedLink = (global.DSAExamCodingTests && typeof global.DSAExamCodingTests.getLinkByTeachId === 'function')
+        ? global.DSAExamCodingTests.getLinkByTeachId(prob.id)
+        : null;
 
       if (codePromptScroll) {
         codePromptScroll.innerHTML = `
@@ -1564,9 +1570,15 @@
             <span class="badge ${diffCls}">${esc(prob.difficulty || 'Trung bình')}</span>
             <span class="badge badge-violet">${esc(prob.source || 'HCMUT CO2003')}</span>
             <span class="badge badge-emerald">${esc(prob.expectedBigO || '')}</span>
-            ${isSolved ? '<span class="badge badge-emerald">✓ ĐÃ ĐẠT</span>' : ''}
+            ${sharedLink ? `<span class="badge badge-cyan" title="${sharedLink.sameFnName ? 'Đồng bộ tự động trạng thái PASS &amp; bản nháp code với câu đề gốc ở Tab 2' : 'Đồng bộ tự động trạng thái PASS với câu đề tương đương ở Tab 2'}">🔗 Đồng bộ Tab 2</span>` : ''}
+            ${isSolved ? '<span class="badge badge-emerald" data-solved-pill="1">✓ ĐÃ ĐẠT</span>' : ''}
           </div>
           <h3 class="teach-code-prob-title">${esc(prob.title)}</h3>
+          ${sharedLink ? `
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <button type="button" class="btn btn-sm" id="teach-jump-exam-btn">📝 Mở câu đề gốc ở Tab 2 →</button>
+              <span class="text-sm text-muted">${sharedLink.sameFnName ? 'PASS hoặc gõ code ở đây sẽ tự động đồng bộ sang Tab 2.' : 'PASS ở đây sẽ tự động đánh dấu đạt câu tương đương ở Tab 2.'}</span>
+            </div>` : ''}
           <div class="teach-prose">${fmtMd(prob.prompt)}</div>
 
           ${prob.hint ? `
@@ -1587,6 +1599,17 @@
           </details>
         `;
         codePromptScroll.scrollTop = 0;
+
+        $('teach-jump-exam-btn')?.addEventListener('click', () => {
+          saveCurrentDraft();
+          const link = global.DSAExamCodingTests && global.DSAExamCodingTests.getLinkByTeachId
+            ? global.DSAExamCodingTests.getLinkByTeachId(prob.id)
+            : null;
+          if (link && global.AppBridge && global.AppBridge.openExamQuestion) {
+            close();
+            global.AppBridge.openExamQuestion(link.examQid);
+          }
+        });
 
         $('teach-load-sol-btn')?.addEventListener('click', () => {
           if (codeEditorEl) {
@@ -1634,18 +1657,23 @@
       saveCurrentDraft();
       const res = CR.runCodeTests(prob, codeEditorEl.value, curCodeLang);
       lastRunResult = res;
-      if (res.ok && !solvedCodeIds.has(prob.id)) {
-        solvedCodeIds.add(prob.id);
-        saveJsonSet(CODE_SOLVED_KEY, solvedCodeIds);
-        if (global.AppBridge && global.AppBridge.notifyProgressChanged) global.AppBridge.notifyProgressChanged();
-        const badgeRow = codePromptScroll?.querySelector('.flex.flex-wrap.items-center.gap-2');
-        if (badgeRow && !badgeRow.querySelector('[data-solved-pill]')) {
-          const sp = document.createElement('span');
-          sp.className = 'badge badge-emerald';
-          sp.setAttribute('data-solved-pill', '1');
-          sp.textContent = '✓ ĐÃ ĐẠT';
-          badgeRow.appendChild(sp);
+      if (res.ok) {
+        if (!solvedCodeIds.has(prob.id)) {
+          solvedCodeIds.add(prob.id);
+          saveJsonSet(CODE_SOLVED_KEY, solvedCodeIds);
+          const badgeRow = codePromptScroll?.querySelector('.flex.flex-wrap.items-center.gap-2');
+          if (badgeRow && !badgeRow.querySelector('[data-solved-pill]')) {
+            const sp = document.createElement('span');
+            sp.className = 'badge badge-emerald';
+            sp.setAttribute('data-solved-pill', '1');
+            sp.textContent = '✓ ĐÃ ĐẠT';
+            badgeRow.appendChild(sp);
+          }
         }
+        if (global.DSAExamCodingTests && typeof global.DSAExamCodingTests.syncPassFromTeach === 'function') {
+          global.DSAExamCodingTests.syncPassFromTeach(prob.id);
+        }
+        if (global.AppBridge && global.AppBridge.notifyProgressChanged) global.AppBridge.notifyProgressChanged();
       }
       renderCodeTestResults(prob, res);
       // Refresh solved checkmarks without clobbering editor focus/scroll
@@ -1687,7 +1715,7 @@
       }
     }
 
-    function open(moduleId, stepIdx = 0, startMode = 'lesson') {
+    function open(moduleId, stepIdx = 0, startMode = 'lesson', focusProbId = null) {
       if (moduleId) {
         const idx = TC.MODULES.findIndex(m => m.id === moduleId);
         if (idx >= 0) curModIdx = idx;
@@ -1697,6 +1725,11 @@
       }
       curStepIdx = Math.max(0, Math.min(getCurrentMod().steps.length - 1, Number(stepIdx) || 0));
       curCodeProbIdx = 0;
+      if (focusProbId) {
+        const probs = getModuleProblems(getCurrentMod().id);
+        const pIdx = probs.findIndex(p => p.id === focusProbId);
+        if (pIdx >= 0) curCodeProbIdx = pIdx;
+      }
       lastRunResult = null;
       // Close outer drawers cleanly
       if (global.AppBridge) {
@@ -1707,7 +1740,7 @@
       isOpen = true;
       overlay.classList.add('open');
       document.body.classList.add('teach-open');
-      setViewMode(startMode === 'code' ? 'code' : 'lesson');
+      setViewMode(startMode === 'code' ? 'code' : (startMode === 'tips' ? 'tips' : 'lesson'));
       syncAiKeyStatus();
     }
 
@@ -2078,6 +2111,20 @@
       global.AppBridge.onKeyChanged.push(syncAiKeyStatus);
       global.AppBridge.openTeachingStudio = open;
       global.AppBridge.closeTeachingStudio = close;
+      if (Array.isArray(global.AppBridge.onSharedCodeSync)) {
+        global.AppBridge.onSharedCodeSync.push((source) => {
+          const freshSolved = loadJsonSet(CODE_SOLVED_KEY);
+          solvedCodeIds.clear();
+          freshSolved.forEach(id => solvedCodeIds.add(id));
+          const freshDrafts = loadJsonObj(CODE_DRAFTS_KEY);
+          Object.keys(codeDrafts).forEach(k => delete codeDrafts[k]);
+          Object.assign(codeDrafts, freshDrafts);
+          if (source === 'exam' && isOpen) {
+            if (activeViewMode === 'code') renderCodingWorkspace();
+            else renderRoadmapBar();
+          }
+        });
+      }
       if (Array.isArray(global.AppBridge.onProgressReset)) {
         global.AppBridge.onProgressReset.push(() => {
           visitedStages.clear();
