@@ -20,6 +20,11 @@
       return;
     }
     const highlightSet = new Set((opts.highlight || []).map(String));
+    const activeSet = new Set((opts.active || []).map(String));
+    const queuedSet = new Set((opts.queued || []).map(String));
+    const visitedSet = new Set((opts.visited || []).map(String));
+    const prunedSet = new Set((opts.pruned || []).map(String));
+    const orderMap = opts.orderMap || null;
     const showBF = !!opts.showBF;
     const nodes = [];
     const edges = [];
@@ -55,32 +60,48 @@
     let levelGuides = '';
     for (let d = 0; d <= maxDepth; d++) {
       const y = padY + d * stepY;
-      levelGuides += `<line x1="6" y1="${y}" x2="${W - 6}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 4" stroke-opacity="0.45"/>`;
-      levelGuides += `<text x="8" y="${y - 4}" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">L${d}</text>`;
+      levelGuides += `<line x1="6" y1="${y}" x2="${W - 6}" y2="${y}" stroke="var(--svg-edge)" stroke-dasharray="3 4" stroke-opacity="0.38"/>`;
+      levelGuides += `<text x="8" y="${y - 4}" fill="var(--svg-label-muted)" font-size="10" font-family="var(--font-mono)">L${d}</text>`;
     }
 
     const edgeSvg = edges.map(e => {
       const x1 = cx(e.from), y1 = cy(e.from), x2 = cx(e.to), y2 = cy(e.to);
-      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--border-strong)" stroke-width="2"/>`;
+      const isPrunedEdge = prunedSet.has(String(e.from.node.key)) || prunedSet.has(String(e.to.node.key));
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--svg-edge)" stroke-width="2" ${isPrunedEdge ? 'stroke-dasharray="4 4" opacity="0.25"' : ''}/>`;
     }).join('');
 
     const nodeSvg = nodes.map(it => {
       const x = cx(it), y = cy(it);
       const keyStr = String(it.node.key);
+      const isAct = activeSet.has(keyStr);
+      const isQ = queuedSet.has(keyStr);
+      const isVis = visitedSet.has(keyStr);
+      const isPruned = prunedSet.has(keyStr);
       const isHL = highlightSet.has(keyStr);
       const bf = it.node.bf ?? 0;
       const isUnbal = showBF && Math.abs(bf) > 1;
-      const fill = isUnbal ? 'var(--rose-dim)' : (isHL ? 'var(--emerald-dim)' : 'var(--bg-elevated)');
-      const stroke = isUnbal ? 'var(--rose)' : (isHL ? 'var(--emerald)' : 'var(--cyan)');
-      const sw = (isHL || isUnbal) ? 2.6 : 1.8;
+
+      let fill = 'var(--svg-node-bg)';
+      let stroke = 'var(--svg-stroke-cyan)';
+      let sw = 2;
+      if (isUnbal) { fill = 'var(--svg-node-danger)'; stroke = 'var(--svg-stroke-rose)'; sw = 2.8; }
+      else if (isAct) { fill = 'var(--svg-node-active)'; stroke = 'var(--svg-stroke-amber)'; sw = 3.0; }
+      else if (isQ) { fill = 'var(--svg-node-queued)'; stroke = 'var(--svg-stroke-violet)'; sw = 2.5; }
+      else if (isVis || isHL) { fill = 'var(--svg-node-visited)'; stroke = 'var(--svg-stroke-emerald)'; sw = 2.5; }
+
       const bfBadge = showBF
-        ? `<text x="${x + r + 2}" y="${y - r + 8}" fill="${Math.abs(bf) > 1 ? 'var(--rose)' : (bf === 0 ? 'var(--emerald)' : 'var(--amber)')}" font-size="9.5" font-weight="700" font-family="var(--font-mono)">${bf > 0 ? '+' + bf : bf}</text>`
+        ? `<text x="${x + r + 3}" y="${y - r + 8}" fill="${Math.abs(bf) > 1 ? 'var(--svg-label-rose)' : (bf === 0 ? 'var(--svg-label-emerald)' : 'var(--svg-label-amber)')}" font-size="9.5" font-weight="800" font-family="var(--font-mono)">${bf > 0 ? '+' + bf : bf}</text>`
+        : '';
+      const ordTag = (orderMap && orderMap[keyStr] !== undefined)
+        ? `<g><rect x="${x + r - 8}" y="${y - r - 8}" width="20" height="14" rx="4" fill="var(--svg-badge-bg)" /><text x="${x + r + 2}" y="${y - r + 2}" text-anchor="middle" fill="var(--svg-badge-text)" font-size="9" font-weight="800" font-family="var(--font-mono)">#${orderMap[keyStr]}</text></g>`
         : '';
       return `
-        <g>
-          <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
-          <text x="${x}" y="${y + 4}" text-anchor="middle" fill="var(--text-primary)" font-size="${keyStr.length > 3 ? 10.5 : 12.5}" font-weight="800" font-family="var(--font-mono)">${esc(keyStr)}</text>
+        <g ${isPruned ? 'opacity="0.28"' : ''}>
+          ${isAct ? `<circle cx="${x}" cy="${y}" r="${r + 4}" fill="none" stroke="var(--svg-stroke-amber)" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.9"/>` : ''}
+          <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${isPruned ? 'stroke-dasharray="3 3"' : ''}/>
+          <text x="${x}" y="${y + 4}" text-anchor="middle" fill="var(--svg-node-text)" font-size="${keyStr.length > 3 ? 10.5 : 12.5}" font-weight="800" font-family="var(--font-mono)">${esc(keyStr)}</text>
           ${bfBadge}
+          ${ordTag}
         </g>`;
     }).join('');
 
@@ -143,23 +164,23 @@
     const H = Math.max(160, (maxLvl + 1) * gapY + 46);
 
     const edgeSvg = lines.map(l =>
-      `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="var(--border-strong)" stroke-width="1.8"/>`
+      `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="var(--svg-edge)" stroke-width="1.8"/>`
     ).join('');
 
     const boxSvg = boxes.map(b => {
       const hasHL = b.node.keys.some(k => highlightSet.has(String(k)));
-      const stroke = hasHL ? 'var(--emerald)' : 'var(--cyan)';
-      const bg = hasHL ? 'var(--emerald-dim)' : 'var(--bg-elevated)';
+      const stroke = hasHL ? 'var(--svg-stroke-emerald)' : 'var(--svg-stroke-cyan)';
+      const bg = hasHL ? 'var(--svg-node-visited)' : 'var(--svg-node-bg)';
       const cells = b.node.keys.map((k, idx) => {
         const cx = b.x + 4 + idx * cellW;
         const isK = highlightSet.has(String(k));
         return `
-          ${idx > 0 ? `<line x1="${cx}" y1="${b.y}" x2="${cx}" y2="${b.y + boxH}" stroke="var(--border)" stroke-width="1"/>` : ''}
-          <text x="${cx + cellW / 2}" y="${b.y + 19}" text-anchor="middle" fill="${isK ? 'var(--emerald)' : 'var(--text-primary)'}" font-size="12" font-weight="800" font-family="var(--font-mono)">${esc(k)}</text>`;
+          ${idx > 0 ? `<line x1="${cx}" y1="${b.y}" x2="${cx}" y2="${b.y + boxH}" stroke="var(--svg-edge)" stroke-width="1"/>` : ''}
+          <text x="${cx + cellW / 2}" y="${b.y + 19}" text-anchor="middle" fill="${isK ? 'var(--svg-node-visited-text)' : 'var(--svg-node-text)'}" font-size="12" font-weight="800" font-family="var(--font-mono)">${esc(k)}</text>`;
       }).join('');
       return `
         <g>
-          <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${boxH}" rx="6" fill="${bg}" stroke="${stroke}" stroke-width="${hasHL ? 2.4 : 1.6}"/>
+          <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${boxH}" rx="6" fill="${bg}" stroke="${stroke}" stroke-width="${hasHL ? 2.4 : 1.8}"/>
           ${cells}
         </g>`;
     }).join('');
@@ -200,19 +221,19 @@
         for (let i = 1; i < n; i++) {
           const p = Math.floor((i - 1) / 2);
           const isSw = swapSet.has(i) && swapSet.has(p);
-          edgeSvg += `<line x1="${pos[p].x}" y1="${pos[p].y}" x2="${pos[i].x}" y2="${pos[i].y}" stroke="${isSw ? 'var(--rose)' : 'var(--border-strong)'}" stroke-width="${isSw ? 3 : 1.8}"/>`;
+          edgeSvg += `<line x1="${pos[p].x}" y1="${pos[p].y}" x2="${pos[i].x}" y2="${pos[i].y}" stroke="${isSw ? 'var(--svg-stroke-rose)' : 'var(--svg-edge)'}" stroke-width="${isSw ? 3 : 1.8}"/>`;
         }
 
         const nodeSvg = arr.map((val, i) => {
           const isSw = swapSet.has(i);
           const isAc = activeSet.has(i);
-          const stroke = isSw ? 'var(--rose)' : (isAc ? 'var(--emerald)' : 'var(--cyan)');
-          const fill = isSw ? 'var(--rose-dim)' : (isAc ? 'var(--emerald-dim)' : 'var(--bg-elevated)');
+          const stroke = isSw ? 'var(--svg-stroke-rose)' : (isAc ? 'var(--svg-stroke-emerald)' : 'var(--svg-stroke-cyan)');
+          const fill = isSw ? 'var(--svg-node-danger)' : (isAc ? 'var(--svg-node-visited)' : 'var(--svg-node-bg)');
           return `
             <g>
               <circle cx="${pos[i].x}" cy="${pos[i].y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isSw || isAc ? 2.6 : 1.8}"/>
-              <text x="${pos[i].x}" y="${pos[i].y + 4}" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="800" font-family="var(--font-mono)">${esc(val)}</text>
-              <text x="${pos[i].x}" y="${pos[i].y - r - 3}" text-anchor="middle" fill="var(--text-muted)" font-size="9.5" font-family="var(--font-mono)">[${i}]</text>
+              <text x="${pos[i].x}" y="${pos[i].y + 4}" text-anchor="middle" fill="var(--svg-node-text)" font-size="12" font-weight="800" font-family="var(--font-mono)">${esc(val)}</text>
+              <text x="${pos[i].x}" y="${pos[i].y - r - 3}" text-anchor="middle" fill="var(--svg-label-muted)" font-size="9.5" font-family="var(--font-mono)">[${i}]</text>
             </g>`;
         }).join('');
 
@@ -232,7 +253,19 @@
     }
   }
 
-  /* ==================== 4. GRAPH SVG RENDERER ==================== */
+  /* ==================== 4. GRAPH SVG RENDERER (3-Layer + Collision-Free Weights) ==================== */
+
+  function distPointToSeg(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len2 = dx * dx + dy * dy;
+    if (len2 === 0) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function boxesOverlap(a, b, pad = 4) {
+    return !(a.x2 + pad <= b.x1 || b.x2 + pad <= a.x1 || a.y2 + pad <= b.y1 || b.y2 + pad <= a.y1);
+  }
 
   function renderGraphSVG(container, graph, stepObj = {}) {
     if (!container) return;
@@ -242,9 +275,10 @@
       return;
     }
     const n = vertices.length;
-    const W = 540, H = 310;
+    const W = 600, H = 370;
     const cx = W / 2, cy = H / 2;
-    const rx = Math.min(210, 115 + n * 12), ry = Math.min(118, 78 + n * 5);
+    const rx = Math.min(236, 128 + n * 15);
+    const ry = Math.min(138, 86 + n * 7);
     const pos = {};
     vertices.forEach((v, i) => {
       const ang = -Math.PI / 2 + (2 * Math.PI * i) / n;
@@ -259,58 +293,180 @@
     const indeg = stepObj.indeg || null;
     const edgeKey = (u, v) => (directed ? `${u}->${v}` : [u, v].sort().join('--'));
     const hasWeights = edges.some(e => e.w !== 1);
+    const hasSubLabels = !!(dist || indeg);
 
     const defs = directed ? `
       <defs>
-        <marker id="gr-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)"/>
+        <marker id="gr-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-edge)"/>
         </marker>
-        <marker id="gr-arr-hl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)"/>
+        <marker id="gr-arr-hl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-stroke-emerald)"/>
+        </marker>
+        <marker id="gr-arr-act" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-stroke-amber)"/>
         </marker>
       </defs>` : '';
 
-    const r = 18;
-    const edgeSvg = edges.map(e => {
+    // Detect bidirectional directed edge pairs (u->v and v->u) so arrows curve cleanly apart
+    const dirEdgeSet = new Set(directed ? edges.map(e => `${e.u}->${e.v}`) : []);
+    const r = 19;
+
+    // Precompute geometry for every valid edge
+    const edgeGeoms = [];
+    edges.forEach((e, idx) => {
       const p1 = pos[e.u], p2 = pos[e.v];
-      if (!p1 || !p2) return '';
+      if (!p1 || !p2 || e.u === e.v) return;
       const k = edgeKey(e.u, e.v);
       const isAct = activeE.has(k);
       const isTree = treeE.has(k);
       const dx = p2.x - p1.x, dy = p2.y - p1.y;
       const len = Math.hypot(dx, dy) || 1;
-      const sx = p1.x + (dx / len) * r, sy = p1.y + (dy / len) * r;
-      const ex = p2.x - (dx / len) * (r + (directed ? 4 : 0)), ey = p2.y - (dy / len) * (r + (directed ? 4 : 0));
-      const stroke = isAct ? 'var(--amber)' : (isTree ? 'var(--emerald)' : 'var(--border-strong)');
-      const sw = isAct ? 3.2 : (isTree ? 2.6 : 1.5);
-      const marker = directed ? `marker-end="url(#${isTree || isAct ? 'gr-arr-hl' : 'gr-arr'})"` : '';
-      const mx = (sx + ex) / 2 - (dy / len) * 10;
-      const my = (sy + ey) / 2 + (dx / len) * 10;
-      const wLabel = hasWeights
-        ? `<rect x="${mx - 10}" y="${my - 8}" width="20" height="15" rx="4" fill="var(--bg-surface)" stroke="${stroke}" stroke-width="0.9"/>
-           <text x="${mx}" y="${my + 3}" text-anchor="middle" fill="var(--text-primary)" font-size="10" font-weight="700" font-family="var(--font-mono)">${esc(e.w)}</text>`
-        : '';
-      return `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${stroke}" stroke-width="${sw}" ${marker}/>${wLabel}`;
-    }).join('');
+      const ux = dx / len, uy = dy / len;
+      const nx = -uy, ny = ux;
+      const isBi = directed && dirEdgeSet.has(`${e.v}->${e.u}`);
+      const curveOffset = isBi ? 20 : 0;
 
+      // Control point for quadratic curve (midpoint if straight)
+      const midX = (p1.x + p2.x) / 2 + nx * curveOffset;
+      const midY = (p1.y + p2.y) / 2 + ny * curveOffset;
+
+      // Endpoints clipped cleanly to circle rims along tangent
+      const sdx = midX - p1.x, sdy = midY - p1.y;
+      const slen = Math.hypot(sdx, sdy) || 1;
+      const sx = p1.x + (sdx / slen) * r;
+      const sy = p1.y + (sdy / slen) * r;
+
+      const edx = p2.x - midX, edy = p2.y - midY;
+      const elen = Math.hypot(edx, edy) || 1;
+      const endPad = r + (directed ? 5 : 0);
+      const ex = p2.x - (edx / elen) * endPad;
+      const ey = p2.y - (edy / elen) * endPad;
+
+      const stroke = isAct ? 'var(--svg-stroke-amber)' : (isTree ? 'var(--svg-stroke-emerald)' : 'var(--svg-edge)');
+      const sw = isAct ? 3.2 : (isTree ? 2.6 : 1.6);
+      const marker = directed ? `marker-end="url(#${isAct ? 'gr-arr-act' : (isTree ? 'gr-arr-hl' : 'gr-arr')})"` : '';
+
+      const pointAt = (t) => {
+        const omt = 1 - t;
+        return {
+          x: omt * omt * sx + 2 * omt * t * midX + t * t * ex,
+          y: omt * omt * sy + 2 * omt * t * midY + t * t * ey
+        };
+      };
+
+      edgeGeoms.push({
+        idx, e, isAct, isTree, isBi, curveOffset,
+        sx, sy, ex, ey, midX, midY, nx, ny, len,
+        stroke, sw, marker, pointAt,
+        svg: isBi
+          ? `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="${sw}" ${marker}/>`
+          : `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${stroke}" stroke-width="${sw}" ${marker}/>`
+      });
+    });
+
+    // Build obstacle boxes for all vertices (+ optional sub-labels d=/in=)
+    const nodeBoxes = vertices.map(v => {
+      const p = pos[v];
+      return { x1: p.x - r, y1: p.y - r, x2: p.x + r, y2: p.y + r + (hasSubLabels ? 16 : 0) };
+    });
+
+    // Layer 2: Smart collision-avoiding edge weight pill placement
+    const weightBadges = [];
+    if (hasWeights) {
+      const placedBoxes = [];
+      const tCandidates = [0.50, 0.36, 0.64, 0.28, 0.72, 0.43, 0.57, 0.23, 0.77, 0.19, 0.81];
+      const offCandidates = [0, 12, -12, 20, -20];
+
+      // Place shortest edges first so perimeter labels stay centered; longer crossing chords stagger cleanly
+      const placementOrder = [...edgeGeoms].sort((a, b) => a.len - b.len);
+      for (const g of placementOrder) {
+        const wStr = String(g.e.w);
+        const bw = Math.max(24, Math.round(wStr.length * 7.8 + 10));
+        const bh = 19;
+        const hw = bw / 2, hh = bh / 2;
+
+        // Precompute number of foreign segments each candidate gets near
+        let best = null;
+        for (const off of offCandidates) {
+          for (const t of tCandidates) {
+            const pt = g.pointAt(t);
+            const mx = pt.x + g.nx * off;
+            const my = pt.y + g.ny * off;
+            const box = { x1: mx - hw, y1: my - hh, x2: mx + hw, y2: my + hh };
+
+            let score = Math.abs(t - 0.5) * 140 + Math.abs(off) * 45;
+            // Stay safely inside SVG viewBox
+            if (box.x1 < 6 || box.x2 > W - 6 || box.y1 < 6 || box.y2 > H - 6) score += 200000;
+            // Never overlap any vertex circle or sub-label
+            for (const nb of nodeBoxes) {
+              if (boxesOverlap(box, nb, 8)) score += 150000;
+            }
+            // Never overlap any previously placed weight pill
+            for (const pb of placedBoxes) {
+              if (boxesOverlap(box, pb, 5)) score += 120000;
+            }
+            // Strongly avoid sitting on top of another (non-owner) edge line / crossing intersection!
+            for (const og of edgeGeoms) {
+              if (og.idx === g.idx) continue;
+              const d = og.isBi
+                ? Math.min(
+                    distPointToSeg(mx, my, og.sx, og.sy, og.midX, og.midY),
+                    distPointToSeg(mx, my, og.midX, og.midY, og.ex, og.ey)
+                  )
+                : distPointToSeg(mx, my, og.sx, og.sy, og.ex, og.ey);
+              if (d < hw + 3) {
+                score += 650 + (hw + 3 - d) * 80;
+              }
+            }
+
+            if (!best || score < best.score) {
+              best = { mx, my, bw, bh, box, score };
+            }
+          }
+          // Stop early if an on-edge position (off === 0) already found a clean zero-collision slot
+          if (off === 0 && best && best.score < 350) break;
+        }
+
+        placedBoxes.push(best.box);
+        const pillFill = g.isAct ? 'var(--svg-node-active)' : (g.isTree ? 'var(--svg-node-visited)' : 'var(--svg-node-bg)');
+        const pillStroke = g.isAct ? 'var(--svg-stroke-amber)' : (g.isTree ? 'var(--svg-stroke-emerald)' : 'var(--svg-edge)');
+        const pillSW = (g.isAct || g.isTree) ? 1.8 : 1.3;
+        weightBadges.push({
+          g,
+          svg: `
+            <g>
+              <rect x="${(best.mx - best.bw / 2).toFixed(1)}" y="${(best.my - best.bh / 2).toFixed(1)}" width="${best.bw}" height="${best.bh}" rx="6" fill="${pillFill}" stroke="${pillStroke}" stroke-width="${pillSW}"/>
+              <text x="${best.mx.toFixed(1)}" y="${best.my.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="var(--svg-node-text)" font-size="11.5" font-weight="800" font-family="var(--font-mono)">${esc(wStr)}</text>
+            </g>`
+        });
+      }
+      // Draw highlighted edge weight pills on top of normal edge pills
+      weightBadges.sort((a, b) => (a.g.isAct ? 2 : (a.g.isTree ? 1 : 0)) - (b.g.isAct ? 2 : (b.g.isTree ? 1 : 0)));
+    }
+
+    // Layer 3: Vertices & crisp sub-labels on top of everything
+    const edgeLinesSvg = edgeGeoms.map(g => g.svg).join('');
+    const weightBadgesSvg = weightBadges.map(w => w.svg).join('');
     const nodeSvg = vertices.map(v => {
       const p = pos[v];
       const isAct = activeN.has(v);
       const isVis = visitedN.has(v);
-      const stroke = isAct ? 'var(--amber)' : (isVis ? 'var(--emerald)' : 'var(--cyan)');
-      const fill = isAct ? 'var(--amber-dim)' : (isVis ? 'var(--emerald-dim)' : 'var(--bg-elevated)');
+      const stroke = isAct ? 'var(--svg-stroke-amber)' : (isVis ? 'var(--svg-stroke-emerald)' : 'var(--svg-stroke-cyan)');
+      const fill = isAct ? 'var(--svg-node-active)' : (isVis ? 'var(--svg-node-visited)' : 'var(--svg-node-bg)');
       let sub = '';
       if (dist) sub = `d=${dist[v] === Infinity ? '∞' : dist[v]}`;
       else if (indeg) sub = `in=${indeg[v]}`;
+      const subW = Math.max(30, sub.length * 6.8 + 8);
       return `
         <g>
-          <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isAct ? 3 : 2}"/>
-          <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="var(--text-primary)" font-size="12.5" font-weight="800" font-family="var(--font-mono)">${esc(v)}</text>
-          ${sub ? `<text x="${p.x}" y="${p.y + r + 13}" text-anchor="middle" fill="var(--cyan)" font-size="10" font-weight="700" font-family="var(--font-mono)">${esc(sub)}</text>` : ''}
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isAct ? 3 : 2.1}"/>
+          <text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="var(--svg-node-text)" font-size="12.5" font-weight="800" font-family="var(--font-mono)">${esc(v)}</text>
+          ${sub ? `<rect x="${(p.x - subW / 2).toFixed(1)}" y="${(p.y + r + 3).toFixed(1)}" width="${subW.toFixed(1)}" height="14" rx="4" fill="var(--svg-bg, #0f172a)" fill-opacity="0.92"/><text x="${p.x.toFixed(1)}" y="${(p.y + r + 10).toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="var(--svg-label-cyan)" font-size="10" font-weight="700" font-family="var(--font-mono)">${esc(sub)}</text>` : ''}
         </g>`;
     }).join('');
 
-    container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Graph">${defs}${edgeSvg}${nodeSvg}</svg>`;
+    container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Graph">${defs}${edgeLinesSvg}${weightBadgesSvg}${nodeSvg}</svg>`;
   }
 
   /* ==================== 5. SORTING BARS & PASSES ==================== */
@@ -443,8 +599,10 @@
 
   /* ==================== 7. RECURSION TREE SVG ==================== */
 
-  function renderRecursionTreeSVG(container, res) {
+  function renderRecursionTreeSVG(container, res, opts = {}) {
     if (!container || !res || !res.nodes || !res.nodes.length) return;
+    const activeNodeId = opts.activeNodeId !== undefined && opts.activeNodeId !== null ? Number(opts.activeNodeId) : null;
+    const stackIds = new Set((opts.stackIds || []).map(Number));
     // Build hierarchy from flat nodes list
     const map = {};
     res.nodes.forEach(n => { map[n.id] = { ...n, children: [] }; });
@@ -477,16 +635,21 @@
     const gx = (u) => 30 + u._x * stepX + stepX / 2;
     const gy = (u) => 26 + u.depth * stepY;
 
-    const eSvg = lines.map(l => `<line x1="${gx(l.from)}" y1="${gy(l.from) + 14}" x2="${gx(l.to)}" y2="${gy(l.to) - 14}" stroke="var(--border-strong)" stroke-width="1.6"/>`).join('');
+    const eSvg = lines.map(l => `<line x1="${gx(l.from)}" y1="${gy(l.from) + 14}" x2="${gx(l.to)}" y2="${gy(l.to) - 14}" stroke="var(--svg-edge)" stroke-width="1.6"/>`).join('');
     const nSvg = placed.map(u => {
       const x = gx(u), y = gy(u);
       const isLeaf = u.children.length === 0;
+      const isAct = activeNodeId !== null && u.id === activeNodeId;
+      const isOnStack = !isAct && stackIds.has(u.id);
       const bw = Math.max(54, u.label.length * 7.2 + 12);
+      const fill = isAct ? 'var(--svg-node-active)' : (isOnStack ? 'var(--svg-node-queued)' : (isLeaf ? 'var(--svg-node-visited)' : 'var(--svg-node-bg)'));
+      const stroke = isAct ? 'var(--svg-stroke-amber)' : (isOnStack ? 'var(--svg-stroke-violet)' : (isLeaf ? 'var(--svg-stroke-emerald)' : 'var(--svg-stroke-cyan)'));
+      const sw = isAct ? 2.8 : (isOnStack ? 2.2 : 1.8);
       return `
         <g>
-          <rect x="${x - bw / 2}" y="${y - 13}" width="${bw}" height="26" rx="6" fill="${isLeaf ? 'var(--emerald-dim)' : 'var(--bg-elevated)'}" stroke="${isLeaf ? 'var(--emerald)' : 'var(--cyan)'}" stroke-width="1.6"/>
-          <text x="${x}" y="${y + 4}" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-weight="700" font-family="var(--font-mono)">${esc(u.label)}</text>
-          ${u.ret !== null && u.ret !== undefined ? `<text x="${x}" y="${y + 24}" text-anchor="middle" fill="var(--amber)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">→${esc(u.ret)}</text>` : ''}
+          <rect x="${x - bw / 2}" y="${y - 13}" width="${bw}" height="26" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+          <text x="${x}" y="${y + 4}" text-anchor="middle" fill="var(--svg-node-text)" font-size="11" font-weight="800" font-family="var(--font-mono)">${esc(u.label)}</text>
+          ${u.ret !== null && u.ret !== undefined ? `<text x="${x}" y="${y + 24}" text-anchor="middle" fill="var(--svg-label-amber)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">→${esc(u.ret)}</text>` : ''}
         </g>`;
     }).join('');
 

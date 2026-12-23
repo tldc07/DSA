@@ -66,25 +66,80 @@
       return id;
     }
 
+    const callStack = [];
+    function snapCS(activeId) {
+      return callStack.map((f, idx) => ({
+        id: f.id,
+        label: f.label,
+        tag: f.pending,
+        state: f.id === activeId || idx === callStack.length - 1 ? 'top' : ''
+      }));
+    }
+
     if (fnType === 'fibo') {
       const nn = Math.max(1, Math.min(8, n));
       function run(x, pid, d) {
         const id = makeNode(`fibo(${x})`, pid, d);
+        const frame = { id, label: `fibo(${x})`, pending: '▶ Đang xét' };
+        callStack.push(frame);
         comparisons++;
         if (x === 1) {
           nodes[id].ret = 0;
-          steps.push({ title: `Gọi fibo(1)`, badge: `Depth ${d}`, body: `Gặp điểm dừng \`x == 1\` → trả về **0**.` });
+          frame.pending = '↩ trả về 0';
+          steps.push({
+            title: `Base Case: fibo(1) = 0`,
+            badge: `Depth ${d} · RETURN 0`,
+            activeNodeId: id,
+            callStack: snapCS(id),
+            phase: 'base',
+            outputSoFar: '',
+            body: `Đẩy \`fibo(1)\` lên đỉnh Call Stack → gặp điểm dừng \`x == 1\` ⇒ **trả về 0** ngay lập tức và gỡ khung khỏi Stack.`
+          });
+          callStack.pop();
           return 0;
         }
         comparisons++;
         if (x === 2) {
           nodes[id].ret = 1;
-          steps.push({ title: `Gọi fibo(2)`, badge: `Depth ${d}`, body: `Gặp điểm dừng \`x == 2\` → trả về **1**.` });
+          frame.pending = '↩ trả về 1';
+          steps.push({
+            title: `Base Case: fibo(2) = 1`,
+            badge: `Depth ${d} · RETURN 1`,
+            activeNodeId: id,
+            callStack: snapCS(id),
+            phase: 'base',
+            outputSoFar: '',
+            body: `Đẩy \`fibo(2)\` lên đỉnh Call Stack → gặp điểm dừng \`x == 2\` ⇒ **trả về 1** ngay lập tức và gỡ khung khỏi Stack.`
+          });
+          callStack.pop();
           return 1;
         }
-        steps.push({ title: `Gọi fibo(${x})`, badge: `Depth ${d}`, body: `Tách thành 2 nhánh đệ quy: \`fibo(${x - 1}) + fibo(${x - 2})\`.` });
-        const v = run(x - 1, id, d + 1) + run(x - 2, id, d + 1);
+        frame.pending = `⏳ chờ fibo(${x - 1}) + fibo(${x - 2})`;
+        steps.push({
+          title: `Gọi fibo(${x})`,
+          badge: `PUSH (D=${callStack.length})`,
+          activeNodeId: id,
+          callStack: snapCS(id),
+          phase: 'push',
+          outputSoFar: '',
+          body: `Đẩy khung \`fibo(${x})\` lên Call Stack (độ sâu \`${callStack.length}\`). Tạm dừng khung này để gọi nhánh trái \`fibo(${x - 1})\` trước, xong rồi mới gọi \`fibo(${x - 2})\`.`
+        });
+        const v1 = run(x - 1, id, d + 1);
+        frame.pending = `✓ trái=${v1}, chờ fibo(${x - 2})`;
+        const v2 = run(x - 2, id, d + 1);
+        const v = v1 + v2;
         nodes[id].ret = v;
+        frame.pending = `↩ trả về ${v}`;
+        steps.push({
+          title: `Quay lui: fibo(${x}) = ${v1} + ${v2} = ${v}`,
+          badge: `POP · RET ${v}`,
+          activeNodeId: id,
+          callStack: snapCS(id),
+          phase: 'unwind',
+          outputSoFar: `fibo(${x}) = ${v}`,
+          body: `Cả 2 nhánh con đã trả về (\`fibo(${x - 1}) = ${v1}\`, \`fibo(${x - 2}) = ${v2}\`) ⇒ cộng tổng ra **${v}**, trả kết quả về cha và **POP** khung \`fibo(${x})\` khỏi Call Stack!`
+        });
+        callStack.pop();
         return v;
       }
       result = run(nn, null, 0);
@@ -94,15 +149,45 @@
       const nn = Math.max(1, Math.min(4096, n));
       function run(x, pid, d) {
         const id = makeNode(`func(${x})`, pid, d);
+        const frame = { id, label: `func(${x})`, pending: x <= 0 ? '🛑 Base Case' : `⏳ giữ dư ${x % 2}` };
+        callStack.push(frame);
         if (x <= 0) {
           nodes[id].ret = 'return';
-          steps.push({ title: `func(0) — Điểm dừng`, badge: `Depth ${d}`, body: `\`number <= 0\` ⇒ quay lui và in các số dư từ sâu nhất trở ra!` });
+          steps.push({
+            title: `func(0) — Chạm đáy đệ quy!`,
+            badge: `BASE CASE (D=${callStack.length})`,
+            activeNodeId: id,
+            callStack: snapCS(id),
+            phase: 'base',
+            outputSoFar: output.join(''),
+            body: `\`number == 0 <= 0\` ⇒ **Dừng gọi tiếp!** Lúc này Call Stack đang xếp đủ ${callStack.length - 1} khung chờ in số dư. Bây giờ CPU bắt đầu **QUAY LUI (POP ngược từ đỉnh về đáy)** để in từ bit trọng số cao nhất!`
+          });
+          callStack.pop();
           return;
         }
-        steps.push({ title: `Gọi func(${x})`, badge: `Đẩy Stack`, body: `Gọi trước \`func(${Math.floor(x / 2)})\`, giữ lại \`${x} % 2 = ${x % 2}\` để in sau khi quay lui.` });
+        steps.push({
+          title: `Đi xuống: Gọi func(${x})`,
+          badge: `PUSH (giữ ${x % 2})`,
+          activeNodeId: id,
+          callStack: snapCS(id),
+          phase: 'push',
+          outputSoFar: output.join(''),
+          body: `Đẩy \`func(${x})\` lên Call Stack. Vì lệnh \`func(${Math.floor(x / 2)})\` đứng **TRƯỚC** \`cout << ${x} % 2\`, máy **CHƯA IN** số \`${x % 2}\` mà cất giữ trên khung Stack rồi gọi tiếp \`func(${Math.floor(x / 2)})\`!`
+        });
         run(Math.floor(x / 2), id, d + 1);
         output.push(String(x % 2));
         nodes[id].ret = `in ${x % 2}`;
+        frame.pending = `🖨 IN ${x % 2} & POP`;
+        steps.push({
+          title: `Quay lui: func(${x}) in bit "${x % 2}"`,
+          badge: `POP · IN ${x % 2}`,
+          activeNodeId: id,
+          callStack: snapCS(id),
+          phase: 'unwind',
+          outputSoFar: output.join(''),
+          body: `Con \`func(${Math.floor(x / 2)})\` đã chạy xong ⇒ quay lại khung \`func(${x})\` chạy dòng \`cout << ${x} % 2\` → **in bit \`${x % 2}\`**! Chuỗi nhị phân hiện tại: **\`${output.join('')}\`**, sau đó POP khung khỏi Stack.`
+        });
+        callStack.pop();
       }
       run(nn, null, 0);
       result = output.join('');
@@ -112,15 +197,21 @@
       const x0 = Math.min(20, n), y0 = Math.min(25, Math.max(x0 - 1, k));
       function run(x, pid, d) {
         const id = makeNode(`fun3(${x},${y0})`, pid, d);
-        if (x > y0) { nodes[id].ret = -1; return -1; }
+        const frame = { id, label: `fun3(${x},${y0})`, pending: x === y0 ? '↩ trả 1' : `⏳ chờ ×${x}` };
+        callStack.push(frame);
+        if (x > y0) { nodes[id].ret = -1; callStack.pop(); return -1; }
         if (x === y0) {
           nodes[id].ret = 1;
-          steps.push({ title: `fun3(${x}, ${y0}) = 1`, badge: 'Base case', body: `\`x == y\` ⇒ trả về **1**.` });
+          steps.push({ title: `fun3(${x}, ${y0}) = 1`, badge: 'Base case', activeNodeId: id, callStack: snapCS(id), phase: 'base', outputSoFar: '1', body: `\`x == y\` ⇒ trả về **1** rồi quay lui nhân dồn.` });
+          callStack.pop();
           return 1;
         }
-        steps.push({ title: `fun3(${x}, ${y0})`, badge: `× ${x}`, body: `Tính \`${x} * fun3(${x + 1}, ${y0})\`.` });
+        steps.push({ title: `Gọi fun3(${x}, ${y0})`, badge: `PUSH (×${x})`, activeNodeId: id, callStack: snapCS(id), phase: 'push', outputSoFar: '', body: `Đẩy \`fun3(${x}, ${y0})\` lên Stack, chờ tính \`${x} * fun3(${x + 1}, ${y0})\`.` });
         const r = x * run(x + 1, id, d + 1);
         nodes[id].ret = r;
+        frame.pending = `↩ trả ${r}`;
+        steps.push({ title: `Quay lui: fun3(${x}, ${y0}) = ${r}`, badge: `POP · RET ${r}`, activeNodeId: id, callStack: snapCS(id), phase: 'unwind', outputSoFar: String(r), body: `Nhân \`${x} × ${r / x} = ${r}\` rồi gỡ khung \`fun3(${x}, ${y0})\` khỏi Call Stack.` });
+        callStack.pop();
         return r;
       }
       result = run(x0, null, 0);
@@ -132,16 +223,21 @@
       let prodBig = 1n;
       function run(i, pid, d) {
         const id = makeNode(`foo(${i})`, pid, d);
+        const frame = { id, label: `foo(${i})`, pending: i < 1 ? '↩ trả 1' : `⏳ chờ ×${i}` };
+        callStack.push(frame);
         if (i < 1) {
           nodes[id].ret = '1';
-          steps.push({ title: `foo(0) = 1`, badge: 'Base case', body: `\`i < 1\` ⇒ trả về 1.` });
+          steps.push({ title: `foo(0) = 1`, badge: 'Base case', activeNodeId: id, callStack: snapCS(id), phase: 'base', outputSoFar: '1', body: `\`i < 1\` ⇒ chạm đáy ở độ sâu \`${callStack.length}\`, trả về **1**!` });
+          callStack.pop();
           return 1n;
         }
         const sub = run(Math.floor(i / 2), id, d + 1);
         const val = BigInt(i) * sub;
         if ((i & (i - 1)) === 0) expSum += Math.round(Math.log2(i));
         nodes[id].ret = val <= 999999n ? val.toString() : `2^${expSum}`;
-        steps.push({ title: `foo(${i})`, badge: `Depth ${d}`, body: `\`${i} × foo(${Math.floor(i / 2)})\` = **${val <= 999999999n ? val.toString() : `2^${expSum} (${val.toString()})`}**` });
+        frame.pending = `↩ ${nodes[id].ret}`;
+        steps.push({ title: `Quay lui: foo(${i})`, badge: `POP · ${nodes[id].ret}`, activeNodeId: id, callStack: snapCS(id), phase: 'unwind', outputSoFar: nodes[id].ret, body: `\`${i} × foo(${Math.floor(i / 2)})\` = **${val <= 999999999n ? val.toString() : `2^${expSum} (${val.toString()})`}** — gỡ khung khỏi Call Stack.` });
+        callStack.pop();
         return val;
       }
       prodBig = run(nn, null, 0);
@@ -156,15 +252,19 @@
       const nn = Math.max(1, Math.min(200, n));
       function run(cur, pid, d) {
         const id = makeNode(`H(${cur})`, pid, d);
+        const frame = { id, label: `H(${cur})`, pending: cur === 1 ? '🖨 IN 1 & DỪNG' : `🖨 IN ${cur} → gọi tiếp` };
+        callStack.push(frame);
         output.push(cur);
         if (cur === 1 || d >= 28) {
           nodes[id].ret = 'stop';
-          steps.push({ title: `n = ${cur}`, badge: 'Base case', body: `In \`${cur}\` và dừng đệ quy.` });
+          steps.push({ title: `n = ${cur}`, badge: 'Base case', activeNodeId: id, callStack: snapCS(id), phase: 'base', outputSoFar: output.join(' '), body: `In \`${cur}\` (vì \`cout\` đứng TRƯỚC lời gọi đệ quy — Tail Recursion!) và dừng đệ quy.` });
+          callStack.pop();
           return;
         }
         const nxt = cur % 2 === 0 ? cur / 2 : cur * 3 + 1;
-        steps.push({ title: `n = ${cur} (${cur % 2 === 0 ? 'chẵn' : 'lẻ'})`, badge: `→ ${nxt}`, body: `In \`${cur}\`, gọi đệ quy \`printHailstone(${nxt})\`.` });
+        steps.push({ title: `n = ${cur} (${cur % 2 === 0 ? 'chẵn' : 'lẻ'})`, badge: `IN ${cur} → ${nxt}`, activeNodeId: id, callStack: snapCS(id), phase: 'push', outputSoFar: output.join(' '), body: `In ngay \`${cur}\` (chuỗi hiện tại: \`${output.join(' ')}\`), sau đó đẩy \`H(${nxt})\` lên Call Stack.` });
         run(nxt, id, d + 1);
+        callStack.pop();
       }
       run(nn, null, 0);
       result = output.join(' ');
@@ -174,22 +274,27 @@
       const nn = Math.max(1, Math.min(12, n));
       function run(x, pid, d) {
         const id = makeNode(`func(${x})`, pid, d);
+        const frame = { id, label: `func(${x})`, pending: x === 0 ? '+1 cmp' : '+2 cmp' };
+        callStack.push(frame);
         comparisons++;
         if (x === 0) {
           nodes[id].ret = 1;
-          steps.push({ title: `func(0)`, badge: '+1 so sánh', body: `Kiểm tra \`x == 0\` (Đúng) ⇒ **+1** so sánh, trả về 1.` });
+          steps.push({ title: `func(0)`, badge: '+1 so sánh', activeNodeId: id, callStack: snapCS(id), phase: 'base', outputSoFar: `Tổng cmp = ${comparisons}`, body: `Kiểm tra \`x == 0\` (Đúng) ⇒ **+1** so sánh (tổng = **${comparisons}**), trả về 1.` });
+          callStack.pop();
           return 1;
         }
         comparisons++;
         if (x === 1) {
-          steps.push({ title: `func(1)`, badge: '+2 so sánh', body: `\`x == 0\` (Sai), \`x == 1\` (Đúng) ⇒ **+2** so sánh, gọi \`func(0)\`.` });
+          steps.push({ title: `func(1)`, badge: '+2 so sánh', activeNodeId: id, callStack: snapCS(id), phase: 'push', outputSoFar: `Tổng cmp = ${comparisons}`, body: `\`x == 0\` (Sai), \`x == 1\` (Đúng) ⇒ **+2** so sánh (tổng = ${comparisons}), gọi \`func(0)\`.` });
           const r = run(0, id, d + 1);
           nodes[id].ret = r;
+          callStack.pop();
           return r;
         }
-        steps.push({ title: `func(${x})`, badge: '+2 so sánh', body: `\`x == 0\` (Sai), \`x == 1\` (Sai) ⇒ **+2** so sánh, gọi \`func(${x - 1}) + ${x}\`.` });
+        steps.push({ title: `func(${x})`, badge: '+2 so sánh', activeNodeId: id, callStack: snapCS(id), phase: 'push', outputSoFar: `Tổng cmp = ${comparisons}`, body: `\`x == 0\` (Sai), \`x == 1\` (Sai) ⇒ **+2** so sánh (tổng = ${comparisons}), gọi \`func(${x - 1}) + ${x}\`.` });
         const r = run(x - 1, id, d + 1) + x;
         nodes[id].ret = r;
+        callStack.pop();
         return r;
       }
       result = run(nn, null, 0);
@@ -201,16 +306,23 @@
       let moves = 0;
       function run(x, a, b, c, pid, d) {
         const id = makeNode(`H(${x},${a}→${c})`, pid, d);
+        const frame = { id, label: `H(${x}, ${a}→${c})`, pending: `đĩa ${x}` };
+        callStack.push(frame);
         if (x === 1) {
           moves++;
           nodes[id].ret = `${a}→${c}`;
-          steps.push({ title: `Bước ${moves}: Chuyển đĩa 1`, badge: `${a} → ${c}`, body: `Chuyển trực tiếp đĩa trên cùng từ cột **${a}** sang **${c}**.` });
+          steps.push({ title: `Bước ${moves}: Chuyển đĩa 1`, badge: `${a} → ${c}`, activeNodeId: id, callStack: snapCS(id), phase: 'base', outputSoFar: `${moves} bước`, body: `Chạm Base Case \`n == 1\`: chuyển trực tiếp đĩa 1 từ cột **${a}** sang **${c}** (Call Stack sâu \`${callStack.length}\`).` });
+          callStack.pop();
           return;
         }
+        frame.pending = `① chuyển ${x - 1} đĩa ${a}→${b}`;
         run(x - 1, a, c, b, id, d + 1);
         moves++;
-        steps.push({ title: `Bước ${moves}: Chuyển đĩa ${x}`, badge: `${a} → ${c}`, body: `Chuyển đĩa lớn **${x}** từ cột **${a}** sang **${c}**.` });
+        frame.pending = `② chuyển đĩa ${x} ${a}→${c}`;
+        steps.push({ title: `Bước ${moves}: Chuyển đĩa ${x}`, badge: `${a} → ${c}`, activeNodeId: id, callStack: snapCS(id), phase: 'unwind', outputSoFar: `${moves} bước`, body: `Chuyển đĩa lớn **${x}** từ cột **${a}** sang **${c}**, sau đó gọi nhánh phải đưa ${x - 1} đĩa từ **${b}** đè lên **${c}**.` });
+        frame.pending = `③ chuyển ${x - 1} đĩa ${b}→${c}`;
         run(x - 1, b, a, c, id, d + 1);
+        callStack.pop();
       }
       run(nn, 'A', 'B', 'C', null, 0);
       result = `${moves} bước (= 2^${nn} − 1)`;
@@ -630,6 +742,73 @@
     return { finalList: list, steps };
   }
 
+  function simulateArrayListResize(valsStr) {
+    const vals = String(valsStr || '10,20,30,40,50,60').split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
+    let cap = 2;
+    let arr = new Array(cap).fill(null);
+    let size = 0;
+    let totalWrites = 0;
+    let totalCopies = 0;
+    const steps = [{
+      op: 'Khởi tạo ArrayList',
+      badge: 'cap = 2',
+      arr: [...arr],
+      oldArr: null,
+      size: 0,
+      cap: 2,
+      hlIdx: -1,
+      totalWrites: 0,
+      totalCopies: 0,
+      action: `Cấp phát 1 khối RAM liên tiếp gồm **\`capacity = 2\`** ô (địa chỉ \`0x1000..0x1004\`), hiện tại \`size = 0\`. Truy cập \`a[i]\` tốn **$O(1)$** nhờ công thức \`base + i × sizeof(int)\`.`
+    }];
+
+    for (const v of vals) {
+      if (size === cap) {
+        const oldCap = cap;
+        const oldArr = [...arr];
+        const newCap = cap * 2;
+        const newArr = new Array(newCap).fill(null);
+        for (let i = 0; i < size; i++) newArr[i] = oldArr[i];
+        totalCopies += size;
+        totalWrites += size;
+        steps.push({
+          op: `ensureCapacity(${newCap})!`,
+          badge: `×2 COPY (${size} ô)`,
+          tone: 'warn',
+          arr: [...newArr],
+          oldArr,
+          size,
+          cap: newCap,
+          hlIdx: -1,
+          copiedCount: size,
+          totalWrites,
+          totalCopies,
+          action: `Mảng cũ ĐÃ ĐẦY (\`size == capacity == ${oldCap}\`) trước khi chèn \`${v}\`! Gọi \`ensureCapacity()\`: cấp phát mảng mới gấp đôi **\`capacity = ${newCap}\`**, chép tuần tự toàn bộ **${size}** phần tử cũ sang vùng RAM mới (\`+${size}\` copy = $O(n)$), rồi giải phóng \`delete[] oldArr\`!`
+        });
+        cap = newCap;
+        arr = newArr;
+      }
+      arr[size] = v;
+      size++;
+      totalWrites++;
+      const amortized = (totalWrites / size).toFixed(2);
+      steps.push({
+        op: `push_back(${v})`,
+        badge: `O(1) · [${size - 1}]`,
+        tone: 'ok',
+        arr: [...arr],
+        oldArr: null,
+        size,
+        cap,
+        hlIdx: size - 1,
+        totalWrites,
+        totalCopies,
+        action: `Ghi trực tiếp \`${v}\` vào ô trống \`arr[${size - 1}]\` trong **$O(1)$**! Hiện \`size = ${size} / cap = ${cap}\`. Tổng chi phí bình quân (Amortized) = \`${totalWrites} / ${size} = ${amortized}\` thao tác/phần tử (luôn $\\le 3 \\implies$ **Amortized $O(1)$**!).`
+      });
+    }
+    return { finalArr: arr, size, cap, totalWrites, totalCopies, steps };
+  }
+
   global.DSAComplexityLinearEngine = {
     RECURSION_PRESETS,
     LOOP_PRESETS,
@@ -640,6 +819,7 @@
     evaluatePrefixOrPostfix,
     traceBrackets,
     simulateCircularQueue,
-    simulateLinkedList
+    simulateLinkedList,
+    simulateArrayListResize
   };
 })(window);

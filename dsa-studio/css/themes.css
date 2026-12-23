@@ -201,6 +201,9 @@ body[data-palette="parchment"] {
   --violet-dim: rgba(90, 61, 122, 0.12);
   --border-ink: #3c2f24;
   --svg-bg: #1f1b18;
+  --svg-node-bg: #f3e9d5;
+  --svg-node-text: #2b2118;
+  --svg-edge: #a68f68;
 }
 body[data-palette="parchment"] .app-header {
   background: rgba(251, 246, 235, 0.94);
@@ -234,6 +237,8 @@ body[data-palette="pastel"] {
   --violet-dim: rgba(139, 92, 246, 0.16);
   --border-ink: #1e1b4b;
   --svg-bg: #17153b;
+  --svg-node-bg: #fef9ee;
+  --svg-node-text: #1e1b4b;
 }
 body[data-palette="pastel"] .app-header {
   background: rgba(255, 255, 255, 0.95);
@@ -683,7 +688,18 @@ body[data-style="cartoon"] .teach-checkpoint,
 body[data-style="cartoon"] .teach-bridge-box,
 body[data-style="cartoon"] .teach-watch-box,
 body[data-style="cartoon"] .teach-ai-drawer,
-body[data-style="cartoon"] .teach-ai-fab {
+body[data-style="cartoon"] .teach-ai-fab,
+body[data-style="cartoon"] .teach-code-hint,
+body[data-style="cartoon"] .teach-code-sol,
+body[data-style="cartoon"] .teach-tc-card,
+body[data-style="cartoon"] .teach-step-spotlight,
+body[data-style="cartoon"] .teach-aux-box,
+body[data-style="cartoon"] .teach-formula-card,
+body[data-style="cartoon"] .teach-tip-card,
+body[data-style="cartoon"] .teach-inline-tip-banner,
+body[data-style="cartoon"] .pt-kpi-card,
+body[data-style="cartoon"] .pt-svg-wrap,
+body[data-style="cartoon"] .pt-module-card {
   border-width: 2.5px;
   border-color: var(--border-ink);
   box-shadow: 4px 4px 0 var(--border-ink);
@@ -693,7 +709,18 @@ body[data-style="sketch"] .teach-checkpoint,
 body[data-style="sketch"] .teach-bridge-box,
 body[data-style="sketch"] .teach-watch-box,
 body[data-style="sketch"] .teach-ai-drawer,
-body[data-style="sketch"] .teach-ai-fab {
+body[data-style="sketch"] .teach-ai-fab,
+body[data-style="sketch"] .teach-code-hint,
+body[data-style="sketch"] .teach-code-sol,
+body[data-style="sketch"] .teach-tc-card,
+body[data-style="sketch"] .teach-step-spotlight,
+body[data-style="sketch"] .teach-aux-box,
+body[data-style="sketch"] .teach-formula-card,
+body[data-style="sketch"] .teach-tip-card,
+body[data-style="sketch"] .teach-inline-tip-banner,
+body[data-style="sketch"] .pt-kpi-card,
+body[data-style="sketch"] .pt-svg-wrap,
+body[data-style="sketch"] .pt-module-card {
   border-style: dashed;
   border-width: 2px;
   border-color: var(--border-ink);
@@ -703,6 +730,17 @@ body[data-style="technical"] .teach-code-card,
 body[data-style="technical"] .teach-checkpoint,
 body[data-style="technical"] .teach-bridge-box,
 body[data-style="technical"] .teach-watch-box,
-body[data-style="technical"] .teach-ai-drawer {
+body[data-style="technical"] .teach-ai-drawer,
+body[data-style="technical"] .teach-code-hint,
+body[data-style="technical"] .teach-code-sol,
+body[data-style="technical"] .teach-tc-card,
+body[data-style="technical"] .teach-step-spotlight,
+body[data-style="technical"] .teach-aux-box,
+body[data-style="technical"] .teach-formula-card,
+body[data-style="technical"] .teach-tip-card,
+body[data-style="technical"] .teach-inline-tip-banner,
+body[data-style="technical"] .pt-kpi-card,
+body[data-style="technical"] .pt-svg-wrap,
+body[data-style="technical"] .pt-module-card {
   border-radius: 2px;
 }

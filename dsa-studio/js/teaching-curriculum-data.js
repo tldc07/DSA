@@ -101,13 +101,13 @@
             { tag: 'Mẫu A', text: 'Nhờ biến i giảm đi một nửa sau mỗi vòng ngoài, chuỗi tổng hội tụ về 2n. Đây là nguyên lý sau này chứng minh BuildHeap Floyd đạt O(n)!' },
             { tag: 'Mẫu B', text: 'Đếm thật cẩn thận dấu `<=` hay `<`: từ `j = 0` đến `j <= i` có `i + 1` lần (không phải `i` lần!).' }
           ],
-          simWatch: 'Xem bảng cộng dồn số bước vòng lặp ở bên phải cho `N = 64`: `64 + 32 + 16 + 8 + 4 + 2 + 1 = 127 < 2 × 64`! Hãy bấm các nút so sánh bên dưới để thử ngay **Mẫu Tam giác** và **Bẫy `break`**.',
-          simConfig: { mode: 'complexity', modeSel: 'loop', loopKey: 'halving_nested', n: 64, k: 2, title: 'Chứng minh thực nghiệm: Vòng lặp chia đôi = O(n)' },
+          simWatch: 'Bấm `Sau ▶` để chạy **từng lượt vòng ngoài** cho `N = 64`: thấy ngay số bước vòng trong giảm một nửa (`64 → 32 → 16 → 8 → 4 → 2 → 1`) và thanh tiến độ cộng dồn hội tụ về `127 < 2 × 64`! Bấm các nút so sánh bên dưới để thử **Tam giác**, **Bẫy `break`** và **Nhân `k`**.',
+          simConfig: { mode: 'complexity', modeSel: 'loop', loopKey: 'halving_nested', n: 64, k: 2, stepIdx: 0, title: 'Chứng minh thực nghiệm: Vòng lặp chia đôi = O(n)' },
           altSimConfigs: [
-            { label: '🔁 Chia đôi = O(n)', cfg: { mode: 'complexity', modeSel: 'loop', loopKey: 'halving_nested', n: 64, k: 2, title: 'Vòng chia đôi lồng tuyến tính = O(n)' } },
-            { label: '📐 Tam giác = O(m²)', cfg: { mode: 'complexity', modeSel: 'loop', loopKey: 'triangle_m', n: 10, k: 2, title: 'Vòng lặp tam giác (m+2)(m-1)/2' } },
-            { label: '⚠️ Bẫy break = O(n)', cfg: { mode: 'complexity', modeSel: 'loop', loopKey: 'break_trap', n: 20, k: 2, title: 'Bẫy break ngay vòng trong = O(n)' } },
-            { label: '⚡ Nhân k = O(log_k n)', cfg: { mode: 'complexity', modeSel: 'loop', loopKey: 'ck221_logk', n: 1000, k: 3, title: 'Biến i bị nhân k trong vòng lặp' } }
+            { label: '🔁 Chia đôi = O(n)', cfg: { mode: 'complexity', modeSel: 'loop', loopKey: 'halving_nested', n: 64, k: 2, stepIdx: 0, title: 'Vòng chia đôi lồng tuyến tính = O(n)' } },
+            { label: '📐 Tam giác = O(m²)', cfg: { mode: 'complexity', modeSel: 'loop', loopKey: 'triangle_m', n: 10, k: 2, stepIdx: 0, title: 'Vòng lặp tam giác (m+2)(m-1)/2' } },
+            { label: '⚠️ Bẫy break = O(n)', cfg: { mode: 'complexity', modeSel: 'loop', loopKey: 'break_trap', n: 20, k: 2, stepIdx: 0, title: 'Bẫy break ngay vòng trong = O(n)' } },
+            { label: '⚡ Nhân k = O(log_k n)', cfg: { mode: 'complexity', modeSel: 'loop', loopKey: 'ck221_logk', n: 1000, k: 3, stepIdx: 0, title: 'Biến i bị nhân k trong vòng lặp' } }
           ],
           checkpoint: {
             q: 'Đoạn mã `for (int i = 1; i <= n; i *= 2) for (int j = 0; j < n; j++) count++;` có độ phức tạp là $O(n)$ hay $O(n \\log n)$?',
@@ -142,12 +142,12 @@
             { tag: 'Dòng 3', text: 'Gọi `printBinary(150)` trước khi in `301 % 2 = 1`. Giá trị `301` nằm yên trên Call Stack.' },
             { tag: 'Dòng 4', text: 'Khi `printBinary(0)` return, các Stack Frame bật ra ngược lại: in bit của `1`, rồi `2`, `4`, ..., cuối cùng là `301` ⇒ đúng thứ tự nhị phân `100101101`!' }
           ],
-          simWatch: 'Nhìn cây gọi đệ quy ở bên phải cho `func(301)`: chuỗi gọi đi thẳng xuống độ sâu 10 (`301 → 150 → ... → 1 → 0`), và các nhãn màu vàng `→ in 1 / in 0` chỉ chạy khi rút Call Stack trở lên!',
-          simConfig: { mode: 'complexity', fn: 'toBinary', n: 301, k: 2, title: 'Call Stack in nhị phân func(301) = 100101101' },
+          simWatch: 'Bấm `Sau ▶` (hoặc `▶ Tự chạy`) để theo dõi trực tiếp **Cây gọi + Ngăn xếp Call Stack**: 10 bước đầu đẩy dần `func(301) → ... → func(0)` lên Stack (giữ bit dư), rồi 9 bước sau **POP ngược Call Stack** in từng bit `100101101` ra Output!',
+          simConfig: { mode: 'complexity', fn: 'toBinary', n: 301, k: 2, stepIdx: 0, title: 'Call Stack trực tiếp: func(301) đẩy & quay lui in 100101101' },
           altSimConfigs: [
-            { label: '🔢 In nhị phân 301', cfg: { mode: 'complexity', fn: 'toBinary', n: 301, k: 2, title: 'Đệ quy in nhị phân func(301)' } },
-            { label: '🌊 Dãy Hailstone(5)', cfg: { mode: 'complexity', fn: 'hailstone', n: 5, k: 1, title: 'Đệ quy đuôi printHailstone(5)' } },
-            { label: '🔍 Đếm so sánh CK221', cfg: { mode: 'complexity', fn: 'cmpCount', n: 5, k: 1, title: 'Đếm 2N + 1 phép so sánh trên Call Stack' } }
+            { label: '🔢 In nhị phân 301', cfg: { mode: 'complexity', fn: 'toBinary', n: 301, k: 2, stepIdx: 0, title: 'Đệ quy in nhị phân func(301) + Call Stack' } },
+            { label: '🌊 Dãy Hailstone(5)', cfg: { mode: 'complexity', fn: 'hailstone', n: 5, k: 1, stepIdx: 0, title: 'Đệ quy đuôi printHailstone(5) + Call Stack' } },
+            { label: '🔍 Đếm so sánh CK221', cfg: { mode: 'complexity', fn: 'cmpCount', n: 5, k: 1, stepIdx: 0, title: 'Đếm 2N + 1 phép so sánh trên Call Stack' } }
           ],
           checkpoint: {
             q: 'Nếu ta đổi chỗ dòng 3 và dòng 4 trong `printBinary(301)` (`cout` trước rồi mới gọi đệ quy), màn hình sẽ in ra chuỗi nào?',
@@ -191,11 +191,11 @@
             { tag: 'fiboNaive(5)', text: 'Chỉ tính số thứ 5 đã phải gọi 9 hàm! Tính `fiboNaive(50)` sẽ tốn hàng chục tỷ lời gọi và treo máy.' },
             { tag: 'Chú ý đề thi', text: '`return func(n-1) + func(n-1)` gọi 2 lần là O(2ⁿ), còn `return 2 * func(n-1)` chỉ gọi 1 lần nên là O(n)!' }
           ],
-          simWatch: 'Nhìn cây gọi SVG của `fibo(5)` ở bên phải: đếm đúng **9 nút** (màu xanh là Base Case `fibo(1)` và `fibo(2)`). Thử bấm nút **Master Theorem — Merge Sort** để thấy trường hợp chia tỉ số $n/2$ cân bằng thế nào!',
-          simConfig: { mode: 'complexity', fn: 'fibo', n: 5, k: 2, title: 'Cây gọi đệ quy fibo(5) — 9 lời gọi lặp lại' },
+          simWatch: 'Bấm `Sau ▶` trên `fibo(5)`: quan sát **nút màu cam** đang thực thi, các **nút màu tím** đang treo trên Call Stack, và thấy `fibo(3)` bị gọi lại 2 lần trong khi độ sâu Stack chỉ tối đa 4! So sánh với **Tháp Hà Nội** & **Master Theorem** ngay bên trên.',
+          simConfig: { mode: 'complexity', fn: 'fibo', n: 5, k: 2, stepIdx: 0, title: 'Cây gọi đệ quy fibo(5) + Call Stack từng bước' },
           altSimConfigs: [
-            { label: '🌳 Cây gọi fibo(5)', cfg: { mode: 'complexity', fn: 'fibo', n: 5, k: 2, title: 'Cây gọi fibo(5) (9 lời gọi)' } },
-            { label: '🗼 Tháp Hà Nội (n=4)', cfg: { mode: 'complexity', fn: 'hanoi', n: 4, k: 1, title: 'Tháp Hà Nội 2⁴ - 1 = 15 bước' } },
+            { label: '🌳 Cây gọi fibo(5)', cfg: { mode: 'complexity', fn: 'fibo', n: 5, k: 2, stepIdx: 0, title: 'Cây gọi fibo(5) + Call Stack (9 lời gọi)' } },
+            { label: '🗼 Tháp Hà Nội (n=4)', cfg: { mode: 'complexity', fn: 'hanoi', n: 4, k: 1, stepIdx: 0, title: 'Tháp Hà Nội 2⁴ - 1 = 15 bước' } },
             { label: '📐 Master: MergeSort', cfg: { mode: 'complexity', modeSel: 'master', masterA: 2, masterB: 2, masterD: 1, title: 'Master Theorem: T(n)=2T(n/2)+n' } },
             { label: '📐 Master: BinarySearch', cfg: { mode: 'complexity', modeSel: 'master', masterA: 1, masterB: 2, masterD: 0, title: 'Master Theorem: T(n)=T(n/2)+1' } }
           ],
@@ -287,8 +287,12 @@
             { tag: 'Dòng 4', text: 'Nếu chỉ tăng `capacity + 1` mỗi lần đầy, chèn $n$ phần tử sẽ tốn $1+2+\\dots+n = O(n^2)$. Tăng nhân $\\times 1.5$ hoặc $\\times 2$ giúp tổng chi phí copy chỉ là $O(n)$!' },
             { tag: 'Dòng 8', text: 'Quên `delete[] data` là lỗi rò rỉ bộ nhớ (Memory Leak) cực hay bị trừ điểm khi code C++.' }
           ],
-          simWatch: 'Quan sát mô phỏng Danh sách liên kết ở bên phải: khi ta chèn/xóa phần tử, các nút được nối bằng con trỏ độc lập thay vì phải dịch chuyển cả dãy ô nhớ!',
-          simConfig: { mode: 'linear', linMode: 'linked-list', input: 'addtail 10, addtail 20, addtail 30, addhead 5', title: 'Trực quan thêm đầu/cuối trên Danh sách liên kết' },
+          simWatch: 'Bấm `Sau ▶` để xem **ArrayList cấp phát RAM & `ensureCapacity()` nhân đôi `2 → 4 → 8`** khi mảng đầy: quan sát khối RAM cũ (đỏ) chép sang khối mới (vàng) rồi `delete[]`, còn chi phí bình quân luôn `≤ 3` ⇒ **Amortized $O(1)$**! Bấm nút kế bên để so sánh với **Linked List**.',
+          simConfig: { mode: 'linear', linMode: 'arraylist-resize', input: '10,20,30,40,50,60', stepIdx: 0, title: 'ArrayList RAM & Cơ chế nhân đôi ensureCapacity() (2 → 4 → 8)' },
+          altSimConfigs: [
+            { label: '📦 ArrayList ×2 RAM', cfg: { mode: 'linear', linMode: 'arraylist-resize', input: '10,20,30,40,50,60', stepIdx: 0, title: 'ArrayList RAM & ensureCapacity() ×2' } },
+            { label: '🔗 So sánh Linked List', cfg: { mode: 'linear', linMode: 'linked-list', input: 'addtail 10, addtail 20, addtail 30, addhead 5', stepIdx: 0, title: 'Linked List: cấp phát nút rời rạc bằng con trỏ' } }
+          ],
           checkpoint: {
             q: 'Bạn cần lưu 1 triệu bản ghi ảnh, chủ yếu **truy cập ngẫu nhiên theo chỉ số `get(i)`** và chỉ thêm ở cuối. Nên chọn `ArrayList` hay `Singly Linked List`?',
             a: '**`ArrayList`**! Vì `get(i)` mất $O(1)$ và không tốn thêm 8 byte con trỏ `next` cho mỗi phần tử (SLL cần $O(n)$ cho mỗi lần `get(i)`).'
@@ -1060,7 +1064,10 @@
             '1. **PreOrder (`N → L → R` — Thăm Cha trước):** Dùng để **nhân bản (clone) cây**, xuất mục lục, hoặc ghi cây ra tệp để sau này dựng lại nguyên vẹn.\n' +
             '2. **InOrder (`L → N → R` — Thăm Cha ở giữa):** Trên **BST**, InOrder luôn xuất ra dãy khóa **tăng dần chặt**! (Dùng để kiểm tra BST, tìm phần tử nhỏ thứ $k$).\n' +
             '3. **PostOrder (`L → R → N` — Thăm Con xong mới tới Cha):** Bắt buộc dùng khi **hủy cây `~BinaryTree()`** (phải `delete` hai con trước rồi mới được `delete` cha!) hoặc tính giá trị cây biểu thức.\n' +
-            '4. **Level-Order (`BFS` dùng Queue):** Duyệt theo từng tầng `L0 → L1 → L2...`, dùng để tính tổng từng tầng hoặc tìm nút nông nhất.',
+            '4. **Level-Order (`BFS` dùng Queue):** Duyệt theo từng tầng `L0 → L1 → L2...`, dùng để tính tổng từng tầng hoặc tìm nút nông nhất.\n\n' +
+            '### Cơ chế hoạt động thực sự bên dưới: Queue (BFS) vs Call Stack (Đệ quy DFS)\n' +
+            '- **Trong BFS (Hàng đợi FIFO Queue):** Khởi đầu đẩy gốc vào Queue. Mỗi vòng lấy nút đứng đầu `FRONT` ra in, rồi đẩy 2 con (`left`, `right`) vào cuối `REAR`. Chính quy tắc **vào trước – ra trước** ép toàn bộ tầng $L_d$ phải đi ra hết trước khi bất kỳ nút nào ở tầng $L_{d+1}$ được lấy ra!\n' +
+            '- **Trong Đệ quy NLR / LNR / LRN (Ngăn xếp LIFO Call Stack):** Khi `inorder(50)` gọi `inorder(30)`, CPU **đóng băng khung `inorder(50)`** trên Call Stack (nhớ rằng nó đang chờ nhánh trái xong để quay lại in `50`). Cả 3 phép duyệt đi qua **đúng cùng 1 đường đi trên cây**, chỉ khác duy nhất **thời điểm đặt lệnh `cout`** (vào hàm / giữa trái-phải / trước khi thoát hàm)!',
           codeTitle: 'tree_traversals.cpp — 3 phép DFS đệ quy & 1 phép BFS Queue',
           codeComplexity: 'Tất cả đều Time O(n) · Space O(h) / O(w)',
           code:
@@ -1081,8 +1088,15 @@
             { tag: 'Bộ nhớ DFS', text: '3 phép duyệt DFS tốn không gian Call Stack bằng chiều cao $O(h)$ ($O(\\log n)$ nếu cân bằng, $O(n)$ nếu xiên).' },
             { tag: 'Bộ nhớ BFS', text: 'Queue ở tầng rộng nhất của cây đầy chứa tới $n/2$ nút ⇒ không gian BFS là $O(n)$!' }
           ],
-          simWatch: 'Đối chiếu trực tiếp 4 dãy `NLR`, `LNR`, `LRN`, `BFS` bên dưới sơ đồ BST bên phải: thấy ngay **`LNR` luôn sắp tăng dần hoàn hảo** `2 3 5 7 8 9 10 12`!',
-          simConfig: { mode: 'bst', submode: 'build', insert: '3,7,12,5,10,2,8,9', title: 'CK221 Q25 — Đối chiếu 4 phép duyệt trên BST' },
+          simWatch: 'Bấm `Sau ▶` (hoặc `▶ Tự chạy`) để xem trực tiếp **Hàng đợi Queue** nạp/rút từng nút trong **BFS**, cùng **dòng C++ đang chạy**! Sau đó bấm ngay các nút **Đệ quy NLR / LNR / LRN** phía trên để tận mắt chứng kiến **Call Stack đóng băng & quay lui** trên cùng một cây BST!',
+          simConfig: { mode: 'tree-traversal', algo: 'bfs', tree: '50,30,70,20,40,60,80', stepIdx: 0, title: '🌊 Mô phỏng BFS & Hàng đợi Queue hoạt động từng bước' },
+          altSimConfigs: [
+            { label: '🌊 BFS + Queue từng bước', cfg: { mode: 'tree-traversal', algo: 'bfs', tree: '50,30,70,20,40,60,80', stepIdx: 0, title: 'BFS Level-Order + Live FIFO Queue' } },
+            { label: '📚 Đệ quy NLR + Call Stack', cfg: { mode: 'tree-traversal', algo: 'nlr', tree: '50,30,70,20,40,60,80', stepIdx: 0, title: 'PreOrder (NLR) + Live Call Stack' } },
+            { label: '📚 Đệ quy LNR + Call Stack', cfg: { mode: 'tree-traversal', algo: 'lnr', tree: '50,30,70,20,40,60,80', stepIdx: 0, title: 'InOrder (LNR) + Live Call Stack (Tăng dần!)' } },
+            { label: '📚 Đệ quy LRN + Call Stack', cfg: { mode: 'tree-traversal', algo: 'lrn', tree: '50,30,70,20,40,60,80', stepIdx: 0, title: 'PostOrder (LRN) + Live Call Stack (Xóa cây!)' } },
+            { label: '📝 CK221 Q25 (LNR)', cfg: { mode: 'tree-traversal', algo: 'lnr', tree: '3,7,12,5,10,2,8,9', stepIdx: 0, title: 'CK221 Q25 — Duyệt LNR từng bước trên BST' } }
+          ],
           checkpoint: {
             q: 'Trong Destructor `~BinaryTree()` giải phóng bộ nhớ toàn bộ cây bằng `delete`, bạn BẮT BUỘC phải dùng phép duyệt nào?',
             a: '**PostOrder (LRN)**! Vì nếu dùng PreOrder (`delete u` trước khi thăm `u->left`), con trỏ `u->left` sẽ trở thành vùng nhớ đã giải phóng (Use-After-Free crash)!'
@@ -1169,8 +1183,13 @@
             { tag: 'Dòng 5–6', text: 'Đi sang trái thì thắt chặt cận trên thành `u->key`; đi sang phải thì thắt chặt cận dưới thành `u->key`.' },
             { tag: 'lcaBST', text: 'Không cần lưu mảng đường đi hay đệ quy tốn Stack — chỉ 1 vòng `while` tốn $O(h)$ thời gian và $O(1)$ bộ nhớ!' }
           ],
-          simWatch: 'Bấm từng bước xây dựng BST bên phải (`50, 30, 70, 20, 40, 60, 80`): quan sát mỗi khóa mới luôn rẽ đúng nhánh rồi gắn vào đúng một vị trí lá mới!',
-          simConfig: { mode: 'bst', submode: 'build', insert: '50,30,70,20,40,60,80', stepIdx: 0, title: 'Chèn tuần tự xây dựng BST cân đối' },
+          simWatch: 'Bấm `Sau ▶` trên **Tìm kiếm BST (`target = 40`)**: xem cách mỗi 1 phép so sánh làm **mờ (cắt tỉa)** trọn một nửa cây mà không bao giờ phải quay lui! Thử chuyển sang **Tìm không thấy (`45 → NULL`)** hoặc **Chèn tuần tự tạo BST**!',
+          simConfig: { mode: 'bst-search', tree: '50,30,70,20,40,60,80', target: 40, stepIdx: 0, title: '🔍 Tìm kiếm BST (target = 40) — Cắt tỉa nửa cây từng bước' },
+          altSimConfigs: [
+            { label: '🔍 Tìm thấy 40 (Cắt nhánh)', cfg: { mode: 'bst-search', tree: '50,30,70,20,40,60,80', target: 40, stepIdx: 0, title: 'Tìm kiếm BST: target = 40 (3 so sánh)' } },
+            { label: '❌ Không thấy 45 (→ NULL)', cfg: { mode: 'bst-search', tree: '50,30,70,20,40,60,80', target: 45, stepIdx: 0, title: 'Tìm kiếm BST: target = 45 dừng ở NULL' } },
+            { label: '➕ Chèn tuần tự BST', cfg: { mode: 'bst', submode: 'build', insert: '50,30,70,20,40,60,80', stepIdx: 0, title: 'Chèn tuần tự xây dựng BST cân đối' } }
+          ],
           checkpoint: {
             q: 'Trên BST hoàn chỉnh `[50, 30, 70, 20, 40, 60, 80]`, nút nào là `LCA(20, 40)` và nút nào là `LCA(40, 60)`?',
             a: '`LCA(20, 40) = 30` (đi từ 50 sang trái tới 30 thì 20 và 40 rẽ hai bên). `LCA(40, 60) = 50` (rẽ ngay tại gốc 50)!'
@@ -2027,7 +2046,7 @@
             { tag: 'BFS Dòng 8', text: 'Gán `vis[v] = true` ngay trong vòng `for` đảm bảo mỗi đỉnh chỉ vào Queue đúng 1 lần!' },
             { tag: 'DFS 3 màu', text: 'Trên đồ thị có hướng, gặp đỉnh đã thăm (màu `2`, Cross-Edge) KHÔNG phải chu trình — chỉ gặp đỉnh màu `1` (đang là tổ tiên trực tiếp trên Stack) mới là chu trình!' }
           ],
-          simWatch: 'Chạy từng bước **CK231 Q18 (BFS từ `A` đến `F`)** bên phải: theo dõi trạng thái Queue cho ra chính xác thứ tự `A → B → C → E → D → F`. Thử chuyển sang **DFS Đệ quy** và **DFS Stack** để so sánh trực tiếp!',
+          simWatch: 'Bấm `Sau ▶` trên **CK231 Q18 (BFS từ `A` đến `F`)**: theo dõi trực tiếp **Khay Hàng đợi FIFO Queue** ngay dưới đồ thị! Sau đó bấm **DFS Đệ quy** và **DFS Stack** để đối chiếu trực quan **Call Stack (LIFO)** với **Queue (FIFO)**!',
           simConfig: { mode: 'graph', algo: 'bfs', directed: true, start: 'A', target: 'F', edges: 'A B\nA C\nB E\nC D\nC E\nD E\nD F\nE A\nE B', stepIdx: 0, title: 'CK231 Q18 — BFS tìm đường A → F (A B C E D F)' },
           altSimConfigs: [
             { label: '🌊 BFS (CK231 Q18)', cfg: { mode: 'graph', algo: 'bfs', directed: true, start: 'A', target: 'F', edges: 'A B\nA C\nB E\nC D\nC E\nD E\nD F\nE A\nE B', stepIdx: 0, title: 'BFS Có hướng A → F' } },
@@ -2077,8 +2096,12 @@
           codeNotes: [
             { tag: 'Không duy nhất', text: 'Một DAG có thể có **NHIỀU** thứ tự Topological Sort hợp lệ khác nhau (tùy chọn đỉnh nào trong số các đỉnh `inDeg == 0` trước).' }
           ],
-          simWatch: 'Bấm từng bước **CK201 Q1 (Topo Kahn)** ở bên phải: theo dõi bảng **`in-deg`** ngay dưới đồ thị giảm dần về `0` sau mỗi lần gỡ một đỉnh!',
+          simWatch: 'Bấm `Sau ▶` trên **CK201 Q1 (Topo Kahn)**: theo dõi trực tiếp **Khay Queue (`in=0`)** + bảng **`in-deg`** giảm dần về `0` ngay dưới đồ thị! Bấm nút kế bên để so sánh với **DFS Finish Order (Stack đảo ngược)**!',
           simConfig: { mode: 'graph', algo: 'topo-kahn', directed: true, start: 'O', edges: 'U P\nU H\nP B\nP H\nB J\nS B\nS T\nT J\nO H\nW', stepIdx: 0, title: 'CK201 Q1 — Topological Sort Kahn (O U P H W S B T J)' },
+          altSimConfigs: [
+            { label: '📥 Kahn (Queue in-deg=0)', cfg: { mode: 'graph', algo: 'topo-kahn', directed: true, start: 'O', edges: 'U P\nU H\nP B\nP H\nB J\nS B\nS T\nT J\nO H\nW', stepIdx: 0, title: 'CK201 Q1 — Topo Sort Kahn (Queue)' } },
+            { label: '📚 DFS Finish (Stack đảo)', cfg: { mode: 'graph', algo: 'topo-dfs', directed: true, start: 'O', edges: 'U P\nU H\nP B\nP H\nB J\nS B\nS T\nT J\nO H\nW', stepIdx: 0, title: 'CK201 Q1 — Topo Sort DFS (Stack đảo)' } }
+          ],
           checkpoint: {
             q: 'Một đồ thị có hướng có 6 đỉnh. Chạy thuật toán Kahn xong, danh sách `order` chỉ chứa được 4 đỉnh thì Queue rỗng. Kết luận gì về đồ thị này?',
             a: '2 đỉnh còn lại luôn có `inDeg >= 1` do khóa lẫn nhau ⇒ đồ thị **chắc chắn có chu trình** (không phải DAG)!'

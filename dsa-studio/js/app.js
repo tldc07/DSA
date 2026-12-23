@@ -47,6 +47,8 @@
     onKeyChanged: [],
     examAnswers: {},
     onExamAnswersChanged: [],
+    onProgressChanged: [],
+    onProgressReset: [],
     switchMainTab: null,
     switchSubTab: null,
     openExamQuestion: null,
@@ -162,7 +164,11 @@
       this.onKeyChanged.forEach(fn => fn());
     },
     notifyExamAnswers() {
+      try { localStorage.setItem('hcmut_dsa_sim_exam_answers_v1', JSON.stringify(this.examAnswers || {})); } catch (_) {}
       this.onExamAnswersChanged.forEach(fn => fn());
+    },
+    notifyProgressChanged() {
+      this.onProgressChanged.forEach(fn => fn());
     },
 
     renderWalkthroughBox(containerEl, { title, subtitle, steps }) {
@@ -1240,6 +1246,11 @@
      ======================================================================== */
   function initExamTab() {
     if (!EB || !Array.isArray(EB.QUESTIONS)) return;
+    // Hydrate persisted exam answers so progress survives reloads!
+    try {
+      const savedAns = JSON.parse(localStorage.getItem('hcmut_dsa_sim_exam_answers_v1') || '{}');
+      if (savedAns && typeof savedAns === 'object') appBridge.examAnswers = savedAns;
+    } catch (_) {}
     const setSel = $('exam-set-select');
     const qtypeSel = $('exam-qtype-select');
     const searchIn = $('exam-search-input');
@@ -1520,6 +1531,13 @@
           : 'Tab 2 — Ngân hàng Đề thi CO2003.'
       };
     };
+
+    appBridge.onProgressReset.push(() => {
+      revealedSet.clear();
+      updateScore();
+      renderList();
+      renderQuestion();
+    });
 
     updateScore();
     renderList();
@@ -2573,6 +2591,7 @@
     initDsaRefDrawer();
     initFloatingDrawer();
     if (window.TeachingStudioUI) window.TeachingStudioUI.init();
+    if (window.ProgressTreeUI) window.ProgressTreeUI.init();
     appBridge.notifyContext();
   });
 })();

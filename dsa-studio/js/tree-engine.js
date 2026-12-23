@@ -908,6 +908,422 @@
     };
   }
 
+  /* ==================== STEP-BY-STEP TREE TRAVERSALS (BFS QUEUE & DFS CALL STACK) ==================== */
+
+  function buildTreeFromSpec(treeSpec) {
+    const s = String(treeSpec || '').trim();
+    if (!s) return null;
+    if (s.includes('(')) return parseBracketTree(s);
+    const sim = simulateBST(s, '', 'pred');
+    return sim.root;
+  }
+
+  function collectSubtreeKeys(u, out = []) {
+    if (!u) return out;
+    out.push(u.key);
+    collectSubtreeKeys(u.left, out);
+    collectSubtreeKeys(u.right, out);
+    return out;
+  }
+
+  function simulateTreeTraversal(treeSpec, algo = 'bfs') {
+    const root = buildTreeFromSpec(treeSpec);
+    const info = analyzeBinaryTree(root);
+    const steps = [];
+    const mode = String(algo || 'bfs').toLowerCase();
+
+    const CODE_LINES = {
+      bfs: [
+        'queue<Node*> q; q.push(root);',
+        'while (!q.empty()) {',
+        '  Node* u = q.front(); q.pop();',
+        '  cout << u->key << " ";',
+        '  if (u->left)  q.push(u->left);',
+        '  if (u->right) q.push(u->right);',
+        '}'
+      ],
+      nlr: [
+        'void preorder(Node* u) {',
+        '  if (u == nullptr) return;     // Base case',
+        '  cout << u->key << " ";        // ① THĂM GỐC (N)',
+        '  preorder(u->left);            // ② Gọi đệ quy TRÁI (L)',
+        '  preorder(u->right);           // ③ Gọi đệ quy PHẢI (R)',
+        '}'
+      ],
+      lnr: [
+        'void inorder(Node* u) {',
+        '  if (u == nullptr) return;     // Base case',
+        '  inorder(u->left);             // ① Gọi đệ quy TRÁI (L)',
+        '  cout << u->key << " ";        // ② THĂM GỐC (N) — Tăng dần trên BST!',
+        '  inorder(u->right);            // ③ Gọi đệ quy PHẢI (R)',
+        '}'
+      ],
+      lrn: [
+        'void postorder(Node* u) {',
+        '  if (u == nullptr) return;     // Base case',
+        '  postorder(u->left);           // ① Gọi đệ quy TRÁI (L)',
+        '  postorder(u->right);          // ② Gọi đệ quy PHẢI (R)',
+        '  cout << u->key << " ";        // ③ THĂM GỐC (N) — Sau cả 2 con!',
+        '}'
+      ]
+    };
+
+    if (!root) {
+      return { algo: mode, root: null, info, codeLines: CODE_LINES[mode] || CODE_LINES.bfs, output: [], maxAuxSize: 0, steps: [{ op: 'RỖNG', badge: 'NULL', active: [], queued: [], visited: [], output: [], auxType: mode === 'bfs' ? 'queue' : 'stack', auxItems: [], codeLine: 0, desc: 'Cây rỗng (`root == nullptr`).' }] };
+    }
+
+    if (mode === 'bfs') {
+      const q = [{ node: root, level: 0 }];
+      const visited = [];
+      let maxQ = 1;
+
+      steps.push({
+        op: `Khởi tạo Queue ← ${root.key}`,
+        badge: 'PUSH ROOT',
+        active: [root.key],
+        queued: [root.key],
+        visited: [],
+        output: [],
+        auxType: 'queue',
+        auxItems: q.map(x => ({ label: String(x.node.key), tag: `L${x.level}`, state: 'new' })),
+        codeLine: 0,
+        detail: `Đưa nút gốc **\`${root.key}\`** (tầng \`L0\`) vào cuối hàng đợi **FIFO Queue**. Quy tắc FIFO (Vào trước – Ra trước) sẽ buộc toàn bộ nút ở tầng trên phải ra khỏi Queue trước khi bất kỳ nút nào ở tầng dưới được xử lý!`,
+        desc: `Khởi tạo Queue và đẩy nút gốc \`${root.key}\` (L0) vào hàng đợi.`
+      });
+
+      while (q.length) {
+        const frontItem = q.shift();
+        const u = frontItem.node;
+        const lv = frontItem.level;
+        visited.push(u.key);
+
+        steps.push({
+          op: `Dequeue & Thăm ${u.key} (L${lv})`,
+          badge: `POP FRONT (${u.key})`,
+          tone: 'ok',
+          active: [u.key],
+          queued: q.map(x => x.node.key),
+          visited: [...visited],
+          output: [...visited],
+          auxType: 'queue',
+          auxItems: q.map(x => ({ label: String(x.node.key), tag: `L${x.level}` })),
+          codeLine: 3,
+          detail: `Lấy nút đứng đầu hàng đợi \`q.front() = ${u.key}\` (tầng \`L${lv}\`) ra khỏi Queue bằng \`q.pop()\` và **in \`${u.key}\`** ra Output. Lúc này trong Queue còn \`${q.length}\` nút đang chờ đến lượt: \`[${q.map(x => x.node.key).join(', ') || 'rỗng'}]\`.`,
+          desc: `Rút \`${u.key}\` (L${lv}) từ ĐẦU Queue và thăm/in ra Output → \`[${visited.join(' → ')}]\`.`
+        });
+
+        const addedNames = [];
+        const newKeys = new Set();
+        if (u.left) {
+          q.push({ node: u.left, level: lv + 1 });
+          addedNames.push(`trái \`${u.left.key}\``);
+          newKeys.add(u.left.key);
+        }
+        if (u.right) {
+          q.push({ node: u.right, level: lv + 1 });
+          addedNames.push(`phải \`${u.right.key}\``);
+          newKeys.add(u.right.key);
+        }
+        if (q.length > maxQ) maxQ = q.length;
+
+        steps.push({
+          op: addedNames.length ? `Enqueue con của ${u.key}` : `Nút lá ${u.key} (Không đẩy thêm)`,
+          badge: addedNames.length ? `PUSH REAR (+${newKeys.size})` : 'LÁ (0 CON)',
+          active: [u.key],
+          queued: q.map(x => x.node.key),
+          visited: [...visited],
+          output: [...visited],
+          auxType: 'queue',
+          auxItems: q.map(x => ({ label: String(x.node.key), tag: `L${x.level}`, state: newKeys.has(x.node.key) ? 'new' : '' })),
+          codeLine: u.right ? 5 : (u.left ? 4 : 4),
+          detail: addedNames.length
+            ? `Kiểm tra 2 con của \`${u.key}\`: đẩy ${addedNames.join(' và ')} (tầng \`L${lv + 1}\`) vào **CUỐI (REAR)** của Queue! Nhờ đẩy về cuối, các nút cùng tầng \`L${lv}\` đang đứng phía trước vẫn được thăm xong trước rồi mới tới tầng \`L${lv + 1}\`.`
+            : `Nút \`${u.key}\` là **nút lá** (\`left == NULL, right == NULL\`), không đẩy thêm phần tử nào vào Queue. Vòng \`while\` quay lên lấy tiếp \`q.front()\`.`,
+          desc: addedNames.length
+            ? `Đẩy con ${addedNames.join(' & ')} của \`${u.key}\` vào CUỐI Queue → Queue = \`[${q.map(x => x.node.key).join(', ')}]\`.`
+            : `Nút \`${u.key}\` là lá, không có con để đẩy vào Queue.`
+        });
+      }
+
+      steps.push({
+        op: 'Queue rỗng — Hoàn tất BFS!',
+        badge: `DONE (${visited.length} nút)`,
+        tone: 'ok',
+        active: [],
+        queued: [],
+        visited: [...visited],
+        output: [...visited],
+        auxType: 'queue',
+        auxItems: [],
+        codeLine: 6,
+        detail: `\`q.empty() == true\` ⇒ Kết thúc duyệt **Level-Order (BFS)**! Toàn bộ \`${visited.length}\` nút đã được thăm chuẩn theo từng tầng \`L0 → L${info.height - 1}\`. Kích thước Queue cực đại (Peak Space) = **${maxQ} nút**.`,
+        desc: `Hoàn tất BFS! Thứ tự: \`${visited.join(' → ')}\` (Max Queue = ${maxQ}).`
+      });
+
+      return { algo: 'bfs', root, info, codeLines: CODE_LINES.bfs, output: visited, maxAuxSize: maxQ, steps };
+    }
+
+    // Recursive DFS with Live Call Stack (NLR / LNR / LRN)
+    const callStack = [];
+    const visited = [];
+    const finished = new Set();
+    let maxStack = 0;
+    const fnTag = mode === 'nlr' ? 'preorder' : (mode === 'lnr' ? 'inorder' : 'postorder');
+    const visitLine = mode === 'nlr' ? 2 : (mode === 'lnr' ? 3 : 4);
+    const leftLine = mode === 'nlr' ? 3 : 2;
+    const rightLine = mode === 'lrn' ? 3 : 4;
+
+    function snapStack() {
+      return callStack.map((f, idx) => ({
+        label: `${fnTag}(${f.key})`,
+        tag: f.phase,
+        state: idx === callStack.length - 1 ? 'top' : ''
+      }));
+    }
+
+    function dfs(u, depth, sideLabel) {
+      const frame = { key: u.key, depth, phase: '▶ Đang chạy' };
+      callStack.push(frame);
+      if (callStack.length > maxStack) maxStack = callStack.length;
+
+      steps.push({
+        op: `CALL ${fnTag}(${u.key})`,
+        badge: `PUSH STACK (D=${callStack.length})`,
+        active: [u.key],
+        queued: callStack.slice(0, -1).map(f => f.key),
+        visited: [...visited],
+        output: [...visited],
+        auxType: 'stack',
+        auxItems: snapStack(),
+        codeLine: 0,
+        detail: `CPU cấp phát một **Stack Frame** mới cho \`${fnTag}(${u.key})\` (${sideLabel}) và đẩy lên **ĐỈNH Call Stack** (độ sâu hiện tại = \`${callStack.length}\`). ${callStack.length > 1 ? `Khung hàm cha \`${fnTag}(${callStack[callStack.length - 2].key})\` tạm **đóng băng** phía dưới chờ con chạy xong!` : 'Đây là khung hàm gốc ở đáy Call Stack.'}`,
+        desc: `Đẩy khung \`${fnTag}(${u.key})\` lên Call Stack (độ sâu ${callStack.length}).`
+      });
+
+      const doVisit = () => {
+        frame.phase = '🖨 Đang IN';
+        visited.push(u.key);
+        const why = mode === 'nlr'
+          ? `Vì là **PreOrder (N-L-R)**, lệnh \`cout\` nằm **TRƯỚC** cả 2 lời gọi đệ quy nên in \`${u.key}\` ngay khi vừa bước vào nút!`
+          : (mode === 'lnr'
+            ? `Vì là **InOrder (L-N-R)**, toàn bộ cây con TRÁI (các khóa nhỏ hơn \`${u.key}\` trên BST) đã xử lý xong và trả về, nên giờ mới in \`${u.key}\` ⇒ đảm bảo thứ tự **tăng dần**!`
+            : `Vì là **PostOrder (L-R-N)**, cả 2 cây con TRÁI và PHẢI của \`${u.key}\` đều đã xử lý & quay lui xong xuôi, nên đây là thời điểm duy nhất an toàn để thăm/xóa \`${u.key}\`!`);
+        steps.push({
+          op: `THĂM & IN ${u.key}`,
+          badge: `PRINT #${visited.length}`,
+          tone: 'ok',
+          active: [u.key],
+          queued: callStack.slice(0, -1).map(f => f.key),
+          visited: [...visited],
+          output: [...visited],
+          auxType: 'stack',
+          auxItems: snapStack(),
+          codeLine: visitLine,
+          detail: `**In \`${u.key}\`** vào dãy kết quả (\`[${visited.join(' → ')}]\`). ${why}`,
+          desc: `Thăm & in **\`${u.key}\`** (vị trí #${visited.length}) → Output: \`${visited.join(' ')}\`.`
+        });
+      };
+
+      const goLeft = () => {
+        if (u.left) {
+          frame.phase = `⏳ Chờ trái (${u.left.key})`;
+          steps.push({
+            op: `${u.key} → Rẽ TRÁI (${u.left.key})`,
+            badge: 'CALL LEFT',
+            active: [u.key],
+            queued: callStack.map(f => f.key),
+            visited: [...visited],
+            output: [...visited],
+            auxType: 'stack',
+            auxItems: snapStack(),
+            codeLine: leftLine,
+            detail: `Khung \`${fnTag}(${u.key})\` lưu lại vị trí dòng lệnh hiện tại trên Call Stack (trạng thái **chờ nhánh trái**), rồi gọi đệ quy xuống con trái \`${u.left.key}\`.`,
+            desc: `Từ \`${u.key}\`, tạm dừng khung hiện tại trên Stack để gọi nhánh trái \`${fnTag}(${u.left.key})\`.`
+          });
+          dfs(u.left, depth + 1, `con TRÁI của ${u.key}`);
+        } else {
+          frame.phase = '↩ Trái = NULL';
+          steps.push({
+            op: `${u.key}->left == NULL`,
+            badge: 'BASE CASE',
+            active: [u.key],
+            queued: callStack.slice(0, -1).map(f => f.key),
+            visited: [...visited],
+            output: [...visited],
+            auxType: 'stack',
+            auxItems: snapStack(),
+            codeLine: 1,
+            detail: `Gọi \`${fnTag}(${u.key}->left)\` nhưng con trái là **\`nullptr\`** ⇒ chạm điều kiện dừng \`if (u == nullptr) return;\` và quay ngay về \`${fnTag}(${u.key})\`!`,
+            desc: `Con trái của \`${u.key}\` là \`NULL\` → chạm Base Case quay lại ngay.`
+          });
+        }
+      };
+
+      const goRight = () => {
+        if (u.right) {
+          frame.phase = `⏳ Chờ phải (${u.right.key})`;
+          steps.push({
+            op: `${u.key} → Rẽ PHẢI (${u.right.key})`,
+            badge: 'CALL RIGHT',
+            active: [u.key],
+            queued: callStack.map(f => f.key),
+            visited: [...visited],
+            output: [...visited],
+            auxType: 'stack',
+            auxItems: snapStack(),
+            codeLine: rightLine,
+            detail: `Khung \`${fnTag}(${u.key})\` đánh dấu **chờ nhánh phải** trên Call Stack, rồi gọi đệ quy xuống con phải \`${u.right.key}\`.`,
+            desc: `Từ \`${u.key}\`, tạm dừng trên Stack để gọi nhánh phải \`${fnTag}(${u.right.key})\`.`
+          });
+          dfs(u.right, depth + 1, `con PHẢI của ${u.key}`);
+        } else {
+          frame.phase = '↩ Phải = NULL';
+          steps.push({
+            op: `${u.key}->right == NULL`,
+            badge: 'BASE CASE',
+            active: [u.key],
+            queued: callStack.slice(0, -1).map(f => f.key),
+            visited: [...visited],
+            output: [...visited],
+            auxType: 'stack',
+            auxItems: snapStack(),
+            codeLine: 1,
+            detail: `Gọi \`${fnTag}(${u.key}->right)\` nhưng con phải là **\`nullptr\`** ⇒ chạm Base Case \`return;\` và quay ngay về \`${fnTag}(${u.key})\`.`,
+            desc: `Con phải của \`${u.key}\` là \`NULL\` → chạm Base Case quay lại ngay.`
+          });
+        }
+      };
+
+      if (mode === 'nlr') { doVisit(); goLeft(); goRight(); }
+      else if (mode === 'lnr') { goLeft(); doVisit(); goRight(); }
+      else { goLeft(); goRight(); doVisit(); }
+
+      callStack.pop();
+      finished.add(u.key);
+      const resumed = callStack.length ? callStack[callStack.length - 1].key : null;
+      steps.push({
+        op: `RETURN ${fnTag}(${u.key})`,
+        badge: 'POP STACK',
+        tone: 'warn',
+        active: resumed !== null ? [resumed] : [],
+        queued: callStack.map(f => f.key),
+        visited: [...visited],
+        output: [...visited],
+        auxType: 'stack',
+        auxItems: snapStack(),
+        codeLine: 5,
+        detail: `Hàm \`${fnTag}(${u.key})\` chạy hết lệnh ⇒ **POP (gỡ)** khung khỏi đỉnh Call Stack! ${resumed !== null ? `CPU khôi phục lại khung hàm cha **\`${fnTag}(${resumed})\`** đang chờ ngay bên dưới để chạy tiếp dòng lệnh kế!` : `Call Stack đã **RỖNG** ⇒ Hoàn tất toàn bộ phép duyệt ${mode.toUpperCase()} (Độ sâu Stack cực đại = **${maxStack}** = chiều cao cây $H$)!`}`,
+        desc: `Gỡ khung \`${fnTag}(${u.key})\` khỏi Call Stack${resumed !== null ? ` → quay về cha \`${resumed}\`` : ' → Kết thúc duyệt!'}.`
+      });
+    }
+
+    dfs(root, 0, 'nút GỐC');
+    return { algo: mode, root, info, codeLines: CODE_LINES[mode], output: visited, maxAuxSize: maxStack, steps };
+  }
+
+  function simulateBSTSearch(treeSpec, targetRaw) {
+    const root = buildTreeFromSpec(treeSpec);
+    const info = analyzeBinaryTree(root);
+    const target = !Number.isNaN(Number(targetRaw)) && String(targetRaw).trim() !== '' ? Number(targetRaw) : String(targetRaw || '');
+    const steps = [];
+    const codeLines = [
+      'Node* searchBST(Node* cur, int target) {',
+      '  while (cur != nullptr) {',
+      '    if (target == cur->key) return cur;   // ✓ Tìm thấy!',
+      '    if (target < cur->key) cur = cur->left;  // Loại nhánh phải',
+      '    else                   cur = cur->right; // Loại nhánh trái',
+      '  }',
+      '  return nullptr; // Không tìm thấy!',
+      '}'
+    ];
+
+    if (!root) {
+      return { root: null, target, found: false, comparisons: 0, codeLines, steps: [{ op: 'RỖNG', badge: 'NULL', active: [], path: [], pruned: [], codeLine: 6, detail: 'Cây rỗng.', desc: 'Cây rỗng.' }] };
+    }
+
+    let cur = root;
+    const path = [];
+    const pruned = new Set();
+    let cmp = 0;
+    let found = false;
+
+    steps.push({
+      op: `Bắt đầu tìm target = ${target}`,
+      badge: 'START',
+      active: [root.key],
+      path: [],
+      pruned: [],
+      codeLine: 1,
+      detail: `Đặt con trỏ \`cur = root (${root.key})\`. Nhờ bất biến BST (trái \`<\` gốc \`<\` phải), mỗi lần so sánh ta sẽ **loại bỏ trọn 1 cây con** mà không bao giờ phải quay lui!`,
+      desc: `Bắt đầu tìm \`${target}\` từ nút gốc \`${root.key}\`.`
+    });
+
+    while (cur) {
+      cmp++;
+      path.push(cur.key);
+      const c = compareKeys(target, cur.key);
+      if (c === 0) {
+        found = true;
+        steps.push({
+          op: `TÌM THẤY ${target}!`,
+          badge: `FOUND (${cmp} cmp)`,
+          tone: 'ok',
+          active: [cur.key],
+          path: [...path],
+          pruned: [...pruned],
+          codeLine: 2,
+          detail: `So sánh lần #${cmp}: **\`target (${target}) == cur->key (${cur.key})\`** ⇒ **TÌM THẤY CHÍNH XÁC!** Đường đi: \`${path.join(' → ')}\` (chỉ tốn **${cmp}** phép so sánh trên tổng số \`${info.nodeCount}\` nút).`,
+          desc: `Tìm thấy \`${target}\` sau ${cmp} phép so sánh! Đường đi: \`${path.join(' → ')}\`.`
+        });
+        break;
+      } else if (c < 0) {
+        const dropped = collectSubtreeKeys(cur.right, []);
+        dropped.forEach(k => pruned.add(k));
+        steps.push({
+          op: `${target} < ${cur.key} → Rẽ TRÁI`,
+          badge: `CMP #${cmp}: Rẽ TRÁI`,
+          active: [cur.key],
+          path: [...path],
+          pruned: [...pruned],
+          codeLine: 3,
+          detail: `So sánh lần #${cmp}: \`${target} < ${cur.key}\` ⇒ rẽ xuống **con TRÁI** (${cur.left ? `\`${cur.left.key}\`` : '`NULL`'}). Toàn bộ nhánh phải ${dropped.length ? `\`{${dropped.join(', ')}}\`` : '(rỗng)'} chắc chắn \`> ${cur.key} > ${target}\` nên bị **cắt tỉa (làm mờ)** ngay lập tức!`,
+          desc: `\`${target} < ${cur.key}\` → rẽ TRÁI${dropped.length ? `, loại bỏ nhánh phải {${dropped.join(', ')}}` : ''}.`
+        });
+        cur = cur.left;
+      } else {
+        const dropped = collectSubtreeKeys(cur.left, []);
+        dropped.forEach(k => pruned.add(k));
+        steps.push({
+          op: `${target} > ${cur.key} → Rẽ PHẢI`,
+          badge: `CMP #${cmp}: Rẽ PHẢI`,
+          active: [cur.key],
+          path: [...path],
+          pruned: [...pruned],
+          codeLine: 4,
+          detail: `So sánh lần #${cmp}: \`${target} > ${cur.key}\` ⇒ rẽ xuống **con PHẢI** (${cur.right ? `\`${cur.right.key}\`` : '`NULL`'}). Toàn bộ nhánh trái ${dropped.length ? `\`{${dropped.join(', ')}}\`` : '(rỗng)'} chắc chắn \`< ${cur.key} < ${target}\` nên bị **cắt tỉa (làm mờ)** ngay lập tức!`,
+          desc: `\`${target} > ${cur.key}\` → rẽ PHẢI${dropped.length ? `, loại bỏ nhánh trái {${dropped.join(', ')}}` : ''}.`
+        });
+        cur = cur.right;
+      }
+    }
+
+    if (!found) {
+      steps.push({
+        op: `cur == NULL — Không có ${target}`,
+        badge: `404 (${cmp} cmp)`,
+        tone: 'warn',
+        active: [],
+        path: [...path],
+        pruned: [...pruned],
+        codeLine: 6,
+        detail: `Con trỏ \`cur\` rơi xuống **\`nullptr\`** sau \`${cmp}\` phép so sánh (\`${path.join(' → ')} → NULL\`) ⇒ khẳng định chắc chắn khóa **\`${target}\` KHÔNG tồn tại** trong BST! Nếu muốn chèn \`${target}\`, đây chính là vị trí gắn nút lá mới.`,
+        desc: `Gặp \`NULL\` sau ${cmp} so sánh → Không tìm thấy \`${target}\`.`
+      });
+    }
+
+    return { root, info, target, found, comparisons: cmp, codeLines, steps };
+  }
+
   global.DSATreeEngine = {
     parseTokens,
     compareKeys,
@@ -921,6 +1337,8 @@
     simulateAVL,
     simulateSplay,
     simulateBTree,
-    analyzeBTree
+    analyzeBTree,
+    simulateTreeTraversal,
+    simulateBSTSearch
   };
 })(window);

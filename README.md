@@ -15,7 +15,7 @@ Mở trực tiếp một trong các tệp sau bằng trình duyệt (Chrome, Edg
 |---|---|
 | **[`DSA_Studio.html`](DSA_Studio.html)** | Trang khởi động nhanh ở thư mục gốc (tự chuyển vào Studio tổng hợp) |
 | **[`dsa-studio/index.html`](dsa-studio/index.html)** | Ứng dụng tổng hợp đầy đủ (3 Tab chính + Phòng Giảng dạy toàn màn hình + 3 Ngăn kéo + Theme Studio) |
-| **[`dsa-studio/guided-lessons.html`](dsa-studio/guided-lessons.html)** | Mở thẳng **Phòng Giảng dạy Chi tiết toàn màn hình (Từ gốc tới ngọn — 9 Bài × 5 Chặng = 45 chặng + Code C++ + Mô phỏng từng bước + Drawer Gemini góc dưới phải)** |
+| **[`dsa-studio/guided-lessons.html`](dsa-studio/guided-lessons.html)** | Mở thẳng **Phòng Giảng dạy Chi tiết toàn màn hình (Từ gốc tới ngọn — 9 Bài × 5 Chặng + 20 Bài Thực hành Code C++/JS có Run &amp; Check 100 Testcases + Drawer Gemini góc dưới phải)** |
 | [`dsa-studio/complexity-recursion.html`](dsa-studio/complexity-recursion.html) | Mở thẳng **Phân hệ 1:** Độ phức tạp Big-O, Vòng lặp, Đệ quy & Master Theorem |
 | [`dsa-studio/list-stack-queue.html`](dsa-studio/list-stack-queue.html) | Mở thẳng **Phân hệ 2:** Linked List, Stack (Infix/Prefix/Postfix, Ngoặc) & Circular Queue |
 | [`dsa-studio/sorting.html`](dsa-studio/sorting.html) | Mở thẳng **Phân hệ 3:** 9 Chế độ Sắp xếp (QuickSort Hoare/Lomuto, Shell, Merge, Heap...) & Tìm Pivot |
@@ -36,8 +36,15 @@ Mở trực tiếp một trong các tệp sau bằng trình duyệt (Chrome, Edg
 
 Khác hoàn toàn với **Sổ tay Lý thuyết** (tóm gọn trọng tâm đi thi), **Phòng Giảng dạy Toàn màn hình** (mở qua nút `🎓 Bài giảng` trên thanh tiêu đề hoặc `🎓 Bài giảng chi tiết (Toàn màn hình)` ngay trong từng Phòng Lab, hoặc mở thẳng [`dsa-studio/guided-lessons.html`](dsa-studio/guided-lessons.html)) giảng dạy hệ thống từ nguyên lý gốc tới ứng dụng:
 - **Lộ trình kết nối liên hoàn 9 bài × 5 chặng (45 chặng):** Mỗi chặng đi theo mạch **Vấn đề xuất phát → Khái niệm & Bất biến → Xây dựng thuật toán → Code C++ chú thích từng khối (kèm nút Copy & Hỏi Gemini) → Tự kiểm tra tư duy → Mạch kết nối sang chặng/chương tiếp theo**.
-- **Mô phỏng Trực quan Từng bước Đồng bộ bên phải:** Tự động nạp đúng sơ đồ SVG / biểu đồ cột / bảng băm / cây / Heap / đồ thị của chặng đang học, hỗ trợ nút `⏮ Đầu` · `◀ Trước` · `Sau ▶` · `Cuối ⏭` · `▶ Tự chạy`, hộp **🔎 Quan sát điều gì**, thanh **so sánh nhanh 2–3 trường hợp tương phản** (VD: BST Skew Tree vs AVL, Floyd O(n) vs Chèn tuần tự, Kruskal vs Prim, Linear vs Quadratic vs Double Hashing) và nút chuyển thẳng sang **Phòng Lab** hoặc **Luyện đề**.
-- **Drawer Gemini AI đóng/mở ngay góc dưới bên phải:** Không làm mờ hay che màn hình giảng dạy, tự động đọc trực tiếp chặng bài học + đoạn code C++ + bước mô phỏng đang chiếu để giải thích sâu từng dòng code hoặc kiểm tra hiểu bài!
+- **Mô phỏng Trực quan Từng bước Đồng bộ bên phải (kèm Khay Queue / Call Stack trực tiếp & Dòng C++ đồng bộ):** Tự động nạp đúng sơ đồ SVG / biểu đồ cột / bảng băm / cây / Heap / đồ thị của chặng đang học, đi kèm **Hộp Giải thích Chi tiết Từng bước (Step Spotlight)**, **Khay Hàng đợi FIFO Queue** (BFS cây BST, BFS đồ thị, Kahn Topo), **Khay Call Stack LIFO** (Đệ quy NLR/LNR/LRN trên BST, Đệ quy `func(301)` quay lui in từng bit, `fibo(5)`, DFS đồ thị), **Dòng Code C++ sáng đồng bộ theo từng bước**, **Cắt tỉa nhánh BST Search**, **ArrayList nhân đôi RAM `ensureCapacity()`**, **Giải phẫu phép xoay AVL/Splay**, **Ánh xạ chỉ số Heap**, hỗ trợ `⏮ Đầu` · `◀ Trước` · `Sau ▶` · `Cuối ⏭` · `▶ Tự chạy`, thanh **so sánh nhanh nhiều trường hợp tương phản**, và nút chuyển thẳng sang **Phòng Lab** hoặc **Luyện đề**.
+- **🌳 Cây Tiến độ Học tập (`#progress-tree-drawer`):** Mở từ nút **`🌳 Tiến độ (X%)`** trên thanh tiêu đề hoặc nút **`🌳 X%`** trong Phòng Giảng dạy toàn màn hình — trực quan hóa toàn bộ lộ trình phụ thuộc **9 chuyên đề CO2003** dạng **Cây Kỹ năng SVG có vòng tròn tiến độ**, tự động tổng hợp và lưu cục bộ (`localStorage`) cả **4 luồng học tập**: **45 chặng bài giảng (40%)** · **20 bài thực hành code Run-Check (30%)** · **154 câu đề thi/quiz/tự luận (20%)** · **19 mẹo trực quan (10%)**, kèm nút nhảy 1 chạm vào đúng phần cần học tiếp!
+- **Drawer Gemini AI đóng/mở ngay góc dưới bên phải:** Không làm mờ hay che màn hình giảng dạy, tự động đọc trực tiếp chặng bài học + đoạn code C++ + bước mô phỏng (hoặc **bài code & kết quả Run Check** / **Mẹo trực quan** khi đang mở chế độ tương ứng) để giải thích sâu từng dòng code, gợi ý sửa lỗi hoặc ra câu đố kiểm tra!
+- **💡 Mẹo học & Đọc nhanh Trực quan ngay trong từng Chuyên đề (19 Mẹo × 9 Chương — Kèm Sơ đồ SVG Tương tác):**
+  - Mở qua nút **`💡 Mẹo nhanh`** / tab **`💡 Mẹo trực quan (N)`** trên thanh lộ trình hoặc banner gợi ý đặt ngay trong từng chặng bài học!
+  - Bao gồm **Phương pháp Đường viền 3 Dấu chấm tương tác** (đọc tức thì **PreOrder / InOrder + đường chiếu trục ngang / PostOrder** trong 5 giây), Bản đồ Hình học Big-O vòng lặp, Quy tắc nối con trỏ Linked List, Bẫy dấu mũ `^` Infix→Postfix, Dấu vân tay 4 thuật toán Sorting sau 1 Pass, Tìm Pivot QuickSort, Quy tắc 3 màu Tombstone `DEL` & 3 kiểu Probing, Chiếc kéo InOrder dựng cây, Quy tắc "1 Trái → Hết Phải" xóa BST, "Số trung vị lên đỉnh" 4 phép xoay AVL, Zig-Zig Splay, Split/Borrow B-Tree, Chia đôi mảng Heap Floyd, DFS 3 màu & Prim vs Dijkstra!
+- **💻 Khu vực Thực hành Code & Chấm tự động (`Run & Check`) ngay trong từng Bài giảng (20 bài × 5 testcases = 100 testcases chuẩn HCMUT CO2003):**
+  - Mỗi trong 9 chuyên đề đều có tab **`💻 Thực hành Code`** (trên thanh lộ trình & thanh công cụ trên cùng, kèm CTA ở cuối Chặng 5) cho phép sinh viên tự code bằng **C++ (CO2003)** hoặc **JavaScript (ES6)** và bấm **`▶ Run & Check`** (`Ctrl/⌘ + Enter`) để chấm tự động 100% offline (`file://`-safe, không cần server hay trình biên dịch cài ngoài).
+  - Tích hợp sẵn cấu trúc `LLNode`, `TreeNode`, `BTreeNode`, `vector`, `stack`, `queue`, `unordered_map`, `unordered_set`, tham chiếu `int&`, `swap()`, `cout <<`, phép chia nguyên C++, **chống treo vòng lặp vô hạn (TLE guard 150,000 bước)**, báo cáo diff `Input / Expected / Actual / Stdout / Error` từng testcase, gợi ý tư duy, lời giải chuẩn (nạp 1 chạm vào Editor), tự lưu bài nháp & huy hiệu `✓` đã đạt trong `localStorage`, và đồng bộ trực tiếp sang **Drawer Gemini góc dưới phải** để nhờ AI gợi ý lỗi!
 
 ### 1. Tab 1 — Lý thuyết & 9 Phân hệ Mô phỏng Trực quan Toàn diện CO2003
 
@@ -113,14 +120,15 @@ Mỗi phân hệ đều có **bộ preset trích trực tiếp từ đề thi th
 ├── DSA_Studio.html                     # Launcher khởi động nhanh
 ├── README.md                           # Tài liệu giới thiệu & hướng dẫn (file này)
 ├── dsa-studio/                         # Toàn bộ mã nguồn ứng dụng web tĩnh (Zero-Build)
-│   ├── index.html                      # Ứng dụng tổng hợp + 11 trang chuyên đề (*.html)
+│   ├── index.html                      # Ứng dụng tổng hợp + 12 trang chuyên đề & bài giảng (*.html)
 │   ├── css/
-│   │   ├── style.css                   # Layout, 3 Tab, 3 Drawer song song, Walkthrough, Anti-Overflow
+│   │   ├── style.css                   # Layout, 3 Tab, 3 Drawer song song, Phòng Giảng dạy, Coding Runner
 │   │   └── themes.css                  # Theme Studio (5 Styles × 8 Palettes × 6 Fonts × 3 Sizes)
 │   └── js/
 │       ├── complexity-linear-engine.js # Layer 1: Đệ quy, Vòng lặp, Master Theorem, Stack/Queue/LL
 │       ├── sorting-searching-engine.js # Layer 1: 9 Sort, Pivot Finder, 5 Search, Hash Table
 │       ├── tree-engine.js              # Layer 1: Binary Tree, BST, AVL, Splay, B-Tree
+│       ├── code-runner-engine.js       # Layer 1: Offline C++ (CO2003) → JS Transpiler & Sandboxed Test Runner
 │       ├── heap-graph-engine.js        # Layer 1: Min/Max-Heap, 8 Graph Algorithms
 │       ├── visual-renderers.js         # Layer 1: SVG Trees/B-Tree/Heap/Graph/Recursion, Sort/Hash
 │       ├── exam-bank.js                # Layer 2: 9 Bộ đề & Bộ câu hỏi Cuối kỳ cốt lõi
@@ -128,10 +136,13 @@ Mỗi phân hệ đều có **bộ preset trích trực tiếp từ đề thi th
 │       ├── theory-notes-data.js        # Layer 2: Sổ tay 9 chuyên đề & 32 Dạng bài có lời giải
 │       ├── dsa-reference-data.js       # Layer 2: 35 thẻ Big-O, 12 C++ Templates & Quy ước HCMUT
 │       ├── teaching-curriculum-data.js # Layer 2: Giáo trình Giảng dạy từ gốc tới ngọn (9 Bài × 5 Chặng)
+│       ├── coding-exercises-data.js    # Layer 2: 20 Bài Thực hành Code CO2003 (100 Testcases) cho 9 Bài giảng
+│       ├── visual-tips-data.js         # Layer 2: 19 Mẹo Đọc nhanh & Sơ đồ SVG Trực quan (Euler Tour 3 chấm...)
 │       ├── gemini-tutor.js             # Layer 3: Gemini BYOK, Fallback, Markdown+LaTeX, Study Links
 │       ├── extended-labs-ui.js         # Layer 4: UI Labs 5–9 (BST/AVL/Splay/B-Tree/Heap/Graph) & sideViz
-│       ├── teaching-studio-ui.js       # Layer 4: Phòng Giảng dạy toàn màn hình + Drawer Gemini góc dưới phải
-│       └── app.js                      # Controller, AppBridge, Labs 1–4, Tab 2–3, 3 Drawers, Theme Studio
+│       ├── teaching-studio-ui.js       # Layer 4: Phòng Giảng dạy + Thực hành Code + Mẹo + Drawer Gemini
+│       ├── progress-tree-ui.js         # Layer 4: Cây Tiến độ Học tập SVG (4 luồng: Giảng/Code/Đề/Mẹo)
+│       └── app.js                      # Controller, AppBridge, Labs 1–4, Tab 2–3, 4 Drawers, Theme Studio
 ├── Slide/                              # Slide bài giảng CO2003 (Chung, DSA-Slides-2, ThS. Bảo Duy...)
 ├── Exam/                               # Đề thi Giữa kỳ & Cuối kỳ HCMUT (Có & Không đáp án)
 ├── Quiz/                               # Quiz theo chương (ThS. Vương Bá Thịnh & ThS. Trần Ngọc Bảo Duy)

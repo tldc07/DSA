@@ -106,8 +106,161 @@
   }
 
   /* ========================================================================
+     REUSABLE DEEP VISUAL INSPECTORS FOR CLASSROOM RIGHT STAGE
+     (Step Spotlight, Live FIFO Queue, Live LIFO Call Stack, Output Tape,
+      Synchronized Mini C++ Code Tracer, Rotation / Formula / Index Anatomy)
+     ======================================================================== */
+  function renderStepSpotlight(stepIdx, total, title, badge, bodyMd, tone = '') {
+    const cls = tone === 'ok' ? 'is-ok' : (tone === 'warn' ? 'is-warn' : '');
+    return `
+      <div class="teach-step-spotlight ${cls}">
+        <div class="teach-spot-head">
+          <span>💡 Bước ${stepIdx + 1}/${total}: ${esc(title)}</span>
+          ${badge ? `<span class="badge ${tone === 'ok' ? 'badge-emerald' : (tone === 'warn' ? 'badge-amber' : 'badge-cyan')}">${esc(badge)}</span>` : ''}
+        </div>
+        <div>${fmtMd(bodyMd || '')}</div>
+      </div>`;
+  }
+
+  function renderQueueTrayHTML(items, title = '📥 Hàng đợi FIFO Queue (Trái = FRONT ra trước · Phải = REAR vào sau)') {
+    const list = items || [];
+    return `
+      <div class="teach-aux-box">
+        <div class="teach-aux-head">
+          <span>${esc(title)}</span>
+          <span class="badge badge-violet">size = ${list.length}</span>
+        </div>
+        <div class="teach-queue-tray">
+          <span class="teach-q-end front">FRONT ◀</span>
+          ${list.length
+            ? list.map((it, idx) => {
+                const obj = typeof it === 'object' && it !== null ? it : { label: String(it), tag: idx === 0 ? 'ra kế' : '' };
+                const cls = obj.state === 'new' ? 'is-new' : (idx === 0 ? 'is-front' : '');
+                return `
+                  <div class="teach-q-cell ${cls}">
+                    <span class="teach-q-val">${esc(obj.label)}</span>
+                    ${obj.tag ? `<span class="teach-q-tag">${esc(obj.tag)}</span>` : ''}
+                  </div>`;
+              }).join('')
+            : '<span class="text-muted text-sm" style="padding:4px 8px">Queue đang rỗng (empty)</span>'}
+          <span class="teach-q-end rear">◀ REAR</span>
+        </div>
+      </div>`;
+  }
+
+  function renderCallStackTrayHTML(items, title = '📚 Ngăn xếp Lời gọi (Call Stack — LIFO · Đỉnh ở trên)') {
+    const list = items || [];
+    const reversed = [...list].reverse();
+    return `
+      <div class="teach-aux-box">
+        <div class="teach-aux-head">
+          <span>${esc(title)}</span>
+          <span class="badge badge-amber">depth = ${list.length}</span>
+        </div>
+        <div class="teach-cstack-tray">
+          ${reversed.length
+            ? reversed.map((it, i) => {
+                const obj = typeof it === 'object' && it !== null ? it : { label: String(it), tag: i === 0 ? '← TOP' : '' };
+                const isTop = i === 0;
+                return `
+                  <div class="teach-cs-frame ${isTop ? 'is-top' : ''}">
+                    <span class="teach-cs-fn">${isTop ? '▶ ' : ''}${esc(obj.label)}</span>
+                    <span class="teach-cs-phase">${esc(obj.tag || (isTop ? 'TOP' : 'đang chờ'))}</span>
+                  </div>`;
+              }).join('')
+            : '<div class="text-muted text-sm" style="padding:8px;text-align:center">Call Stack rỗng (Đã thoát hết lời gọi!)</div>'}
+        </div>
+      </div>`;
+  }
+
+  function renderOutputTapeHTML(items, label = '🖨 Thứ tự đã thăm (Output):') {
+    const list = items || [];
+    return `
+      <div class="teach-output-tape">
+        <strong style="color:var(--text-secondary)">${esc(label)}</strong>
+        ${list.length
+          ? list.map((v, i) => `<span class="teach-out-chip ${i === list.length - 1 ? 'is-latest' : ''}">${esc(v)}</span>`).join('<span class="text-muted">→</span>')
+          : '<span class="text-muted">Chưa in nút nào</span>'}
+      </div>`;
+  }
+
+  function renderMiniCodeTracerHTML(lines, activeIdx, title = '💻 Dòng C++ đang thực thi') {
+    if (!lines || !lines.length) return '';
+    return `
+      <div class="teach-code-tracer">
+        <div class="teach-code-tracer-head">${esc(title)}</div>
+        <div class="teach-code-tracer-body">
+          ${lines.map((ln, idx) => `
+            <div class="teach-ct-line ${idx === activeIdx ? 'is-cur' : ''}">
+              <span class="teach-ct-num">${idx === activeIdx ? '▶' : (idx + 1)}</span>
+              <span>${esc(ln)}</span>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  function getRotationAnatomyHTML(rotRaw) {
+    const r = String(rotRaw || '').toUpperCase();
+    if (!r) return '';
+    if (r.includes('LR')) {
+      return `<div class="teach-formula-card"><strong>⚙️ Giải phẫu Xoay Kép LR (Left-Right):</strong> Nút lệch trái (<code>BF = +2</code>) nhưng con trái lại lệch phải (<code>BF = -1</code>) tạo đường gấp khúc. Phải thực hiện 2 bước: <strong>①</strong> Xoay Trái tại con trái để duỗi thẳng thành LL → <strong>②</strong> Xoay Phải tại nút lệch!<pre>node->left = rotateLeft(node->left);\nreturn rotateRight(node);</pre></div>`;
+    }
+    if (r.includes('RL')) {
+      return `<div class="teach-formula-card"><strong>⚙️ Giải phẫu Xoay Kép RL (Right-Left):</strong> Nút lệch phải (<code>BF = -2</code>) nhưng con phải lại lệch trái (<code>BF = +1</code>) tạo đường gấp khúc. Thực hiện 2 bước: <strong>①</strong> Xoay Phải tại con phải để duỗi thẳng thành RR → <strong>②</strong> Xoay Trái tại nút lệch!<pre>node->right = rotateRight(node->right);\nreturn rotateLeft(node);</pre></div>`;
+    }
+    if (r.includes('LL')) {
+      return `<div class="teach-formula-card"><strong>⚙️ Giải phẫu Xoay Đơn Phải (LL → rotateRight):</strong> Nút <code>y</code> lệch trái (<code>BF = +2</code>), con trái <code>x</code> có <code>BF ≥ 0</code>. Đưa <code>x</code> lên làm gốc mới, chuyển cây con <code>T2 = x->right</code> sang làm con trái của <code>y</code> (bảo toàn bất biến BST: <code>x &lt; T2 &lt; y</code>)!<pre>Node* x = y->left;  Node* T2 = x->right;\nx->right = y;       y->left = T2;</pre></div>`;
+    }
+    if (r.includes('RR')) {
+      return `<div class="teach-formula-card"><strong>⚙️ Giải phẫu Xoay Đơn Trái (RR → rotateLeft):</strong> Nút <code>x</code> lệch phải (<code>BF = -2</code>), con phải <code>y</code> có <code>BF ≤ 0</code>. Đưa <code>y</code> lên làm gốc mới, chuyển cây con <code>T2 = y->left</code> sang làm con phải của <code>x</code> (bảo toàn <code>x &lt; T2 &lt; y</code>)!<pre>Node* y = x->right; Node* T2 = y->left;\ny->left = x;        x->right = T2;</pre></div>`;
+    }
+    if (r.includes('ZIG') || r.includes('ZAG')) {
+      return `<div class="teach-formula-card"><strong>🌀 Giải phẫu Splay (${esc(rotRaw)}):</strong> Đẩy nút vừa truy cập lên thẳng <strong>GỐC</strong> theo từng cặp 2 tầng (<code>Zig-Zig</code> / <code>Zag-Zag</code>: xoay <strong>ông-cha trước</strong> rồi mới xoay cha-con; <code>Zig-Zag</code> / <code>Zag-Zig</code>: xoay cha-con 2 lần). Nhờ xoay ông-cha trước, chiều sâu nhánh dài giảm gần một nửa ⇒ Amortized <code>O(log n)</code>!</div>`;
+    }
+    return '';
+  }
+
+  function renderArrayListResizeVisual(sim, stepIdx) {
+    const st = sim.steps[stepIdx] || sim.steps[0];
+    if (!st) return '';
+    const renderCells = (arr, isOld, hlIdx, copiedCount) => `
+      <div class="arr-strip">
+        ${arr.map((v, i) => {
+          const isEmpty = v === null;
+          let cls = isEmpty ? 'hl-dim' : '';
+          if (!isOld && i === hlIdx) cls = 'hl-ok';
+          else if (!isOld && copiedCount && i < copiedCount) cls = 'hl-warn';
+          else if (isOld) cls = 'hl-swap';
+          return `
+            <div class="arr-cell ${cls}">
+              <span class="arr-cell-idx">[${i}]</span>
+              <span class="arr-cell-val">${isEmpty ? '∅' : esc(v)}</span>
+              ${!isOld && i === hlIdx ? '<span class="arr-cell-tag">NEW</span>' : ''}
+              ${!isOld && copiedCount && i < copiedCount ? '<span class="arr-cell-tag">COPIED</span>' : ''}
+            </div>`;
+        }).join('')}
+      </div>`;
+
+    const amortized = st.size > 0 ? (st.totalWrites / st.size).toFixed(2) : '0.00';
+    return `
+      <div class="flex flex-wrap gap-2 mb-2">
+        <span class="badge badge-cyan">size = ${st.size}</span>
+        <span class="badge badge-violet">capacity = ${st.cap}</span>
+        <span class="badge badge-amber">Tổng ghi/copy: ${st.totalWrites} (${st.totalCopies} copy)</span>
+        <span class="badge badge-emerald">Bình quân: ${amortized} op/pt (≤ 3 ⇒ O(1))</span>
+      </div>
+      ${st.oldArr ? `
+        <div class="text-sm fw-700 mb-1" style="color:var(--rose)">📦 Khối RAM cũ (Đầy ${st.oldArr.length}/${st.oldArr.length} → chuẩn bị delete[]):</div>
+        ${renderCells(st.oldArr, true, -1, 0)}
+        <div class="text-sm fw-700 mt-2 mb-1" style="color:var(--emerald)">✨ Khối RAM mới cấp phát gấp đôi (capacity = ${st.cap}, chép ${st.copiedCount} phần tử sang):</div>
+      ` : `<div class="text-sm fw-700 mb-1">📦 Khối RAM liên tiếp hiện tại (capacity = ${st.cap} · còn trống ${st.cap - st.size} ô):</div>`}
+      ${renderCells(st.arr, false, st.hlIdx, st.copiedCount || 0)}
+      ${renderStepSpotlight(stepIdx, sim.steps.length, st.op, st.badge, st.action, st.tone || '')}`;
+  }
+
+  /* ========================================================================
      SIMULATION ENGINE DISPATCHER FOR CLASSROOM RIGHT STAGE
-     Computes a unified { totalSteps, stepDesc, renderVisual(stageEl), stepsList, summary }
+     Computes a unified { totalSteps, renderVisual(stageEl, idx), stepsList, getSummary }
      ======================================================================== */
   function buildClassroomSim(cfg) {
     const CL = global.DSAComplexityLinearEngine;
@@ -146,7 +299,8 @@
                     <div class="bigo-bar-track"><div class="bigo-bar-fill" style="width:${pct}%;background:${r.cls}"></div></div>
                     <span class="mono text-sm" style="text-align:right">${disp}</span>
                   </div>`;
-              }).join('')}`;
+              }).join('')}
+              ${renderStepSpotlight(0, 1, `Chênh lệch bậc tăng trưởng tại N = ${nn}`, 'Big-O', `Cùng một đầu vào $N = ${nn}$: $O(\\log_2 n)$ chỉ cần **${Math.round(Math.log2(nn))}** bước, $O(n \\log_2 n)$ cần **${Math.round(nn * Math.log2(nn))}** bước, $O(n^2)$ vọt lên **${nn * nn}** bước, còn $O(2^n)$ vượt qua $10^{19}$ bước (không thể chạy nổi trong đời người!).`)}`;
           },
           getSummary: () => `Biểu đồ so sánh Big-O tại N = ${nn}.`
         };
@@ -155,25 +309,34 @@
         const lp = CL.LOOP_PRESETS[cfg.loopKey] || CL.LOOP_PRESETS.halving_nested;
         const nTest = Number(cfg.n) || 64;
         const ev = typeof lp.evalFn === 'function' ? lp.evalFn(nTest, Number(cfg.k) || 2) : { exact: null, formula: lp.bigO, rows: [] };
+        const rows = ev.rows && ev.rows.length ? ev.rows : [{ iter: `N = ${nTest}`, innerCount: ev.exact ?? '—', cum: ev.exact ?? '—' }];
+        const maxCum = Math.max(1, Number(rows[rows.length - 1].cum) || 1);
         return {
-          totalSteps: 1,
-          stepsList: [{ title: `${lp.name}`, badge: lp.bigO, body: `${ev.formula} (tại N = ${nTest} ⇒ tổng thực tế = **${ev.exact}** bước).` }],
-          renderVisual(el) {
+          totalSteps: rows.length,
+          stepsList: rows.map((r, i) => ({
+            title: `Lượt ngoài #${i + 1}: ${r.iter}`,
+            badge: `+${r.innerCount} bước`,
+            body: `Vòng trong chạy **${r.innerCount}** lần ⇒ Cộng dồn đạt **${r.cum}** phép toán (${ev.formula}).`
+          })),
+          renderVisual(el, idx) {
+            const cur = rows[idx] || rows[rows.length - 1];
+            const pct = Math.min(100, Math.round((Number(cur.cum || 0) / maxCum) * 100));
             el.innerHTML = `
               <div class="callout" style="margin:0 0 8px">
                 <div class="fw-700 mb-1">${esc(lp.name)} <span class="badge badge-emerald">${esc(lp.bigO)}</span></div>
                 <pre style="margin:6px 0 0"><code>${esc(lp.code)}</code></pre>
               </div>
-              <div class="callout callout-emerald mb-2">${fmtMd(`**Kết quả tại N = ${nTest}:** ${ev.formula} (Tổng = **${ev.exact}**)`)}</div>
-              ${ev.rows && ev.rows.length ? `
-                <div class="md-table-wrap">
-                  <table class="data-table mono" style="font-size:12px">
-                    <thead><tr><th>Vòng ngoài</th><th>Số bước vòng trong</th><th>Cộng dồn</th></tr></thead>
-                    <tbody>${ev.rows.map(r => `<tr><td>${esc(r.iter)}</td><td>${esc(r.innerCount)}</td><td>${esc(r.cum)}</td></tr>`).join('')}</tbody>
-                  </table>
-                </div>` : ''}`;
+              <div class="callout callout-emerald mb-2">${fmtMd(`**Công thức tổng tại N = ${nTest}:** ${ev.formula} (Tổng = **${ev.exact}**)`)}</div>
+              <div class="md-table-wrap">
+                <table class="data-table mono" style="font-size:12px">
+                  <thead><tr><th>Lượt</th><th>Biến vòng ngoài</th><th>Số bước vòng trong</th><th>Cộng dồn</th></tr></thead>
+                  <tbody>${rows.map((r, i) => `<tr style="${i === idx ? 'background:var(--cyan-dim);font-weight:800' : (i > idx ? 'opacity:0.42' : '')}"><td>${i === idx ? '▶ ' : ''}${i + 1}</td><td>${esc(r.iter)}</td><td>+${esc(r.innerCount)}</td><td>${esc(r.cum)}</td></tr>`).join('')}</tbody>
+                </table>
+              </div>
+              <div class="bigo-bar-row mt-2"><span class="mono fw-700">Tiến độ tổng</span><div class="bigo-bar-track"><div class="bigo-bar-fill" style="width:${pct}%;background:var(--emerald)"></div></div><span class="mono text-sm" style="text-align:right">${cur.cum}/${ev.exact}</span></div>
+              ${renderStepSpotlight(idx, rows.length, `Lượt ngoài #${idx + 1} (${cur.iter})`, `+${cur.innerCount} bước`, `Ở lượt **\`${cur.iter}\`**, vòng lặp trong thực thi đúng **${cur.innerCount}** bước → nâng tổng số thao tác cộng dồn lên **${cur.cum} / ${ev.exact}**. Bấm \`Sau ▶\` để xem cách tổng tiến tới cận **\`${lp.bigO}\`**!`, idx === rows.length - 1 ? 'ok' : '')}`;
           },
-          getSummary: () => `Vòng lặp ${lp.name} tại N=${nTest}: ${lp.bigO}, exact=${ev.exact}.`
+          getSummary: (idx) => `Vòng lặp ${lp.name} tại N=${nTest} (bước ${idx + 1}/${rows.length}): ${lp.bigO}, exact=${ev.exact}.`
         };
       }
       if (cfg.modeSel === 'master' || cfg.masterA) {
@@ -195,28 +358,65 @@
       }
       const fn = resolveRecFn(cfg.fn || 'fibo');
       const res = CL.traceRecursion(fn, cfg.n ?? 5, cfg.k ?? 2);
+      const steps = res.steps || [];
       return {
-        totalSteps: Math.max(1, (res.steps || []).length),
-        stepsList: (res.steps || []).map((st, idx) => ({ title: `${idx + 1}. ${st.title}`, badge: st.badge || '', body: st.body })),
-        renderVisual(el) {
+        totalSteps: Math.max(1, steps.length),
+        stepsList: steps.map((st, idx) => ({
+          title: `${idx + 1}. ${st.title}`,
+          badge: st.badge || '',
+          tone: st.phase === 'unwind' ? 'ok' : (st.phase === 'base' ? 'warn' : ''),
+          body: st.body
+        })),
+        renderVisual(el, idx) {
+          const cur = steps[idx] || steps[0] || {};
+          const cs = cur.callStack || [];
+          const stackIds = cs.map(f => f.id).filter(id => id !== undefined);
+          const tone = cur.phase === 'unwind' ? 'ok' : (cur.phase === 'base' ? 'warn' : '');
           el.innerHTML = `
             <div class="flex flex-wrap gap-2 mb-2">
               <span class="badge badge-emerald">Kết quả: ${esc(res.result)}</span>
               <span class="badge badge-cyan">Tổng lời gọi: ${res.totalCalls}</span>
-              <span class="badge badge-violet">Độ sâu Stack: ${res.maxDepth}</span>
+              <span class="badge badge-violet">Max Call Stack: ${res.maxDepth}</span>
               <span class="badge badge-amber">${esc(res.complexity)}</span>
             </div>
+            <div class="teach-legend-row">
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--amber)"></span>Đang thực thi (TOP)</span>
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--violet)"></span>Đang treo trên Call Stack</span>
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--emerald)"></span>Base Case / Lá</span>
+            </div>
             <div id="teach-sim-rec-svg"></div>
+            ${renderStepSpotlight(idx, Math.max(1, steps.length), cur.title || 'Đệ quy', cur.badge || '', cur.body || '', tone)}
+            <div class="teach-aux-grid single">
+              ${renderCallStackTrayHTML(cs, '📚 Bộ nhớ Call Stack trực tiếp tại bước này (LIFO — Khung đang chạy ở ĐỈNH)')}
+            </div>
+            ${cur.outputSoFar ? `<div class="teach-output-tape"><strong>🖨 Kết quả / Output tính tới bước này:</strong> <span class="teach-out-chip is-latest">${esc(cur.outputSoFar)}</span></div>` : ''}
             ${res.formula ? `<div class="callout mt-2">${fmtMd(res.formula)}</div>` : ''}`;
-          VR.renderRecursionTreeSVG($('teach-sim-rec-svg'), res);
+          VR.renderRecursionTreeSVG($('teach-sim-rec-svg'), res, { activeNodeId: cur.activeNodeId, stackIds });
         },
-        getSummary: (idx) => `Đệ quy ${fn}(${cfg.n ?? 5}): kết quả=${res.result}, calls=${res.totalCalls}, bước ${idx + 1}/${(res.steps || []).length}.`
+        getSummary: (idx) => {
+          const cur = steps[idx] || {};
+          return `Đệ quy ${fn}(${cfg.n ?? 5}): kết quả=${res.result}, calls=${res.totalCalls}, bước ${idx + 1}/${steps.length} (${cur.title || ''}).`;
+        }
       };
     }
 
-    // 2. Linear
+    // 2. Linear (including NEW ArrayList RAM Doubling!)
     if (mode === 'linear') {
       const lm = cfg.linMode || 'infix-postfix';
+      if (lm === 'arraylist-resize') {
+        const sim = CL.simulateArrayListResize(cfg.input || '10,20,30,40,50,60');
+        return {
+          totalSteps: Math.max(1, sim.steps.length),
+          stepsList: sim.steps.map((st, i) => ({ title: `${i + 1}. ${st.op}`, badge: st.badge || '', tone: st.tone || '', body: st.action })),
+          renderVisual(el, idx) {
+            el.innerHTML = renderArrayListResizeVisual(sim, idx);
+          },
+          getSummary: (idx) => {
+            const st = sim.steps[idx];
+            return `ArrayList Resize (bước ${idx + 1}/${sim.steps.length}): size=${st.size}, cap=${st.cap} — ${st.action}`;
+          }
+        };
+      }
       let sim;
       if (lm === 'prefix-eval' || lm === 'postfix-eval' || lm === 'eval-prefix') {
         sim = CL.evaluatePrefixOrPostfix(cfg.input, lm === 'prefix-eval' ? 'prefix' : (lm === 'postfix-eval' ? 'postfix' : 'auto'));
@@ -234,7 +434,9 @@
         totalSteps: Math.max(1, (sim.steps || []).length),
         stepsList: (sim.steps || []).map((st, i) => ({ title: `${i + 1}. ${st.op || st.token || st.ch || 'Bước'}`, badge: '', body: st.action || '' })),
         renderVisual(el, idx) {
-          el.innerHTML = renderLinearVisualCompact(lm, sim, idx);
+          const st = sim.steps[idx] || sim.steps[0] || {};
+          el.innerHTML = renderLinearVisualCompact(lm, sim, idx) +
+            renderStepSpotlight(idx, Math.max(1, sim.steps.length), st.op || `Xử lý token "${st.token || st.ch || ''}"`, lm.toUpperCase(), st.action || '');
         },
         getSummary: (idx) => {
           const st = sim.steps[idx];
@@ -250,13 +452,16 @@
         totalSteps: Math.max(1, sim.steps.length),
         stepsList: sim.steps.slice(0, 80).map((st, i) => ({ title: `${i + 1}. ${st.badge || 'Bước'}`, badge: '', body: `${st.desc}\n\`[${st.arr.join(', ')}]\`` })),
         renderVisual(el, idx) {
+          const cur = sim.steps[idx] || sim.steps[0];
+          const tone = (cur.swap && cur.swap.length) ? 'warn' : ((cur.sorted && cur.sorted.length === cur.arr.length) ? 'ok' : '');
           el.innerHTML = `
             <div class="flex flex-wrap gap-2 mb-2">
               <span class="badge badge-cyan">${esc(sim.algo)}</span>
-              <span class="badge badge-amber">So sánh: ${sim.comparisons}</span>
-              <span class="badge badge-rose">Hoán đổi: ${sim.swaps}</span>
+              <span class="badge badge-amber">Tổng So sánh: ${sim.comparisons}</span>
+              <span class="badge badge-rose">Tổng Hoán đổi: ${sim.swaps}</span>
             </div>
             <div id="teach-sim-bars"></div>
+            ${renderStepSpotlight(idx, sim.steps.length, cur.badge || 'Trạng thái mảng', `Mảng [${cur.arr.length} pt]`, `${cur.desc}\n\n**Trạng thái hiện tại:** \`[${cur.arr.join(', ')}]\``, tone)}
             <div class="mt-2" id="teach-sim-passes"></div>`;
           VR.renderSortVisual($('teach-sim-bars'), $('teach-sim-passes'), sim, idx);
         },
@@ -274,12 +479,16 @@
         totalSteps: Math.max(1, sim.steps.length),
         stepsList: sim.steps.map((st, i) => ({ title: `Bước ${i + 1} (pos=${st.probe >= 0 ? st.probe : '—'})`, badge: st.hit ? 'FOUND ✓' : `#${st.comparisons} cmp`, body: st.desc })),
         renderVisual(el, idx) {
+          const st = sim.steps[idx] || sim.steps[0] || {};
+          const spanLen = (st.hi >= st.lo) ? (st.hi - st.lo + 1) : 0;
           el.innerHTML = `
             <div class="flex flex-wrap gap-2 mb-2">
               <span class="badge badge-cyan">${esc(sim.algo.toUpperCase())}</span>
+              <span class="badge badge-violet">Khoảng xét: [${st.lo ?? 0}..${st.hi ?? 0}] (${spanLen} ô)</span>
               <span class="badge ${sim.foundIdx >= 0 ? 'badge-emerald' : 'badge-rose'}">Tìm ${sim.target}: ${sim.foundIdx >= 0 ? `index ${sim.foundIdx}` : 'Không thấy'} (${sim.comparisons} so sánh)</span>
             </div>
-            <div id="teach-sim-srch"></div>`;
+            <div id="teach-sim-srch"></div>
+            ${renderStepSpotlight(idx, Math.max(1, sim.steps.length), st.probe >= 0 ? `Dò vị trí pos = ${st.probe} (a[${st.probe}] = ${sim.arr[st.probe]})` : 'Kiểm tra biên', st.hit ? 'FOUND ✓' : `So sánh #${st.comparisons || idx + 1}`, st.desc || '', st.hit ? 'ok' : '')}`;
           VR.renderSearchVisual($('teach-sim-srch'), sim, idx);
         },
         getSummary: (idx) => {
@@ -296,13 +505,23 @@
         totalSteps: Math.max(1, sim.steps.length),
         stepsList: sim.steps.map((st, i) => ({ title: `${i + 1}. ${st.op}`, badge: st.collided ? 'ĐỤNG ĐỘ' : (st.placedIdx >= 0 ? `Khe ${st.placedIdx}` : ''), body: st.desc })),
         renderVisual(el, idx) {
+          const st = sim.steps[idx] || sim.steps[0] || {};
+          const probes = st.probes || [];
+          const occupiedCount = st.table ? st.table.filter(x => x !== null && x !== 'DEL').length : (st.buckets ? st.buckets.reduce((s, b) => s + b.length, 0) : 0);
+          const alpha = (occupiedCount / Math.max(1, sim.M)).toFixed(2);
+          const probeChain = probes.length
+            ? `<div class="teach-output-tape"><strong>🔎 Chuỗi khe đã dò (Probe Sequence):</strong> ${probes.map((p, k) => `<span class="teach-out-chip ${p === st.placedIdx ? '' : 'is-latest'}">[${p}]${p === st.placedIdx ? ' ✓' : ' ⚡'}</span>`).join('<span class="text-muted">→</span>')}</div>`
+            : '';
           el.innerHTML = `
             <div class="flex flex-wrap gap-2 mb-2">
               <span class="badge badge-cyan">M = ${sim.M}</span>
               <span class="badge badge-violet">${esc(sim.method.toUpperCase())}</span>
+              <span class="badge badge-emerald">α = ${occupiedCount}/${sim.M} = ${alpha}</span>
               <span class="badge badge-amber">Tổng đụng độ: ${sim.totalCollisions}</span>
             </div>
-            <div id="teach-sim-hash"></div>`;
+            <div id="teach-sim-hash"></div>
+            ${probeChain}
+            ${renderStepSpotlight(idx, Math.max(1, sim.steps.length), st.op || 'Băm khóa', st.collided ? '⚡ ĐỤNG ĐỘ' : (st.placedIdx >= 0 ? `✓ Khe ${st.placedIdx}` : ''), st.desc || '', st.collided ? 'warn' : 'ok')}`;
           VR.renderHashVisual($('teach-sim-hash'), sim, idx);
         },
         getSummary: (idx) => {
@@ -312,7 +531,104 @@
       };
     }
 
-    // 6. BST / Tree-Reconstruct
+    // 6A. NEW: Step-by-Step Tree Traversal (BFS + Live Queue & DFS NLR/LNR/LRN + Live Call Stack!)
+    if (mode === 'tree-traversal') {
+      const algo = String(cfg.algo || 'bfs').toLowerCase();
+      const sim = TE.simulateTreeTraversal(cfg.tree || cfg.insert || '50,30,70,20,40,60,80', algo);
+      const isBFS = algo === 'bfs';
+      return {
+        totalSteps: Math.max(1, sim.steps.length),
+        stepsList: sim.steps.map((st, i) => ({
+          title: `${i + 1}. ${st.op}`,
+          badge: st.badge || '',
+          tone: st.tone || '',
+          body: st.detail || st.desc
+        })),
+        renderVisual(el, idx) {
+          const cur = sim.steps[idx] || sim.steps[0];
+          const orderMap = {};
+          (cur.output || []).forEach((k, i) => { orderMap[String(k)] = i + 1; });
+          const auxTray = isBFS
+            ? renderQueueTrayHTML(cur.auxItems, '📥 Hàng đợi FIFO Queue (Đẩy con vào REAR · Lấy cha từ FRONT)')
+            : renderCallStackTrayHTML(cur.auxItems, `📚 Call Stack đệ quy ${algo.toUpperCase()} (Khung đang chạy ở ĐỈNH)`);
+          const codeTitle = isBFS
+            ? '💻 Dòng code BFS (Queue) đang chạy'
+            : `💻 Dòng code Đệ quy ${algo.toUpperCase()} đang chạy`;
+
+          el.innerHTML = `
+            <div class="flex flex-wrap gap-2 mb-2">
+              <span class="badge badge-violet">${isBFS ? '🌊 BFS — Level-Order (Queue FIFO)' : `📚 DFS Đệ quy ${algo.toUpperCase()} (Call Stack LIFO)`}</span>
+              <span class="badge badge-cyan">Đã thăm: ${(cur.output || []).length} / ${sim.info.nodeCount} nút</span>
+              <span class="badge badge-emerald">${isBFS ? `Max Queue: ${sim.maxAuxSize}` : `Max Call Stack: ${sim.maxAuxSize} (= H)`}</span>
+            </div>
+            <div class="teach-legend-row">
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--amber)"></span>Nút đang xử lý</span>
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--violet)"></span>${isBFS ? 'Đang chờ trong Queue' : 'Đang đóng băng trên Call Stack'}</span>
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--emerald)"></span>Đã in ra Output (#thứ tự)</span>
+            </div>
+            <div class="dsa-svg-stage" id="teach-sim-svg"></div>
+            ${renderOutputTapeHTML(cur.output, `🖨 Dãy kết quả ${algo.toUpperCase()} tính đến bước ${idx + 1}:`)}
+            ${renderStepSpotlight(idx, sim.steps.length, cur.op, cur.badge, cur.detail || cur.desc, cur.tone || '')}
+            <div class="teach-aux-grid">
+              ${auxTray}
+              ${renderMiniCodeTracerHTML(sim.codeLines, cur.codeLine, codeTitle)}
+            </div>`;
+          VR.renderBinaryTreeSVG($('teach-sim-svg'), sim.root, {
+            active: cur.active || [],
+            queued: cur.queued || [],
+            visited: cur.visited || [],
+            orderMap
+          });
+        },
+        getSummary: (idx) => {
+          const cur = sim.steps[idx] || sim.steps[0];
+          const auxStr = (cur.auxItems || []).map(x => x.label).join(', ');
+          return `Tree ${algo.toUpperCase()} (bước ${idx + 1}/${sim.steps.length}): ${cur.op}. ${isBFS ? 'Queue' : 'Call Stack'}=[${auxStr}]. Output=[${(cur.output || []).join(' ')}].`;
+        }
+      };
+    }
+
+    // 6B. NEW: Step-by-Step BST Search with Visual Subtree Pruning!
+    if (mode === 'bst-search') {
+      const sim = TE.simulateBSTSearch(cfg.tree || cfg.insert || '50,30,70,20,40,60,80', cfg.target ?? 40);
+      return {
+        totalSteps: Math.max(1, sim.steps.length),
+        stepsList: sim.steps.map((st, i) => ({
+          title: `${i + 1}. ${st.op}`,
+          badge: st.badge || '',
+          tone: st.tone || '',
+          body: st.detail || st.desc
+        })),
+        renderVisual(el, idx) {
+          const cur = sim.steps[idx] || sim.steps[0];
+          el.innerHTML = `
+            <div class="flex flex-wrap gap-2 mb-2">
+              <span class="badge badge-cyan">🔍 Tìm target = ${esc(sim.target)}</span>
+              <span class="badge ${sim.found ? 'badge-emerald' : 'badge-rose'}">${sim.found ? `TÌM THẤY (${sim.comparisons} so sánh)` : `KHÔNG THẤY (${sim.comparisons} so sánh)`}</span>
+              <span class="badge badge-violet">Đường đi: ${(cur.path || []).join(' → ') || '—'}</span>
+            </div>
+            <div class="teach-legend-row">
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--amber)"></span>Nút đang so sánh (cur)</span>
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--emerald)"></span>Đường đi đã qua</span>
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--text-muted);opacity:0.4"></span>Nhánh bị cắt bỏ (không cần xét!)</span>
+            </div>
+            <div class="dsa-svg-stage" id="teach-sim-svg"></div>
+            ${renderStepSpotlight(idx, sim.steps.length, cur.op, cur.badge, cur.detail || cur.desc, cur.tone || '')}
+            <div class="mt-2">${renderMiniCodeTracerHTML(sim.codeLines, cur.codeLine, '💻 Dòng code searchBST() đang thực thi')}</div>`;
+          VR.renderBinaryTreeSVG($('teach-sim-svg'), sim.root, {
+            active: cur.active || [],
+            visited: cur.path || [],
+            pruned: cur.pruned || []
+          });
+        },
+        getSummary: (idx) => {
+          const cur = sim.steps[idx] || sim.steps[0];
+          return `BST Search target=${sim.target} (bước ${idx + 1}/${sim.steps.length}): ${cur.op} — ${cur.desc}`;
+        }
+      };
+    }
+
+    // 6C. BST / Tree-Reconstruct
     if (mode === 'bst' || mode === 'tree-reconstruct') {
       let sim;
       if (mode === 'tree-reconstruct') {
@@ -330,7 +646,7 @@
       } else if (cfg.submode === 'bracket' || cfg.bracket) {
         const root = TE.parseBracketTree(cfg.bracket);
         const info = TE.analyzeBinaryTree(root);
-        sim = { steps: [{ op: 'BRACKET', tree: root, highlight: root ? [root.key] : [], desc: `Cây gồm **${info.nodeCount}** nút, chiều cao **H = ${info.height}** (1-based).` }] };
+        sim = { steps: [{ op: 'Cấu trúc Cây', tree: root, highlight: root ? [root.key] : [], desc: `Cây gồm **${info.nodeCount}** nút, chiều cao **H = ${info.height}** (1-based), gồm **${info.leaves.length}** nút lá (\`${info.leaves.join(', ')}\`, tổng = **${info.leafSum}**).` }] };
       } else {
         sim = TE.simulateBST(cfg.insert || '50,30,70', cfg.del || '', cfg.strat || 'pred');
       }
@@ -347,8 +663,9 @@
               <span class="badge ${info.isBST ? 'badge-emerald' : 'badge-rose'}">${info.isBST ? 'BST ✓' : 'Binary Tree'}</span>
             </div>
             <div class="dsa-svg-stage" id="teach-sim-svg"></div>
+            ${renderStepSpotlight(idx, sim.steps.length, cur.op, `H = ${info.height}`, cur.desc || '', cur.tone || '')}
             ${renderTreeSummaryCompact(info)}`;
-          VR.renderBinaryTreeSVG($('teach-sim-svg'), cur.tree, { highlight: cur.highlight || [] });
+          VR.renderBinaryTreeSVG($('teach-sim-svg'), cur.tree, { active: cur.highlight || [] });
         },
         getSummary: (idx) => {
           const cur = sim.steps[idx] || sim.steps[0];
@@ -358,7 +675,7 @@
       };
     }
 
-    // 7. AVL & Splay
+    // 7. AVL & Splay (with Live Rotation Anatomy Card!)
     if (mode === 'avl' || mode === 'splay') {
       const isAVL = mode === 'avl';
       const sim = isAVL
@@ -375,14 +692,17 @@
         renderVisual(el, idx) {
           const cur = sim.steps[idx] || sim.steps[0];
           const info = TE.analyzeBinaryTree(cur.tree);
+          const rotTag = cur.rotation || (cur.badge && /ZIG|ZAG|LL|RR|LR|RL/i.test(cur.badge) ? cur.badge : '');
           el.innerHTML = `
             <div class="flex flex-wrap gap-2 mb-2">
               <span class="badge badge-cyan">N = ${info.nodeCount} · H = ${info.height}</span>
-              <span class="badge ${cur.rotation ? 'badge-amber' : 'badge-emerald'}">${esc(cur.rotation || (isAVL ? 'Cân bằng AVL ✓' : 'Splay Tree'))}</span>
+              <span class="badge ${rotTag ? 'badge-amber' : 'badge-emerald'}">${esc(rotTag || (isAVL ? 'Cân bằng AVL ✓ (|BF| ≤ 1)' : 'Splay Tree'))}</span>
             </div>
             <div class="dsa-svg-stage" id="teach-sim-svg"></div>
+            ${renderStepSpotlight(idx, sim.steps.length, cur.op, rotTag || (isAVL ? 'Cân bằng' : 'Splay'), cur.desc || '', rotTag ? 'warn' : 'ok')}
+            ${getRotationAnatomyHTML(rotTag)}
             ${renderTreeSummaryCompact(info)}`;
-          VR.renderBinaryTreeSVG($('teach-sim-svg'), cur.tree, { highlight: cur.highlight || [], showBF: isAVL });
+          VR.renderBinaryTreeSVG($('teach-sim-svg'), cur.tree, { active: cur.highlight || [], showBF: isAVL });
         },
         getSummary: (idx) => {
           const cur = sim.steps[idx] || sim.steps[0];
@@ -392,11 +712,13 @@
       };
     }
 
-    // 8. B-Tree
+    // 8. B-Tree (with Order Rules & Split/Borrow/Merge Anatomy!)
     if (mode === 'btree') {
       const order = Number(cfg.order) || 3;
       const rMin = cfg.rMin ?? 10, rMax = cfg.rMax ?? 30;
       const sim = TE.simulateBTree(order, cfg.insert || '1,2,3,4,5', cfg.del || '', rMin, rMax);
+      const minK = Math.ceil(order / 2) - 1;
+      const maxK = order - 1;
       return {
         totalSteps: Math.max(1, sim.steps.length),
         stepsList: sim.steps.map((st, i) => ({ title: `${i + 1}. ${st.op}`, badge: st.split ? 'SPLIT' : (st.badge || ''), tone: st.split ? 'warn' : '', body: st.desc })),
@@ -407,11 +729,13 @@
           const rangeNodes = info.rangeNodes || [];
           el.innerHTML = `
             <div class="flex flex-wrap gap-2 mb-2">
-              <span class="badge badge-violet">B-Tree m = ${sim.order}</span>
+              <span class="badge badge-violet">B-Tree bậc m = ${sim.order} (khóa/nút: ${minK}..${maxK})</span>
               <span class="badge badge-emerald">h = ${info.height} · ${info.nodeCount} nút · ${info.keyCount ?? 0} khóa</span>
               <span class="badge badge-amber">Splits: ${sim.totalSplits}</span>
             </div>
             <div class="dsa-svg-stage" id="teach-sim-svg"></div>
+            ${renderStepSpotlight(idx, sim.steps.length, cur.op, cur.split ? '⚡ SPLIT (TRÀN m KHÓA)' : (cur.badge || `m=${sim.order}`), cur.desc || '', cur.split ? 'warn' : (cur.tone || ''))}
+            ${cur.split ? `<div class="teach-formula-card"><strong>✂️ Cơ chế Tách nút (SPLIT) trên B-Tree m = ${sim.order}:</strong> Khi nút chạm ngưỡng tràn **${sim.order} khóa** (vượt tối đa ${maxK}), lấy **khóa trung vị (median)** đẩy lên nút Cha, chia đều 2 nửa còn lại thành nút Trái &amp; nút Phải (mỗi nửa ≥ ${minK} khóa) → cây chỉ tăng chiều cao khi chính **Gốc** bị tách!</div>` : ''}
             <div class="callout mt-2 text-sm">
               <div><strong>Gốc:</strong> <code>[${rKeys.join(', ')}]</code> · <strong>Lá:</strong> <code class="mono">${esc((info.leafKeys || []).join(', '))}</code></div>
               <div class="mt-1"><strong>Nút có tổng ∈ [${rMin}, ${rMax}] (${rangeNodes.length}):</strong> ${rangeNodes.map(n => `<code>[${n.keys.join(',')}]</code>(${n.sum})`).join(' · ') || '—'}</div>
@@ -425,7 +749,7 @@
       };
     }
 
-    // 9. Heap
+    // 9. Heap (with Live Index-Math Parent/Left/Right Inspector!)
     if (mode === 'heap') {
       const sim = HG.simulateHeap(cfg.type || 'max', cfg.build || 'floyd', cfg.arr || '1,3,5,4,6', cfg.ops || '');
       return {
@@ -433,13 +757,27 @@
         stepsList: sim.steps.map((st, i) => ({ title: `${i + 1}. ${st.badge || st.op || 'Bước'}`, badge: (st.swap && st.swap.length) ? 'SWAP' : '', body: st.desc })),
         renderVisual(el, idx) {
           const cur = sim.steps[idx] || sim.steps[0];
+          const arr = cur.arr || [];
+          const focusIdx = (cur.swap && cur.swap.length) ? cur.swap[0] : ((cur.active && cur.active.length) ? cur.active[0] : 0);
+          const pIdx = focusIdx > 0 ? Math.floor((focusIdx - 1) / 2) : -1;
+          const lIdx = 2 * focusIdx + 1 < arr.length ? 2 * focusIdx + 1 : -1;
+          const rIdx = 2 * focusIdx + 2 < arr.length ? 2 * focusIdx + 2 : -1;
+          const mathCard = arr.length ? `
+            <div class="teach-formula-card mono">
+              <strong>🧮 Ánh xạ chỉ số đang xét tại <code>i = ${focusIdx}</code> (<code>a[${focusIdx}] = ${arr[focusIdx]}</code>):</strong><br>
+              • Cha <code>⌊(i-1)/2⌋</code> = ${pIdx >= 0 ? `<code>a[${pIdx}] = ${arr[pIdx]}</code>` : '<code>— (là gốc)</code>'} ·
+              Con trái <code>2i+1</code> = ${lIdx >= 0 ? `<code>a[${lIdx}] = ${arr[lIdx]}</code>` : '<code>NULL</code>'} ·
+              Con phải <code>2i+2</code> = ${rIdx >= 0 ? `<code>a[${rIdx}] = ${arr[rIdx]}</code>` : '<code>NULL</code>'}
+            </div>` : '';
           el.innerHTML = `
             <div class="flex flex-wrap gap-2 mb-2">
               <span class="badge badge-emerald">${sim.type === 'max' ? 'Max-Heap' : 'Min-Heap'} (${sim.buildMode})</span>
               <span class="badge badge-amber">Tổng Swaps: ${sim.totalSwaps}</span>
             </div>
             <div class="dsa-svg-stage mb-2" id="teach-sim-svg"></div>
-            <div id="teach-sim-strip"></div>`;
+            <div id="teach-sim-strip"></div>
+            ${mathCard}
+            ${renderStepSpotlight(idx, sim.steps.length, cur.badge || cur.op || 'Cập nhật Heap', (cur.swap && cur.swap.length) ? '⚡ SWAP' : 'HEAPIFY', cur.desc || '', (cur.swap && cur.swap.length) ? 'warn' : 'ok')}`;
           VR.renderHeapVisual($('teach-sim-svg'), $('teach-sim-strip'), cur);
         },
         getSummary: (idx) => {
@@ -449,33 +787,57 @@
       };
     }
 
-    // 10. Graph
+    // 10. Graph (with LIVE Auxiliary Queue / Call Stack / Stack Tray + Step Spotlight!)
     const sim = HG.simulateGraph(cfg.algo || 'kruskal', cfg.edges || 'A B 1\nB C 2', {
       directed: !!cfg.directed, start: cfg.start || '', target: cfg.target || ''
     });
     return {
       totalSteps: Math.max(1, sim.steps.length),
-      stepsList: sim.steps.map((st, i) => ({ title: `${i + 1}. ${st.badge || 'Bước'}`, badge: '', body: st.desc })),
+      stepsList: sim.steps.map((st, i) => ({ title: `${i + 1}. ${st.badge || 'Bước'}`, badge: '', tone: st.tone || '', body: st.desc })),
       renderVisual(el, idx) {
         const cur = sim.steps[idx] || sim.steps[0];
         const stateParts = [];
-        if (sim.order && sim.order.length) stateParts.push(`<div><strong>Thứ tự:</strong> <code class="mono" style="color:var(--emerald)">${esc(sim.order.join(' → '))}</code></div>`);
-        if (sim.mstEdges && sim.mstEdges.length) stateParts.push(`<div><strong>Cạnh MST (Tổng = ${sim.mstWeight}):</strong> <code class="mono">${esc(sim.mstEdges.map(e => `(${e.u},${e.v}:${e.w})`).join(' · '))}</code></div>`);
+        const stepOrder = cur.order || [];
+        if (stepOrder.length) stateParts.push(renderOutputTapeHTML(stepOrder, '🗺 Thứ tự duyệt / kết quả tới bước này:'));
+        if (sim.mstEdges && sim.mstEdges.length && (sim.algo === 'kruskal' || sim.algo === 'prim')) {
+          const pickedCount = (cur.treeEdges || []).length;
+          stateParts.push(`<div class="callout text-sm mt-2" style="margin-bottom:0"><strong>🌲 Tiến độ MST:</strong> Đã chọn <strong>${pickedCount} / ${Math.max(0, sim.graph.vertices.length - 1)}</strong> cạnh · Tổng trọng số MST cuối = <strong>${sim.mstWeight}</strong></div>`);
+        }
         if (cur.dist) {
           const vs = Object.keys(cur.dist);
-          stateParts.push(`<div class="md-table-wrap mt-2"><table class="data-table mono" style="font-size:11.5px"><thead><tr><th>Đỉnh</th>${vs.map(v => `<th>${esc(v)}</th>`).join('')}</tr></thead><tbody><tr><td><strong>dist</strong></td>${vs.map(v => `<td>${cur.dist[v] === Infinity ? '∞' : cur.dist[v]}</td>`).join('')}</tr></tbody></table></div>`);
+          stateParts.push(`<div class="md-table-wrap mt-2"><table class="data-table mono" style="font-size:11.5px"><thead><tr><th>Đỉnh</th>${vs.map(v => `<th>${esc(v)}</th>`).join('')}</tr></thead><tbody><tr><td><strong>dist</strong></td>${vs.map(v => `<td style="${(cur.activeNodes || []).includes(v) ? 'background:var(--amber-dim);font-weight:800' : ''}">${cur.dist[v] === Infinity ? '∞' : cur.dist[v]}</td>`).join('')}</tr>${cur.prev ? `<tr><td><strong>prev</strong></td>${vs.map(v => `<td>${cur.prev[v] ? esc(cur.prev[v]) : '—'}</td>`).join('')}</tr>` : ''}</tbody></table></div>`);
         }
         if (cur.indeg) {
           const vs = Object.keys(cur.indeg);
-          stateParts.push(`<div class="md-table-wrap mt-2"><table class="data-table mono" style="font-size:11.5px"><thead><tr><th>Đỉnh</th>${vs.map(v => `<th>${esc(v)}</th>`).join('')}</tr></thead><tbody><tr><td><strong>in-deg</strong></td>${vs.map(v => `<td>${cur.indeg[v]}</td>`).join('')}</tr></tbody></table></div>`);
+          stateParts.push(`<div class="md-table-wrap mt-2"><table class="data-table mono" style="font-size:11.5px"><thead><tr><th>Đỉnh</th>${vs.map(v => `<th>${esc(v)}</th>`).join('')}</tr></thead><tbody><tr><td><strong>in-deg</strong></td>${vs.map(v => `<td style="${cur.indeg[v] === 0 ? 'color:var(--emerald);font-weight:800' : ''}">${cur.indeg[v]}</td>`).join('')}</tr></tbody></table></div>`);
         }
+
+        // Render Live Queue / Call Stack / Stack Tray whenever engine supplies auxData!
+        let auxTrayHtml = '';
+        if (cur.auxLabel) {
+          const isQueue = /queue/i.test(cur.auxLabel);
+          const items = (cur.auxData || []).map((v, i) => ({
+            label: String(v),
+            tag: isQueue ? (i === 0 ? 'FRONT' : (i === (cur.auxData.length - 1) ? 'REAR' : '')) : (i === cur.auxData.length - 1 ? 'TOP' : '')
+          }));
+          auxTrayHtml = `<div class="mt-2">${isQueue
+            ? renderQueueTrayHTML(items, `📥 ${cur.auxLabel} (FIFO — Lấy từ đầu, đẩy vào cuối)`)
+            : renderCallStackTrayHTML(items, `📚 ${cur.auxLabel} (LIFO — Khung đang chạy ở ĐỈNH)`)}</div>`;
+        }
+
         el.innerHTML = `
           <div class="flex flex-wrap gap-2 mb-2">
             <span class="badge badge-violet">${esc(sim.algo.toUpperCase())}</span>
             <span class="badge badge-cyan">|V|=${sim.graph.vertices.length} · |E|=${sim.graph.edges.length} · ${sim.graph.directed ? 'Có hướng' : 'Vô hướng'}</span>
           </div>
+          <div class="teach-legend-row">
+            <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--amber)"></span>Đỉnh / cạnh đang xét</span>
+            <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--emerald)"></span>Đã thăm / thuộc cây duyệt &amp; MST</span>
+          </div>
           <div class="dsa-svg-stage mb-2" id="teach-sim-svg"></div>
-          ${stateParts.length ? `<div class="callout text-sm" style="margin:6px 0 0">${stateParts.join('')}</div>` : ''}`;
+          ${renderStepSpotlight(idx, sim.steps.length, cur.badge || sim.algo.toUpperCase(), sim.algo.toUpperCase(), cur.desc || '', cur.tone || '')}
+          ${auxTrayHtml}
+          ${stateParts.join('')}`;
         VR.renderGraphSVG($('teach-sim-svg'), sim.graph, cur);
       },
       getSummary: (idx) => {
@@ -491,8 +853,37 @@
   function init() {
     const TC = global.TeachingCurriculumData;
     const GT = global.GeminiTutor;
+    const CE = global.DSACodingExercises;
+    const CR = global.DSACodeRunner;
+    const VT = global.DSAVisualTips;
     const overlay = $('teach-overlay');
     if (!TC || !overlay) return;
+
+    const CODE_SOLVED_KEY = 'hcmut_dsa_sim_code_solved_v1';
+    const CODE_DRAFTS_KEY = 'hcmut_dsa_sim_code_drafts_v1';
+    const LESSONS_DONE_KEY = 'hcmut_dsa_sim_lessons_done_v1';
+    const TIPS_DONE_KEY = 'hcmut_dsa_sim_tips_done_v1';
+
+    function loadJsonSet(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (_) { return new Set(); }
+    }
+    function saveJsonSet(key, setObj) {
+      try { localStorage.setItem(key, JSON.stringify([...setObj])); } catch (_) {}
+    }
+    function loadJsonObj(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const obj = raw ? JSON.parse(raw) : {};
+        return (obj && typeof obj === 'object') ? obj : {};
+      } catch (_) { return {}; }
+    }
+    function saveJsonObj(key, obj) {
+      try { localStorage.setItem(key, JSON.stringify(obj)); } catch (_) {}
+    }
 
     const moduleSel = $('teach-module-select');
     const roadmapEl = $('teach-roadmap-bar');
@@ -500,6 +891,12 @@
     const progressLabel = $('teach-progress-label');
     const prevStageBtn = $('teach-prev-stage-btn');
     const nextStageBtn = $('teach-next-stage-btn');
+    const stageCodeCta = $('teach-stage-code-cta');
+    const modeTipsBtn = $('teach-mode-tips-btn');
+    const modeCodeBtn = $('teach-mode-code-btn');
+    const tipsTitleEl = $('teach-tips-title');
+    const tipsCountBadge = $('teach-tips-count-badge');
+    const tipsScrollEl = $('teach-tips-scroll');
     const simTitleEl = $('teach-sim-title');
     const simStepBadge = $('teach-sim-step-badge');
     const simAltBar = $('teach-alt-bar');
@@ -507,6 +904,16 @@
     const simStageEl = $('teach-sim-stage');
     const simTraceEl = $('teach-sim-trace');
     const simPlayBtn = $('teach-sim-play-btn');
+
+    // Coding Practice Workspace elements
+    const exSolvedBadge = $('teach-code-solved-badge');
+    const exPillsEl = $('teach-ex-pills');
+    const codePromptScroll = $('teach-code-prompt-scroll');
+    const codeNextProbBtn = $('teach-code-next-prob-btn');
+    const codeEditorEl = $('teach-code-editor');
+    const editorFnHintEl = $('teach-editor-fn-hint');
+    const resSummaryEl = $('teach-res-summary');
+    const tcListEl = $('teach-tc-list');
 
     // Bottom-right Gemini Drawer inside Teaching Studio
     const aiFab = $('teach-ai-fab');
@@ -523,14 +930,21 @@
     let isOpen = false;
     let isAiOpen = false;
     let isAiBusy = false;
+    let activeViewMode = 'lesson'; // 'lesson' | 'code' | 'tips'
     let curModIdx = 0;
     let curStepIdx = 0;
+    let curCodeProbIdx = 0;
+    let curCodeLang = 'cpp'; // 'cpp' | 'js'
+    let lastRunResult = null;
     let activeSimCfg = null;
     let activeAltIdx = 0;
     let activeSimObj = null;
     let simStepIdx = 0;
     let playTimer = null;
-    const visitedStages = new Set();
+    const visitedStages = loadJsonSet(LESSONS_DONE_KEY);
+    const viewedTipIds = loadJsonSet(TIPS_DONE_KEY);
+    const solvedCodeIds = loadJsonSet(CODE_SOLVED_KEY);
+    const codeDrafts = loadJsonObj(CODE_DRAFTS_KEY);
     let aiHistory = GT ? GT.loadChatHistory('teach') : [];
 
     // Populate Module Select
@@ -545,6 +959,41 @@
       const m = getCurrentMod();
       return m.steps[curStepIdx] || m.steps[0];
     }
+    function getModuleTips(modId) {
+      const id = modId || getCurrentMod().id;
+      return VT ? VT.getByModule(id) : [];
+    }
+    function getModuleProblems(modId) {
+      const id = modId || getCurrentMod().id;
+      return CE ? CE.getByModule(id) : [];
+    }
+    function getCurrentProblem() {
+      const probs = getModuleProblems();
+      if (!probs.length) return null;
+      curCodeProbIdx = Math.max(0, Math.min(probs.length - 1, curCodeProbIdx));
+      return probs[curCodeProbIdx];
+    }
+    function countSolvedInMod(modId) {
+      const probs = getModuleProblems(modId);
+      let c = 0;
+      for (let i = 0; i < probs.length; i++) {
+        if (solvedCodeIds.has(probs[i].id)) c++;
+      }
+      return { solved: c, total: probs.length };
+    }
+    function draftKey(prob, lang) { return `${prob.id}__${lang}`; }
+    function getSavedOrStarterCode(prob, lang) {
+      if (!prob) return '';
+      const k = draftKey(prob, lang);
+      if (Object.prototype.hasOwnProperty.call(codeDrafts, k)) return codeDrafts[k];
+      return lang === 'cpp' ? (prob.starterCpp || '') : (prob.starterJs || '');
+    }
+    function saveCurrentDraft() {
+      const prob = getCurrentProblem();
+      if (!prob || !codeEditorEl) return;
+      codeDrafts[draftKey(prob, curCodeLang)] = codeEditorEl.value;
+      saveJsonObj(CODE_DRAFTS_KEY, codeDrafts);
+    }
 
     function stopPlay() {
       if (playTimer) { clearInterval(playTimer); playTimer = null; }
@@ -553,6 +1002,53 @@
 
     function buildTeachingContext() {
       const m = getCurrentMod();
+      if (activeViewMode === 'tips') {
+        const tips = getModuleTips(m.id);
+        return {
+          badge: `💡 Mẹo trực quan · ${m.shortTitle} (${tips.length} mẹo)`,
+          summary:
+            `[PHÒNG GIẢNG DẠY TOÀN MÀN HÌNH — MẸO HỌC & ĐỌC NHANH TRỰC QUAN]\n` +
+            `Bài học: ${m.title}\n` +
+            `Các mẹo sinh viên đang xem:\n` +
+            tips.map((t, i) => `${i + 1}. ${t.title} — ${t.summary}`).join('\n')
+        };
+      }
+      if (activeViewMode === 'code') {
+        const prob = getCurrentProblem();
+        if (prob) {
+          const curCode = codeEditorEl ? codeEditorEl.value : getSavedOrStarterCode(prob, curCodeLang);
+          let runSummary = 'Chưa bấm Run & Check.';
+          let statusShort = '';
+          if (lastRunResult) {
+            if (lastRunResult.compileError) {
+              statusShort = ' · Lỗi cú pháp';
+              runSummary = `LỖI BIÊN DỊCH / CÚ PHÁP: ${lastRunResult.compileError}`;
+            } else {
+              statusShort = lastRunResult.ok ? ` · PASS ${lastRunResult.passed}/${lastRunResult.total}` : ` · ${lastRunResult.passed}/${lastRunResult.total}`;
+              const failed = (lastRunResult.results || []).filter(r => !r.pass).slice(0, 3);
+              runSummary = `KẾT QUẢ RUN & CHECK: Đạt ${lastRunResult.passed}/${lastRunResult.total} testcases (${lastRunResult.elapsedMs}ms).` +
+                (failed.length
+                  ? '\nCác testcase sai đầu tiên:\n' + failed.map(f =>
+                      `- #${f.idx} (${f.label}): Input=${f.input} | Expected=${f.expected} | Actual=${f.actual}` +
+                      (f.error ? ` | RuntimeError=${f.error}` : '')
+                    ).join('\n')
+                  : '\nToàn bộ testcase đã PASSED!');
+            }
+          }
+          return {
+            badge: `💻 Code · ${m.shortTitle}: ${prob.fnName}()${statusShort}`,
+            summary:
+              `[PHÒNG GIẢNG DẠY TOÀN MÀN HÌNH — THỰC HÀNH CODE & RUN CHECK]\n` +
+              `Bài học: ${m.title}\n` +
+              `Bài tập code: ${prob.title} (${prob.source})\n` +
+              `Độ phức tạp mục tiêu: ${prob.expectedBigO}\n` +
+              `Đề bài:\n${(prob.prompt || '').slice(0, 1000)}\n\n` +
+              `Ngôn ngữ sinh viên đang chọn: ${curCodeLang === 'cpp' ? 'C++ (CO2003)' : 'JavaScript'}\n` +
+              `Mã nguồn hiện tại trong Editor:\n\`\`\`${curCodeLang}\n${(curCode || '').slice(0, 1600)}\n\`\`\`\n\n` +
+              runSummary
+          };
+        }
+      }
       const st = getCurrentStage();
       const simSum = activeSimObj ? activeSimObj.getSummary(simStepIdx) : '';
       return {
@@ -612,28 +1108,16 @@
     function renderLesson() {
       const m = getCurrentMod();
       const st = getCurrentStage();
-      visitedStages.add(st.id);
+      if (!visitedStages.has(st.id)) {
+        visitedStages.add(st.id);
+        saveJsonSet(LESSONS_DONE_KEY, visitedStages);
+        if (global.AppBridge && global.AppBridge.notifyProgressChanged) global.AppBridge.notifyProgressChanged();
+      }
 
       if (moduleSel && moduleSel.value !== m.id) moduleSel.value = m.id;
 
-      // Roadmap Pills
-      if (roadmapEl) {
-        roadmapEl.innerHTML = m.steps.map((item, idx) => {
-          const cls = idx === curStepIdx ? 'active' : (visitedStages.has(item.id) ? 'done' : '');
-          const mark = idx !== curStepIdx && visitedStages.has(item.id) ? '✓' : String(idx + 1);
-          return `
-            <button type="button" class="teach-step-pill ${cls}" data-teach-step="${idx}">
-              <span class="teach-step-num">${mark}</span>
-              <span>${esc(item.stage.replace(/^[^\s]+\s+/, ''))}</span>
-            </button>`;
-        }).join('');
-        roadmapEl.querySelectorAll('[data-teach-step]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            curStepIdx = Number(btn.dataset.teachStep);
-            renderLesson();
-          });
-        });
-      }
+      // Roadmap Pills + Coding Practice Tab Pill
+      renderRoadmapBar();
 
       // Left Lesson Narrative + Annotated C++ Code + Checkpoint + Bridge
       if (lessonScroll) {
@@ -674,6 +1158,16 @@
             <strong>🔗 Mạch kết nối kiến thức:</strong> ${fmtMd(st.bridgeNext)}
           </div>` : '';
 
+        const stageTips = VT ? VT.getForStage(m.id, st.id) : [];
+        const inlineTipHtml = stageTips.length ? `
+          <div class="teach-inline-tip-banner">
+            <div style="flex:1;min-width:220px">
+              <strong>💡 Mẹo trực quan cho chặng này:</strong> ${esc(stageTips[0].title).replace(/`([^`]+)`/g, '<code>$1</code>')}
+              ${stageTips.length > 1 ? `<span class="text-muted"> (+${stageTips.length - 1} mẹo khác)</span>` : ''}
+            </div>
+            <button type="button" class="btn btn-amber btn-sm" id="teach-inline-open-tip-btn" data-tip-id="${esc(stageTips[0].id)}">👁 Xem hình minh họa →</button>
+          </div>` : '';
+
         lessonScroll.innerHTML = `
           <div class="teach-stage-header">
             <div class="teach-stage-kicker">
@@ -681,15 +1175,20 @@
               <span class="badge badge-violet">Bài ${m.number} / ${TC.MODULES.length}</span>
               <span class="badge badge-emerald">Chặng ${curStepIdx + 1} / ${m.steps.length}</span>
             </div>
-            <h2 class="teach-stage-title">${esc(st.title)}</h2>
-            ${st.subtitle ? `<div class="teach-stage-subtitle">${esc(st.subtitle)}</div>` : ''}
+            <h2 class="teach-stage-title">${esc(st.title).replace(/`([^`]+)`/g, '<code>$1</code>')}</h2>
+            ${st.subtitle ? `<div class="teach-stage-subtitle">${esc(st.subtitle).replace(/`([^`]+)`/g, '<code>$1</code>')}</div>` : ''}
           </div>
           <div class="teach-prose">${fmtMd(st.narrative)}</div>
+          ${inlineTipHtml}
           ${codeHtml}
           ${ckHtml}
           ${bridgeHtml}
         `;
         lessonScroll.scrollTop = 0;
+
+        $('teach-inline-open-tip-btn')?.addEventListener('click', (e) => {
+          setViewMode('tips', e.currentTarget.dataset.tipId);
+        });
 
         $('teach-copy-code-btn')?.addEventListener('click', (e) => {
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -725,6 +1224,15 @@
       if (progressLabel) {
         progressLabel.textContent = `Bài ${m.number} · Chặng ${curStepIdx + 1} / ${m.steps.length}`;
       }
+      if (stageCodeCta) {
+        const modStats = countSolvedInMod(m.id);
+        if (modStats.total > 0 && !hasNextStep) {
+          stageCodeCta.style.display = 'inline-flex';
+          stageCodeCta.textContent = `💻 Thực hành Code (${modStats.solved}/${modStats.total})`;
+        } else {
+          stageCodeCta.style.display = 'none';
+        }
+      }
 
       // Spotlight Watch Box
       if (simWatchEl) {
@@ -756,7 +1264,430 @@
       loadSimulation(st.simConfig);
     }
 
-    function open(moduleId, stepIdx = 0) {
+    function renderRoadmapBar() {
+      const m = getCurrentMod();
+      const modStats = countSolvedInMod(m.id);
+      const tips = getModuleTips(m.id);
+      if (modeTipsBtn) {
+        if (!tips.length) {
+          modeTipsBtn.style.display = 'none';
+        } else {
+          modeTipsBtn.style.display = 'inline-flex';
+          modeTipsBtn.textContent = activeViewMode === 'tips'
+            ? '📖 Quay lại Bài giảng'
+            : `💡 Mẹo nhanh (${tips.length})`;
+        }
+      }
+      if (modeCodeBtn) {
+        if (modStats.total === 0) {
+          modeCodeBtn.style.display = 'none';
+        } else {
+          modeCodeBtn.style.display = 'inline-flex';
+          if (activeViewMode === 'code') {
+            modeCodeBtn.textContent = '📖 Quay lại Bài giảng';
+            modeCodeBtn.classList.remove('btn-primary');
+            modeCodeBtn.classList.add('btn-emerald');
+          } else {
+            const doneMark = modStats.solved === modStats.total ? ' ✓' : '';
+            modeCodeBtn.textContent = `💻 Thực hành Code (${modStats.solved}/${modStats.total}${doneMark})`;
+            modeCodeBtn.classList.remove('btn-emerald');
+            modeCodeBtn.classList.add('btn-primary');
+          }
+        }
+      }
+      if (!roadmapEl) return;
+      const stagePills = m.steps.map((item, idx) => {
+        const isAct = activeViewMode === 'lesson' && idx === curStepIdx;
+        const isDone = !isAct && visitedStages.has(item.id);
+        const cls = isAct ? 'active' : (isDone ? 'done' : '');
+        const mark = isDone ? '✓' : String(idx + 1);
+        return `
+          <button type="button" class="teach-step-pill ${cls}" data-teach-step="${idx}">
+            <span class="teach-step-num">${mark}</span>
+            <span>${esc(item.stage.replace(/^[^\s]+\s+/, ''))}</span>
+          </button>`;
+      }).join('');
+      const tipsPill = tips.length
+        ? `<span class="teach-roadmap-divider" aria-hidden="true"></span>
+           <button type="button" class="teach-step-pill tips-pill ${activeViewMode === 'tips' ? 'active' : ''}" id="teach-roadmap-tips-pill">
+             <span class="teach-step-num">💡</span>
+             <span>Mẹo trực quan (${tips.length})</span>
+           </button>`
+        : '';
+      const codePill = modStats.total > 0
+        ? `${tips.length ? '' : '<span class="teach-roadmap-divider" aria-hidden="true"></span>'}
+           <button type="button" class="teach-step-pill code-pill ${activeViewMode === 'code' ? 'active' : ''}" id="teach-roadmap-code-pill">
+             <span class="teach-step-num">${modStats.solved === modStats.total ? '✓' : '💻'}</span>
+             <span>Thực hành Code (${modStats.solved}/${modStats.total})</span>
+           </button>`
+        : '';
+      roadmapEl.innerHTML = stagePills + tipsPill + codePill;
+      roadmapEl.querySelectorAll('[data-teach-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (activeViewMode === 'code') saveCurrentDraft();
+          curStepIdx = Number(btn.dataset.teachStep);
+          setViewMode('lesson');
+        });
+      });
+      $('teach-roadmap-tips-pill')?.addEventListener('click', () => {
+        setViewMode('tips');
+      });
+      $('teach-roadmap-code-pill')?.addEventListener('click', () => {
+        setViewMode('code');
+      });
+    }
+
+    function renderTipsWorkspace(focusTipId) {
+      const m = getCurrentMod();
+      const tips = getModuleTips(m.id);
+      if (moduleSel && moduleSel.value !== m.id) moduleSel.value = m.id;
+      renderRoadmapBar();
+
+      if (tipsTitleEl) tipsTitleEl.textContent = `💡 Mẹo học & Đọc nhanh Trực quan — ${m.title}`;
+      if (tipsCountBadge) tipsCountBadge.textContent = `${tips.length} mẹo trực quan`;
+      if (!tipsScrollEl) return;
+
+      if (!tips.length) {
+        tipsScrollEl.innerHTML = `<div class="callout">Chuyên đề này hiện chưa có mẹo trực quan riêng.</div>`;
+        syncAiContextBar();
+        return;
+      }
+
+      // Persist all tips displayed in this module as viewed
+      let tipChanged = false;
+      tips.forEach(t => {
+        if (!viewedTipIds.has(t.id)) { viewedTipIds.add(t.id); tipChanged = true; }
+      });
+      if (tipChanged) {
+        saveJsonSet(TIPS_DONE_KEY, viewedTipIds);
+        if (global.AppBridge && global.AppBridge.notifyProgressChanged) global.AppBridge.notifyProgressChanged();
+      }
+
+      tipsScrollEl.innerHTML = tips.map((t, idx) => {
+        const hasInteractive = Array.isArray(t.interactiveModes) && typeof t.renderInteractiveSVG === 'function';
+        const modeBarHtml = hasInteractive
+          ? `<div class="teach-tip-mode-bar" data-tip-modes="${esc(t.id)}">
+               ${t.interactiveModes.map((mm, j) => `
+                 <button type="button" class="btn btn-sm ${j === 0 ? 'btn-primary' : ''}" data-tip-mode-btn="${esc(mm.id)}" data-tip-target="${esc(t.id)}">${esc(mm.label)}</button>
+               `).join('')}
+             </div>`
+          : '';
+        const svgContent = hasInteractive ? t.renderInteractiveSVG(t.interactiveModes[0].id) : (t.svg || '');
+        const stepsHtml = (t.steps || []).map(s => `<li>${fmtMd(s)}</li>`).join('');
+        return `
+          <article class="teach-tip-card" id="tip-card-${esc(t.id)}">
+            <div class="teach-tip-visual">
+              ${modeBarHtml}
+              <div class="dsa-svg-stage" id="tip-svg-${esc(t.id)}">${svgContent}</div>
+            </div>
+            <div class="teach-tip-body">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="badge badge-amber">${esc(t.badge || `Mẹo #${idx + 1}`)}</span>
+                  <span class="badge badge-violet">Mẹo ${idx + 1} / ${tips.length}</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" data-tip-ask-ai="${esc(t.id)}">✨ Nhờ Gemini ra đề thử mẹo này</button>
+              </div>
+              <h3 class="teach-tip-title">${esc(t.title).replace(/`([^`]+)`/g, '<code>$1</code>')}</h3>
+              <div class="teach-prose">${fmtMd(t.summary)}</div>
+              <ul class="teach-tip-steps">${stepsHtml}</ul>
+              ${t.example ? `<div class="teach-tip-example"><strong>🎯 Áp dụng ngay:</strong> ${fmtMd(t.example)}</div>` : ''}
+            </div>
+          </article>`;
+      }).join('');
+
+      tipsScrollEl.querySelectorAll('[data-tip-mode-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tipId = btn.dataset.tipTarget;
+          const modeId = btn.dataset.tipModeBtn;
+          const tipObj = VT ? VT.getById(tipId) : null;
+          if (!tipObj || typeof tipObj.renderInteractiveSVG !== 'function') return;
+          const bar = tipsScrollEl.querySelector(`[data-tip-modes="${tipId}"]`);
+          bar?.querySelectorAll('[data-tip-mode-btn]').forEach(b => b.classList.toggle('btn-primary', b === btn));
+          const svgWrap = $(`tip-svg-${tipId}`);
+          if (svgWrap) svgWrap.innerHTML = tipObj.renderInteractiveSVG(modeId);
+        });
+      });
+
+      tipsScrollEl.querySelectorAll('[data-tip-ask-ai]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tipObj = VT ? VT.getById(btn.dataset.tipAskAi) : null;
+          setAiOpen(true);
+          if (aiInputEl && tipObj) {
+            aiInputEl.value = `Hãy cho mình 1 bài tập mini để thực hành ngay mẹo "${tipObj.title}" rồi chấm đáp án giúp mình nhé!`;
+            aiInputEl.focus();
+          }
+        });
+      });
+
+      if (focusTipId) {
+        const targetCard = $(`tip-card-${focusTipId}`);
+        if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        else tipsScrollEl.scrollTop = 0;
+      } else {
+        tipsScrollEl.scrollTop = 0;
+      }
+      syncAiContextBar();
+    }
+
+    function renderCodeTestResults(prob, res) {
+      if (!resSummaryEl || !tcListEl || !prob) return;
+      resSummaryEl.className = 'teach-res-summary';
+
+      if (!res) {
+        const n = prob.testCases.length;
+        resSummaryEl.innerHTML = `
+          <span>🧪 Sẵn sàng chấm tự động (${n} Testcases chuẩn CO2003) — Bấm <strong>▶ Run &amp; Check</strong> hoặc <kbd>Ctrl+Enter</kbd></span>
+          <span class="badge badge-cyan">0 / ${n}</span>`;
+        tcListEl.innerHTML = prob.testCases.map((tc, i) => `
+          <div class="teach-tc-card">
+            <div class="teach-tc-head">
+              <span>#${i + 1}. ${esc(tc.label || `Testcase ${i + 1}`)}</span>
+              <span class="badge">Chưa chạy</span>
+            </div>
+            <div class="teach-tc-grid">
+              <span class="teach-tc-key">Input:</span>
+              <span class="teach-tc-val">${esc(tc.inputDisplay)}</span>
+              <span class="teach-tc-key">Expected:</span>
+              <span class="teach-tc-val">${esc(tc.expectedDisplay || (CR ? CR.formatVal(tc.expected) : JSON.stringify(tc.expected)))}</span>
+            </div>
+          </div>`).join('');
+        return;
+      }
+
+      if (res.compileError) {
+        resSummaryEl.classList.add('is-err');
+        resSummaryEl.innerHTML = `
+          <span>⚠️ Lỗi biên dịch / cú pháp (${curCodeLang === 'cpp' ? 'C++' : 'JS'})</span>
+          <span class="badge badge-rose">0 / ${res.total}</span>`;
+        tcListEl.innerHTML = `
+          <div class="teach-tc-card fail">
+            <div class="teach-tc-head">
+              <span>Chi tiết lỗi cú pháp</span>
+              <span class="badge badge-rose">COMPILE ERROR</span>
+            </div>
+            <div class="teach-tc-err">${esc(res.compileError)}</div>
+            <div class="text-sm text-muted mt-2">
+              💡 <strong>Mẹo sửa nhanh:</strong> Kiểm tra dấu ngoặc <code>{ }</code>, dấu chấm phẩy <code>;</code>, giữ nguyên tên hàm <code>${esc(prob.fnName)}</code>, hoặc bấm <strong>✨ Nhờ Gemini kiểm tra</strong> ở góc trên để AI chỉ đúng dòng lỗi!
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (res.ok) {
+        resSummaryEl.classList.add('is-pass');
+        resSummaryEl.innerHTML = `
+          <span>🎉 ACCEPTED — Xuất sắc! Vượt qua toàn bộ ${res.passed} / ${res.total} Testcases!</span>
+          <span class="badge badge-emerald">${res.passed} / ${res.total} · ${res.elapsedMs} ms</span>`;
+      } else {
+        resSummaryEl.classList.add('is-fail');
+        resSummaryEl.innerHTML = `
+          <span>❌ CHƯA ĐẠT — Đúng ${res.passed} / ${res.total} Testcases (xem diff chi tiết bên dưới)</span>
+          <span class="badge badge-amber">${res.passed} / ${res.total} · ${res.elapsedMs} ms</span>`;
+      }
+
+      tcListEl.innerHTML = (res.results || []).map(r => `
+        <div class="teach-tc-card ${r.pass ? 'pass' : 'fail'}">
+          <div class="teach-tc-head">
+            <span>#${r.idx}. ${esc(r.label)}</span>
+            <span class="badge ${r.pass ? 'badge-emerald' : 'badge-rose'}">${r.pass ? '✓ PASS' : '✗ FAIL'}</span>
+          </div>
+          <div class="teach-tc-grid">
+            <span class="teach-tc-key">Input:</span>
+            <span class="teach-tc-val">${esc(r.input)}</span>
+            <span class="teach-tc-key">Expected:</span>
+            <span class="teach-tc-val" style="color:var(--emerald)">${esc(r.expected)}</span>
+            <span class="teach-tc-key">Actual:</span>
+            <span class="teach-tc-val" style="color:${r.pass ? 'var(--emerald)' : 'var(--rose)'}">${esc(r.actual)}</span>
+            ${r.stdout ? `<span class="teach-tc-key">Stdout:</span><span class="teach-tc-val">${esc(r.stdout)}</span>` : ''}
+          </div>
+          ${r.error ? `<div class="teach-tc-err">⚠️ Runtime Error: ${esc(r.error)}</div>` : ''}
+        </div>`).join('');
+    }
+
+    function renderCodingWorkspace() {
+      const m = getCurrentMod();
+      const probs = getModuleProblems(m.id);
+      if (moduleSel && moduleSel.value !== m.id) moduleSel.value = m.id;
+      renderRoadmapBar();
+
+      if (!probs.length) {
+        if (exPillsEl) exPillsEl.innerHTML = '';
+        if (codePromptScroll) {
+          codePromptScroll.innerHTML = `<div class="callout">Chuyên đề này hiện chưa có bài thực hành code tự động. Bạn có thể bấm <strong>◀ Quay lại Bài giảng &amp; Mô phỏng</strong>.</div>`;
+        }
+        syncAiContextBar();
+        return;
+      }
+
+      const prob = getCurrentProblem();
+      const modStats = countSolvedInMod(m.id);
+      const totalAll = CE ? CE.PROBLEMS.length : probs.length;
+
+      if (exSolvedBadge) {
+        exSolvedBadge.textContent = `Đã đạt ${modStats.solved} / ${modStats.total} bài`;
+        exSolvedBadge.title = `Tổng tiến độ toàn khóa CO2003: ${solvedCodeIds.size} / ${totalAll} bài đã vượt qua`;
+      }
+
+      if (exPillsEl) {
+        exPillsEl.innerHTML = probs.map((p, idx) => {
+          const isSolved = solvedCodeIds.has(p.id);
+          const isAct = idx === curCodeProbIdx;
+          return `
+            <button type="button" class="teach-ex-pill ${isAct ? 'active' : ''} ${isSolved ? 'solved' : ''}" data-ex-idx="${idx}">
+              <span class="teach-ex-check">${isSolved ? '✓' : `${idx + 1}.`}</span>
+              <span>${esc(p.fnName)}()</span>
+            </button>`;
+        }).join('');
+        exPillsEl.querySelectorAll('[data-ex-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            saveCurrentDraft();
+            curCodeProbIdx = Number(btn.dataset.exIdx);
+            lastRunResult = null;
+            renderCodingWorkspace();
+          });
+        });
+      }
+
+      // Language Switcher sync
+      overlay.querySelectorAll('[data-teach-lang]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.teachLang === curCodeLang);
+      });
+
+      const isSolved = solvedCodeIds.has(prob.id);
+      const diffCls = prob.difficulty === 'Cơ bản' ? 'badge-cyan' : (prob.difficulty === 'Vận dụng' ? 'badge-violet' : 'badge-amber');
+      const solCode = curCodeLang === 'cpp' ? (prob.solutionCpp || '') : (prob.solutionJs || '');
+
+      if (codePromptScroll) {
+        codePromptScroll.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge ${diffCls}">${esc(prob.difficulty || 'Trung bình')}</span>
+            <span class="badge badge-violet">${esc(prob.source || 'HCMUT CO2003')}</span>
+            <span class="badge badge-emerald">${esc(prob.expectedBigO || '')}</span>
+            ${isSolved ? '<span class="badge badge-emerald">✓ ĐÃ ĐẠT</span>' : ''}
+          </div>
+          <h3 class="teach-code-prob-title">${esc(prob.title)}</h3>
+          <div class="teach-prose">${fmtMd(prob.prompt)}</div>
+
+          ${prob.hint ? `
+            <details class="teach-code-hint">
+              <summary>💡 Gợi ý tư duy (Mở khi cần hướng đi)</summary>
+              <div class="teach-code-hint-body">${fmtMd(prob.hint)}</div>
+            </details>` : ''}
+
+          <details class="teach-code-sol">
+            <summary>👁 Xem lời giải chuẩn (${curCodeLang === 'cpp' ? 'C++ CO2003' : 'JavaScript ES6'})</summary>
+            <div class="teach-code-sol-body">
+              <pre class="teach-code-pre"><code>${esc(solCode)}</code></pre>
+              <div class="flex flex-wrap items-center gap-2 mt-2">
+                <button type="button" class="btn btn-sm btn-emerald" id="teach-load-sol-btn">📥 Nạp lời giải vào Editor</button>
+                <button type="button" class="btn btn-sm" id="teach-copy-sol-btn">📋 Copy lời giải</button>
+              </div>
+            </div>
+          </details>
+        `;
+        codePromptScroll.scrollTop = 0;
+
+        $('teach-load-sol-btn')?.addEventListener('click', () => {
+          if (codeEditorEl) {
+            codeEditorEl.value = solCode;
+            saveCurrentDraft();
+            lastRunResult = null;
+            renderCodeTestResults(prob, null);
+            codeEditorEl.focus();
+          }
+        });
+        $('teach-copy-sol-btn')?.addEventListener('click', (e) => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(solCode).catch(() => {});
+          }
+          const b = e.currentTarget;
+          b.textContent = '✓ Đã copy';
+          setTimeout(() => { b.textContent = '📋 Copy lời giải'; }, 1200);
+        });
+      }
+
+      if (editorFnHintEl) {
+        editorFnHintEl.textContent = `Hàm mục tiêu: ${prob.fnName}() · ${curCodeLang === 'cpp' ? 'C++ (CO2003 Offline Runner)' : 'JavaScript (ES6)'}`;
+      }
+      if (codeEditorEl) {
+        codeEditorEl.value = getSavedOrStarterCode(prob, curCodeLang);
+      }
+
+      if (codeNextProbBtn) {
+        if (curCodeProbIdx < probs.length - 1) {
+          codeNextProbBtn.textContent = `Bài tiếp: ${probs[curCodeProbIdx + 1].fnName}() ▶`;
+        } else if (curModIdx < TC.MODULES.length - 1) {
+          codeNextProbBtn.textContent = `Sang Code Bài ${curModIdx + 2}: ${TC.MODULES[curModIdx + 1].shortTitle} ▶`;
+        } else {
+          codeNextProbBtn.textContent = '↺ Về bài code đầu tiên';
+        }
+      }
+
+      renderCodeTestResults(prob, lastRunResult);
+      syncAiContextBar();
+    }
+
+    function runCurrentCode() {
+      const prob = getCurrentProblem();
+      if (!prob || !CR || !codeEditorEl) return;
+      saveCurrentDraft();
+      const res = CR.runCodeTests(prob, codeEditorEl.value, curCodeLang);
+      lastRunResult = res;
+      if (res.ok && !solvedCodeIds.has(prob.id)) {
+        solvedCodeIds.add(prob.id);
+        saveJsonSet(CODE_SOLVED_KEY, solvedCodeIds);
+        if (global.AppBridge && global.AppBridge.notifyProgressChanged) global.AppBridge.notifyProgressChanged();
+        const badgeRow = codePromptScroll?.querySelector('.flex.flex-wrap.items-center.gap-2');
+        if (badgeRow && !badgeRow.querySelector('[data-solved-pill]')) {
+          const sp = document.createElement('span');
+          sp.className = 'badge badge-emerald';
+          sp.setAttribute('data-solved-pill', '1');
+          sp.textContent = '✓ ĐÃ ĐẠT';
+          badgeRow.appendChild(sp);
+        }
+      }
+      renderCodeTestResults(prob, res);
+      // Refresh solved checkmarks without clobbering editor focus/scroll
+      const m = getCurrentMod();
+      const modStats = countSolvedInMod(m.id);
+      if (exSolvedBadge) exSolvedBadge.textContent = `Đã đạt ${modStats.solved} / ${modStats.total} bài`;
+      renderRoadmapBar();
+      const probs = getModuleProblems(m.id);
+      exPillsEl?.querySelectorAll('[data-ex-idx]').forEach((btn, idx) => {
+        const p = probs[idx];
+        if (!p) return;
+        const ok = solvedCodeIds.has(p.id);
+        btn.classList.toggle('solved', ok);
+        const chk = btn.querySelector('.teach-ex-check');
+        if (chk) chk.textContent = ok ? '✓' : `${idx + 1}.`;
+      });
+      syncAiContextBar();
+    }
+
+    function setViewMode(mode, focusTipId) {
+      if (activeViewMode === 'code' && mode !== 'code') saveCurrentDraft();
+      if (mode === 'code') {
+        stopPlay();
+        activeViewMode = 'code';
+        overlay.classList.remove('tips-mode');
+        overlay.classList.add('code-mode');
+        renderCodingWorkspace();
+      } else if (mode === 'tips') {
+        stopPlay();
+        activeViewMode = 'tips';
+        overlay.classList.remove('code-mode');
+        overlay.classList.add('tips-mode');
+        renderTipsWorkspace(focusTipId);
+      } else {
+        activeViewMode = 'lesson';
+        overlay.classList.remove('code-mode');
+        overlay.classList.remove('tips-mode');
+        renderLesson();
+      }
+    }
+
+    function open(moduleId, stepIdx = 0, startMode = 'lesson') {
       if (moduleId) {
         const idx = TC.MODULES.findIndex(m => m.id === moduleId);
         if (idx >= 0) curModIdx = idx;
@@ -765,6 +1696,8 @@
         if (idx >= 0) curModIdx = idx;
       }
       curStepIdx = Math.max(0, Math.min(getCurrentMod().steps.length - 1, Number(stepIdx) || 0));
+      curCodeProbIdx = 0;
+      lastRunResult = null;
       // Close outer drawers cleanly
       if (global.AppBridge) {
         if (global.AppBridge.closeAiDrawer) global.AppBridge.closeAiDrawer();
@@ -774,11 +1707,12 @@
       isOpen = true;
       overlay.classList.add('open');
       document.body.classList.add('teach-open');
-      renderLesson();
+      setViewMode(startMode === 'code' ? 'code' : 'lesson');
       syncAiKeyStatus();
     }
 
     function close() {
+      if (activeViewMode === 'code') saveCurrentDraft();
       stopPlay();
       setAiOpen(false);
       isOpen = false;
@@ -838,6 +1772,39 @@
 
     function buildOfflineTeachingDemo(userMsg) {
       const m = getCurrentMod();
+      if (activeViewMode === 'tips') {
+        const tips = getModuleTips(m.id);
+        return `**[Chế độ Demo — Mẹo học & đọc nhanh cho ${m.shortTitle}]**\n\n` +
+          tips.map((t, i) => `${i + 1}. **${t.title}** — ${t.summary}`).join('\n') +
+          `\n\n*(Dán Gemini API Key ở nút **🔑 Cài Key** phía trên để AI tạo câu đố thực hành không giới hạn ngay theo từng mẹo này!)*`;
+      }
+      if (activeViewMode === 'code') {
+        const prob = getCurrentProblem();
+        if (prob) {
+          if (lastRunResult && lastRunResult.compileError) {
+            return `**[Chế độ Demo — Gợi ý sửa lỗi cú pháp cho \`${prob.fnName}()\`]**\n\n` +
+              `- **Lỗi hiện tại:** \`${lastRunResult.compileError}\`\n` +
+              `- **Hướng xử lý:** Kiểm tra đủ cặp ngoặc \`{}\`, dấu \`;\`, và đảm bảo giữ nguyên tên hàm \`${prob.fnName}\`.\n` +
+              `- **Gợi ý thuật toán:** ${prob.hint}\n\n` +
+              `*(Dán Gemini API Key ở nút **🔑 Cài Key** phía trên để AI đọc trực tiếp từng dòng code bạn viết và chỉ lỗi chi tiết!)*`;
+          }
+          if (lastRunResult && lastRunResult.ok) {
+            return `**[Chế độ Demo — Chúc mừng bạn đã PASS \`${prob.fnName}()\` (${lastRunResult.passed}/${lastRunResult.total})!]**\n\n` +
+              `- **Mục tiêu Big-O của đề:** \`${prob.expectedBigO}\`.\n` +
+              `- Bạn có thể tự kiểm tra xem lời giải của mình đã đạt đúng độ phức tạp này chưa, hoặc đối chiếu với mục **👁 Xem lời giải chuẩn** ở cột bên trái!\n\n` +
+              `*(Dán Gemini API Key để Gemini review code & tối ưu sâu hơn cho bài thi CO2003!)*`;
+          }
+          const firstFail = lastRunResult && (lastRunResult.results || []).find(r => !r.pass);
+          const failNote = firstFail
+            ? `\n- **Testcase sai đầu tiên (#${firstFail.idx}):** Input \`${firstFail.input}\` → Mong đợi \`${firstFail.expected}\`, nhưng code trả về \`${firstFail.actual}\`${firstFail.error ? ` (Lỗi: ${firstFail.error})` : ''}.`
+            : '\n- Hãy bấm **▶ Run & Check** trước để xem kết quả trên 5 testcase chuẩn HCMUT.';
+          return `**[Chế độ Demo — Hỗ trợ thực hành \`${prob.fnName}()\` (${m.shortTitle})]**\n` +
+            failNote +
+            `\n- **Gợi ý tư duy:** ${prob.hint}\n` +
+            `- **Độ phức tạp mục tiêu:** \`${prob.expectedBigO}\`\n\n` +
+            `*(Dán Gemini API Key ở nút **🔑 Cài Key** ngay phía trên để Gemini phân tích chi tiết chính xác từng dòng code trong Editor của bạn!)*`;
+        }
+      }
       const st = getCurrentStage();
       const q = (userMsg || '').toLowerCase();
       if (q.includes('code') || q.includes('dòng')) {
@@ -896,8 +1863,114 @@
 
     // Wire Classroom Controls
     moduleSel?.addEventListener('change', () => {
+      if (activeViewMode === 'code') saveCurrentDraft();
       const idx = TC.MODULES.findIndex(m => m.id === moduleSel.value);
-      if (idx >= 0) { curModIdx = idx; curStepIdx = 0; renderLesson(); }
+      if (idx >= 0) {
+        curModIdx = idx;
+        curStepIdx = 0;
+        curCodeProbIdx = 0;
+        lastRunResult = null;
+        if (activeViewMode === 'code') renderCodingWorkspace();
+        else if (activeViewMode === 'tips') renderTipsWorkspace();
+        else renderLesson();
+      }
+    });
+    modeTipsBtn?.addEventListener('click', () => {
+      setViewMode(activeViewMode === 'tips' ? 'lesson' : 'tips');
+    });
+    $('teach-tips-back-lesson-btn')?.addEventListener('click', () => {
+      setViewMode('lesson');
+    });
+    $('teach-tips-goto-code-btn')?.addEventListener('click', () => {
+      setViewMode('code');
+    });
+    modeCodeBtn?.addEventListener('click', () => {
+      setViewMode(activeViewMode === 'code' ? 'lesson' : 'code');
+    });
+    stageCodeCta?.addEventListener('click', () => {
+      setViewMode('code');
+    });
+    $('teach-code-back-lesson-btn')?.addEventListener('click', () => {
+      setViewMode('lesson');
+    });
+    codeNextProbBtn?.addEventListener('click', () => {
+      saveCurrentDraft();
+      const probs = getModuleProblems();
+      if (curCodeProbIdx < probs.length - 1) {
+        curCodeProbIdx++;
+        lastRunResult = null;
+        renderCodingWorkspace();
+      } else if (curModIdx < TC.MODULES.length - 1) {
+        curModIdx++;
+        curStepIdx = 0;
+        curCodeProbIdx = 0;
+        lastRunResult = null;
+        renderCodingWorkspace();
+      } else {
+        curCodeProbIdx = 0;
+        lastRunResult = null;
+        renderCodingWorkspace();
+      }
+    });
+
+    // Coding Editor & Language Switcher Controls
+    overlay.querySelectorAll('[data-teach-lang]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextLang = btn.dataset.teachLang === 'js' ? 'js' : 'cpp';
+        if (nextLang === curCodeLang) return;
+        saveCurrentDraft();
+        curCodeLang = nextLang;
+        lastRunResult = null;
+        renderCodingWorkspace();
+      });
+    });
+    $('teach-code-run-btn')?.addEventListener('click', runCurrentCode);
+    $('teach-code-reset-btn')?.addEventListener('click', () => {
+      const prob = getCurrentProblem();
+      if (!prob || !codeEditorEl) return;
+      delete codeDrafts[draftKey(prob, curCodeLang)];
+      saveJsonObj(CODE_DRAFTS_KEY, codeDrafts);
+      codeEditorEl.value = curCodeLang === 'cpp' ? (prob.starterCpp || '') : (prob.starterJs || '');
+      lastRunResult = null;
+      renderCodeTestResults(prob, null);
+      syncAiContextBar();
+      codeEditorEl.focus();
+    });
+    $('teach-code-ask-ai-btn')?.addEventListener('click', () => {
+      const prob = getCurrentProblem();
+      saveCurrentDraft();
+      setAiOpen(true);
+      if (aiInputEl && prob) {
+        if (lastRunResult && lastRunResult.compileError) {
+          aiInputEl.value = `Code ${curCodeLang.toUpperCase()} bài ${prob.fnName}() của mình bị lỗi biên dịch. Hãy chỉ rõ lỗi ở dòng nào và cách sửa!`;
+        } else if (lastRunResult && lastRunResult.ok) {
+          aiInputEl.value = `Mình đã PASS 100% bài ${prob.fnName}()! Hãy review code của mình về độ phức tạp Big-O, edge cases và phong cách chuẩn CO2003 nhé!`;
+        } else if (lastRunResult && !lastRunResult.ok) {
+          aiInputEl.value = `Code ${curCodeLang.toUpperCase()} bài ${prob.fnName}() của mình mới đạt ${lastRunResult.passed}/${lastRunResult.total} testcase. Hãy gợi ý lỗi tư duy (đừng vội chép trọn lời giải) để mình tự sửa!`;
+        } else {
+          aiInputEl.value = `Hãy gợi ý hướng tư duy và các bẫy edge case cho bài code ${prob.fnName}() mà chưa lộ hết code mẫu!`;
+        }
+        aiInputEl.focus();
+      }
+    });
+    codeEditorEl?.addEventListener('input', () => {
+      saveCurrentDraft();
+    });
+    codeEditorEl?.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runCurrentCode();
+        return;
+      }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = codeEditorEl.selectionStart;
+        const end = codeEditorEl.selectionEnd;
+        const val = codeEditorEl.value;
+        codeEditorEl.value = val.slice(0, start) + '  ' + val.slice(end);
+        codeEditorEl.selectionStart = codeEditorEl.selectionEnd = start + 2;
+        saveCurrentDraft();
+      }
     });
     prevStageBtn?.addEventListener('click', () => {
       if (curStepIdx > 0) { curStepIdx--; renderLesson(); }
@@ -988,6 +2061,7 @@
       }
       const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (activeViewMode !== 'lesson') return;
       if (e.altKey && e.key === 'ArrowRight') { nextStageBtn?.click(); }
       else if (e.altKey && e.key === 'ArrowLeft') { prevStageBtn?.click(); }
       else if (e.key === 'ArrowRight') { $('teach-sim-next-btn')?.click(); }
@@ -997,6 +2071,19 @@
     if (global.AppBridge) {
       global.AppBridge.onKeyChanged.push(syncAiKeyStatus);
       global.AppBridge.openTeachingStudio = open;
+      global.AppBridge.closeTeachingStudio = close;
+      if (Array.isArray(global.AppBridge.onProgressReset)) {
+        global.AppBridge.onProgressReset.push(() => {
+          visitedStages.clear();
+          viewedTipIds.clear();
+          solvedCodeIds.clear();
+          if (isOpen) {
+            if (activeViewMode === 'code') renderCodingWorkspace();
+            else if (activeViewMode === 'tips') renderTipsWorkspace();
+            else renderLesson();
+          }
+        });
+      }
     }
 
     renderAiHistory();
