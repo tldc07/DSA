@@ -150,7 +150,7 @@
           steps: [{ op: 'BRACKET', tree: root, highlight: root ? [root.key] : [], desc: root ? `Đã phân tích cây dấu ngoặc gồm **${info.nodeCount}** nút, chiều cao **H = ${info.height}**.` : 'Chuỗi dấu ngoặc rỗng hoặc chưa hợp lệ.' }]
         };
       }
-      stepIdx = Math.max(0, (sim.steps || []).length - 1);
+      stepIdx = 0;
       render();
     }
 
@@ -307,7 +307,7 @@
       } else {
         sim = TE.simulateSplay(opsStr, delStr, initStr, t === 'splay-td' ? 'top-down' : 'bottom-up');
       }
-      stepIdx = Math.max(0, (sim.steps || []).length - 1);
+      stepIdx = 0;
       render();
     }
 
@@ -440,7 +440,7 @@
       const rMin = Number($('bt-sum-min').value);
       const rMax = Number($('bt-sum-max').value);
       sim = TE.simulateBTree(order, $('bt-insert-input').value, $('bt-delete-input').value, rMin, rMax);
-      stepIdx = Math.max(0, (sim.steps || []).length - 1);
+      stepIdx = 0;
       render();
     }
 
@@ -596,7 +596,7 @@
         $('hp-array-input').value,
         $('hp-ops-input').value
       );
-      stepIdx = Math.max(0, (sim.steps || []).length - 1);
+      stepIdx = 0;
       render();
     }
 
@@ -776,7 +776,7 @@
         start: ($('gr-start-input').value || '').trim(),
         target: ($('gr-target-input').value || '').trim()
       });
-      stepIdx = Math.max(0, (sim.steps || []).length - 1);
+      stepIdx = 0;
       render();
     }
 
@@ -902,7 +902,7 @@
       }
 
       const maxIdx = Math.max(0, sim.steps.length - 1);
-      if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = maxIdx;
+      if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = 0;
       state.stepIdx = Math.max(0, Math.min(maxIdx, state.stepIdx));
       const cur = sim.steps[state.stepIdx];
       const info = TE.analyzeBinaryTree(cur.tree);
@@ -935,7 +935,7 @@
         ? TE.simulateAVL(state.ops || '', state.del || '', state.init || '')
         : TE.simulateSplay(state.ops || '', state.del || '', state.init || '', delMode);
       const maxIdx = Math.max(0, sim.steps.length - 1);
-      if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = maxIdx;
+      if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = 0;
       state.stepIdx = Math.max(0, Math.min(maxIdx, state.stepIdx));
       const cur = sim.steps[state.stepIdx];
       const info = TE.analyzeBinaryTree(cur.tree);
@@ -967,7 +967,7 @@
       const rMax = state.rMax ?? state.rangeMax ?? 30;
       const sim = TE.simulateBTree(order, state.insert || '3,7,9,23,45,1,5,14,25', state.del || '', rMin, rMax);
       const maxIdx = Math.max(0, sim.steps.length - 1);
-      if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = maxIdx;
+      if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = 0;
       state.stepIdx = Math.max(0, Math.min(maxIdx, state.stepIdx));
       const cur = sim.steps[state.stepIdx];
       const info = TE.analyzeBTree(cur.tree, sim.order, rMin, rMax);
@@ -1001,7 +1001,7 @@
     if (mode === 'heap') {
       const sim = HG.simulateHeap(state.type || 'max', state.build || 'floyd', state.arr || '1,3,5,4,6,11,10,8,7,13,15', state.ops || '');
       const maxIdx = Math.max(0, sim.steps.length - 1);
-      if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = maxIdx;
+      if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = 0;
       state.stepIdx = Math.max(0, Math.min(maxIdx, state.stepIdx));
       const cur = sim.steps[state.stepIdx];
 
@@ -1033,7 +1033,7 @@
         target: state.target || ''
       });
       const maxIdx = Math.max(0, sim.steps.length - 1);
-      if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = maxIdx;
+      if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = 0;
       state.stepIdx = Math.max(0, Math.min(maxIdx, state.stepIdx));
       const cur = sim.steps[state.stepIdx];
 

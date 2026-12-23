@@ -1080,7 +1080,7 @@
       const maxS = Math.max(0, activeSimObj.totalSteps - 1);
       simStepIdx = (cfg.stepIdx !== undefined && cfg.stepIdx !== null)
         ? Math.max(0, Math.min(maxS, cfg.stepIdx))
-        : maxS;
+        : 0;
       renderSimulation();
     }
 

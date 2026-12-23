@@ -610,7 +610,7 @@
       } else {
         sim = CL.simulateLinkedList(inp);
       }
-      stepIdx = Math.max(0, (sim.steps || []).length - 1);
+      stepIdx = 0;
       render();
     }
 
@@ -933,7 +933,7 @@
         delKeys: $('hash-del-input').value,
         multA: activeMultA
       });
-      hIdx = Math.max(0, (hSim.steps || []).length - 1);
+      hIdx = 0;
       renderHash();
     }
 
@@ -968,7 +968,7 @@
 
     function runSearch() {
       sSim = SS.simulateSearch($('srch-algo-select').value, $('srch-array-input').value, $('srch-target').value, $('srch-block').value);
-      sIdx = Math.max(0, (sSim.steps || []).length - 1);
+      sIdx = 0;
       renderSearch();
     }
 
@@ -1137,7 +1137,7 @@
           sim = CL.infixToPostfix(state.input || '4 + 3 * (6 * 3 - 12)');
         }
         const maxIdx = Math.max(0, (sim.steps || []).length - 1);
-        if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = maxIdx;
+        if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = 0;
         state.stepIdx = Math.max(0, Math.min(maxIdx, state.stepIdx));
         const cur = sim.steps[state.stepIdx];
         const normMode = (lm === 'prefix-eval' || lm === 'postfix-eval') ? 'eval-prefix' : lm;
@@ -1180,7 +1180,7 @@
       } else if (mode === 'search') {
         const sim = SS.simulateSearch(state.algo || 'interpolation', state.arr || '1,5,8,11,19,22,31,35,40,45,48,49,50', state.target ?? 48, state.block ?? 4);
         const maxIdx = Math.max(0, sim.steps.length - 1);
-        if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = maxIdx;
+        if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = 0;
         state.stepIdx = Math.max(0, Math.min(maxIdx, state.stepIdx));
         const cur = sim.steps[state.stepIdx];
         body.innerHTML = `
@@ -1202,7 +1202,7 @@
         // hash
         const sim = SS.simulateHash(state);
         const maxIdx = Math.max(0, sim.steps.length - 1);
-        if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = maxIdx;
+        if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = 0;
         state.stepIdx = Math.max(0, Math.min(maxIdx, state.stepIdx));
         const cur = sim.steps[state.stepIdx];
         body.innerHTML = `
