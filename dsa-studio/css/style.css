@@ -4064,6 +4064,62 @@ body.teach-open .teach-ai-fab.hidden {
   }
 }
 
+.exam-grade-result {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  border-left-width: 4px;
+  background: var(--bg-surface);
+  font-size: 12.8px;
+  line-height: 1.58;
+}
+.exam-grade-result.is-correct {
+  border-color: rgba(16, 185, 129, 0.45);
+  border-left-color: var(--emerald);
+  background: var(--emerald-dim);
+}
+.exam-grade-result.is-partial {
+  border-color: rgba(245, 158, 11, 0.5);
+  border-left-color: var(--amber);
+  background: var(--amber-dim);
+}
+.exam-grade-result.is-wrong {
+  border-color: rgba(244, 63, 94, 0.5);
+  border-left-color: var(--rose);
+  background: var(--rose-dim);
+}
+.exam-grade-result.is-loading {
+  border-color: rgba(56, 189, 248, 0.5);
+  border-left-color: var(--cyan);
+  background: var(--cyan-dim);
+}
+.exam-grade-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+.exam-grade-body {
+  color: var(--text-primary);
+}
+.exam-grade-body code {
+  background: rgba(15, 23, 42, 0.35);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+body[data-palette="parchment"] .exam-grade-body code,
+body[data-palette="daylight"] .exam-grade-body code,
+body[data-palette="pastel"] .exam-grade-body code,
+body[data-palette="nord-light"] .exam-grade-body code {
+  background: rgba(15, 23, 42, 0.08);
+}
+
 /* ==========================================================================
    TAB 2: EXAM BANK AUTOMATED CODE C++ / JS RUN-CHECK CARD (.exam-code-runner)
    ========================================================================== */

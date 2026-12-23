@@ -889,6 +889,220 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
     try { localStorage.removeItem(STORAGE_CHAT_PREFIX + channel); } catch {}
   }
 
+  /* ==================== SHORT-ANSWER AUTO-GRADER (OFFLINE + GEMINI) ==================== */
+  function _normShort(s) {
+    return String(s ?? '')
+      .trim()
+      .toLowerCase()
+      .replace(/[−–—]/g, '-')
+      .replace(/→|->/g, '->')
+      .replace(/\s+/g, ' ');
+  }
+
+  function _extractNums(s) {
+    const m = _normShort(s).match(/-?\d+(?:\.\d+)?/g);
+    return m ? m.map(Number) : [];
+  }
+
+  function gradeShortAnswerLocally(userInput, refAnswer) {
+    const rawUser = String(userInput ?? '').trim();
+    const rawRef = String(refAnswer ?? '').trim();
+    if (!rawUser) {
+      return {
+        verdict: 'empty',
+        mode: 'offline',
+        score: '0/10',
+        feedback: 'Hãy nhập đáp án của bạn vào ô trên trước khi chấm!'
+      };
+    }
+
+    const uNorm = _normShort(rawUser);
+    const uCompact = uNorm.replace(/[\s,;:|]+/g, '');
+    const rNorm = _normShort(rawRef);
+    const rCompact = rNorm.replace(/[\s,;:|]+/g, '');
+
+    // Strip parenthetical explanation from reference answer: e.g. "411 (các nút lá: ...)" -> "411"
+    const coreRef = _normShort(rawRef.replace(/\([^)]*\)/g, ' ')).replace(/^[:\s-]+|[:\s-]+$/g, '');
+    const coreCompact = coreRef.replace(/[\s,;:|]+/g, '');
+
+    // 1. Exact full or core match (handles Postfix "abc*+def^^-", exact sequences, pure numbers)
+    if (uNorm === rNorm || uCompact === rCompact || (coreRef && (uNorm === coreRef || uCompact === coreCompact))) {
+      return {
+        verdict: 'correct',
+        mode: 'offline',
+        score: '10/10',
+        feedback: `Chính xác! Đáp án \`${rawUser}\` khớp với đáp án chuẩn.`
+      };
+    }
+
+    // 2. Big-O equivalence: e.g. "O(log n)" vs "O(log_k(n)) hoặc O(log n)"
+    if (/\bo\s*\(/i.test(rawRef)) {
+      const alts = rNorm.split(/\bhoặc\b|\bor\b|\|/i).map(x => x.replace(/[\s()_]/g, ''));
+      const uBio = uNorm.replace(/[\s()_]/g, '');
+      if (alts.some(a => a && uBio === a) || (/log/.test(uBio) && /log/.test(rNorm) && uBio.startsWith('o'))) {
+        return {
+          verdict: 'correct',
+          mode: 'offline',
+          score: '10/10',
+          feedback: `Chính xác! Độ phức tạp \`${rawUser}\` tương đương với đáp án chuẩn.`
+        };
+      }
+    }
+
+    // 3. Multi-part answers separated by `|`
+    if (rawRef.includes('|')) {
+      const parts = rawRef.split('|').map(p => _normShort(p.replace(/\([^)]*\)/g, '')));
+      const uNums = _extractNums(uNorm);
+      let hitParts = 0;
+      for (const p of parts) {
+        const pAfterColon = p.includes(':') ? p.split(':').slice(1).join(':').trim() : p;
+        const pNums = _extractNums(pAfterColon);
+        const pComp = pAfterColon.replace(/[\s,;:=[\]]+/g, '');
+        if ((pComp && uCompact.includes(pComp)) || (pNums.length > 0 && pNums.every(n => uNums.includes(n)))) {
+          hitParts++;
+        }
+      }
+      if (hitParts === parts.length) {
+        return {
+          verdict: 'correct',
+          mode: 'offline',
+          score: '10/10',
+          feedback: `Chính xác! Bạn đã nêu đúng đủ ${parts.length}/${parts.length} ý của đáp án.`
+        };
+      }
+      if (hitParts > 0) {
+        return {
+          verdict: 'partial',
+          mode: 'offline',
+          score: `${Math.round((hitParts / parts.length) * 10)}/10`,
+          feedback: `Đúng một phần (${hitParts}/${parts.length} ý). Hãy bổ sung ý còn thiếu hoặc bấm **✨ Chấm bằng Gemini** để nhận xét chi tiết hơn!`
+        };
+      }
+    } else {
+      // 4. Single-part leading numeric / sequence match (e.g. "3 nút (...)" -> "3", "57,55,13,59" -> "57 55 13 59")
+      const refLeadMatch = coreRef.match(/^(-?\d+(?:\.\d+)?)\s*(?:nút|node|khe|bước|phần tử)?$/);
+      if (refLeadMatch) {
+        const uNumMatch = uNorm.match(/^(-?\d+(?:\.\d+)?)\s*(?:nút|node|khe|bước|phần tử)?$/);
+        if (uNumMatch && Number(uNumMatch[1]) === Number(refLeadMatch[1])) {
+          return {
+            verdict: 'correct',
+            mode: 'offline',
+            score: '10/10',
+            feedback: `Chính xác! Giá trị **${uNumMatch[1]}** khớp với đáp án chuẩn.`
+          };
+        }
+      }
+
+      // List of numbers (e.g. "1, 7, 25" or "57,55,13,59" or "- - - 12 23 ...")
+      const rSeq = coreRef.match(/^[-0-9\s,]+$/) ? _extractNums(coreRef) : [];
+      const uSeq = uNorm.match(/^[-0-9\s,]+$/) ? _extractNums(uNorm) : [];
+      if (rSeq.length >= 2 && uSeq.length === rSeq.length) {
+        const same = rSeq.every((v, i) => v === uSeq[i]);
+        if (same) {
+          return {
+            verdict: 'correct',
+            mode: 'offline',
+            score: '10/10',
+            feedback: `Chính xác! Dãy số \`${uSeq.join(', ')}\` khớp hoàn toàn đáp án chuẩn.`
+          };
+        }
+        const matched = rSeq.filter((v, i) => v === uSeq[i]).length;
+        if (matched >= Math.ceil(rSeq.length / 2)) {
+          return {
+            verdict: 'partial',
+            mode: 'offline',
+            score: `${Math.round((matched / rSeq.length) * 10)}/10`,
+            feedback: `Gần đúng! Khớp ${matched}/${rSeq.length} vị trí so với đáp án chuẩn. Bạn có thể xem giải thích hoặc bấm **✨ Chấm bằng Gemini** để chỉ ra chỗ lệch.`
+          };
+        }
+      }
+    }
+
+    return {
+      verdict: 'wrong',
+      mode: 'offline',
+      score: '0/10',
+      feedback: `Chưa khớp đáp án chuẩn (bạn nhập: \`${rawUser}\`). Hãy mở **Đáp án & Lời giải chi tiết**, hoặc bấm **✨ Chấm bằng Gemini** để AI chấm linh hoạt và giải thích chỗ sai!`
+    };
+  }
+
+  function parseGradeReply(rawText) {
+    const text = String(rawText || '');
+    const m = text.match(/\[GRADE_JSON\]([\s\S]*?)\[\/GRADE_JSON\]/i);
+    if (m) {
+      try {
+        const obj = JSON.parse(m[1].trim());
+        const v = String(obj.verdict || '').toLowerCase();
+        const verdict = v === 'correct' ? 'correct' : (v === 'partial' ? 'partial' : 'wrong');
+        return {
+          verdict,
+          score: String(obj.score || (verdict === 'correct' ? '10/10' : (verdict === 'partial' ? '5/10' : '0/10'))),
+          feedback: String(obj.feedback || text.replace(m[0], '').trim() || '')
+        };
+      } catch (_) {}
+    }
+    const low = text.toLowerCase();
+    let verdict = 'partial';
+    if (/\b(đúng hoàn toàn|chính xác|correct)\b/.test(low) && !/\b(chưa đúng|không đúng|sai)\b/.test(low)) verdict = 'correct';
+    else if (/\b(chưa đúng|không đúng|sai)\b/.test(low) && !/\b(một phần|gần đúng)\b/.test(low)) verdict = 'wrong';
+    return {
+      verdict,
+      score: verdict === 'correct' ? '10/10' : (verdict === 'wrong' ? '0/10' : '5/10'),
+      feedback: text.replace(/\[STUDY_LINKS\][\s\S]*?\[\/STUDY_LINKS\]/gi, '').replace(/\[SIM_ACTION\][\s\S]*?\[\/SIM_ACTION\]/gi, '').trim()
+    };
+  }
+
+  async function gradeShortAnswerWithGemini({ apiKey, model, question, userAnswer, onStatus }) {
+    const cleanAns = String(userAnswer ?? '').trim();
+    if (!cleanAns) {
+      return {
+        verdict: 'empty',
+        mode: 'offline',
+        score: '0/10',
+        feedback: 'Hãy nhập đáp án của bạn trước khi nhờ Gemini chấm!'
+      };
+    }
+
+    if (!apiKey) {
+      const local = gradeShortAnswerLocally(cleanAns, question?.shortAnswer || '');
+      return {
+        ...local,
+        mode: 'demo',
+        model: 'offline-demo',
+        feedback: local.feedback + '\n*(Đang ở chế độ Demo không cần API Key — đã tự chấm offline. Dán Gemini API Key ở nút ✨ Gemini góc phải để AI chấm linh hoạt cả câu nhiều ý & giải thích lỗi sai riêng cho bạn!)*'
+      };
+    }
+
+    const prompt =
+      `Hãy chấm điểm câu trả lời ngắn/điền số CO2003 của sinh viên một cách chính xác, công bằng và ngắn gọn (tối đa 3 câu nhận xét).\n` +
+      `- Đề bài: ${question.title} — ${question.prompt}\n` +
+      `- Đáp án chuẩn: ${question.shortAnswer || '(xem giải thích)'}\n` +
+      `- Giải thích chuẩn: ${question.explanation || ''}\n` +
+      `- Bài làm của sinh viên: "${cleanAns}"\n\n` +
+      `QUY TẮC:\n` +
+      `- Chấp nhận các cách viết tương đương (dư khoảng trắng, dấu phẩy, có/không giải thích phụ, viết tắt Big-O chuẩn).\n` +
+      `- Với câu nhiều ý, nếu sinh viên đúng 1 phần thì verdict="partial".\n` +
+      `- KHÔNG xuất [SIM_ACTION] hay [STUDY_LINKS].\n` +
+      `- CHỈ trả về ĐÚNG MỘT khối JSON sau:\n` +
+      `[GRADE_JSON]{"verdict":"correct"|"partial"|"wrong","score":"X/10","feedback":"Nhận xét ngắn gọn tiếng Việt giải thích đúng/sai ở đâu"}[/GRADE_JSON]`;
+
+    const res = await callGemini({
+      apiKey,
+      model,
+      history: [],
+      userMessage: prompt,
+      simContext: '',
+      onStatus
+    });
+    const parsed = parseGradeReply(res.rawText || res.cleanText);
+    return {
+      ...parsed,
+      mode: 'gemini',
+      model: res.usedModel || model,
+      switchedFrom: res.switchedFrom || null
+    };
+  }
+
   global.GeminiTutor = {
     getSavedKey,
     saveKey,
@@ -904,6 +1118,9 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
     formatMarkdown,
     inferStudyLinks,
     callGemini,
-    getDemoResponse
+    getDemoResponse,
+    gradeShortAnswerLocally,
+    parseGradeReply,
+    gradeShortAnswerWithGemini
   };
 })(window);

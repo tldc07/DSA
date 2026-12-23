@@ -1285,9 +1285,11 @@
     let activeQId = EB.QUESTIONS[0] ? EB.QUESTIONS[0].id : null;
     const revealedSet = new Set();
 
-    // Persistent Tab-2 Exam Coding Runner state (C++ / JS automated testcases)
+    // Persistent Tab-2 Exam Coding Runner & Short-Answer Grading state
     const EXAM_CODE_PASSED_KEY = 'hcmut_dsa_sim_exam_code_passed_v1';
     const EXAM_CODE_DRAFTS_KEY = 'hcmut_dsa_sim_exam_code_drafts_v1';
+    const EXAM_SHORT_DRAFTS_KEY = 'hcmut_dsa_sim_exam_short_drafts_v1';
+    const EXAM_SHORT_GRADES_KEY = 'hcmut_dsa_sim_exam_short_grades_v1';
     function loadExamPassedSet() {
       try {
         const arr = JSON.parse(localStorage.getItem(EXAM_CODE_PASSED_KEY) || '[]');
@@ -1306,9 +1308,46 @@
     function saveExamDrafts(obj) {
       try { localStorage.setItem(EXAM_CODE_DRAFTS_KEY, JSON.stringify(obj || {})); } catch (_) {}
     }
+    function loadShortDrafts() {
+      try {
+        const obj = JSON.parse(localStorage.getItem(EXAM_SHORT_DRAFTS_KEY) || '{}');
+        return (obj && typeof obj === 'object') ? obj : {};
+      } catch (_) { return {}; }
+    }
+    function saveShortDrafts(obj) {
+      try { localStorage.setItem(EXAM_SHORT_DRAFTS_KEY, JSON.stringify(obj || {})); } catch (_) {}
+    }
+    function loadShortGrades() {
+      try {
+        const obj = JSON.parse(localStorage.getItem(EXAM_SHORT_GRADES_KEY) || '{}');
+        return (obj && typeof obj === 'object') ? obj : {};
+      } catch (_) { return {}; }
+    }
+    function saveShortGrades(obj) {
+      try { localStorage.setItem(EXAM_SHORT_GRADES_KEY, JSON.stringify(obj || {})); } catch (_) {}
+    }
 
     let examCodePassed = loadExamPassedSet();
     let examCodeDrafts = loadExamDrafts();
+    let examShortDrafts = loadShortDrafts();
+    let examShortGrades = loadShortGrades();
+
+    function renderShortGradeBannerHTML(grade) {
+      if (!grade) return '';
+      const cls = grade.verdict === 'correct' ? 'is-correct' : (grade.verdict === 'partial' ? 'is-partial' : (grade.verdict === 'loading' ? 'is-loading' : 'is-wrong'));
+      const icon = grade.verdict === 'correct' ? '✅ ĐÚNG' : (grade.verdict === 'partial' ? '🟡 ĐÚNG MỘT PHẦN' : (grade.verdict === 'loading' ? '⏳ Đang chấm...' : (grade.verdict === 'empty' ? '⚠️ Chưa nhập đáp án' : '❌ CHƯA ĐÚNG')));
+      const modeLbl = grade.mode === 'gemini'
+        ? `🤖 Gemini (${esc(grade.model || GT?.getSavedModel?.() || '')})`
+        : (grade.mode === 'demo' ? '⚡ Offline Demo' : (grade.verdict === 'loading' ? '🤖 Gemini AI' : '⚡ Auto-Check Offline'));
+      return `
+        <div class="exam-grade-result ${cls}">
+          <div class="exam-grade-head">
+            <strong>${icon}${grade.score && grade.verdict !== 'loading' && grade.verdict !== 'empty' ? ` · ${esc(grade.score)}` : ''}</strong>
+            <span class="badge ${grade.verdict === 'correct' ? 'badge-emerald' : (grade.verdict === 'partial' ? 'badge-amber' : 'badge-cyan')}">${modeLbl}</span>
+          </div>
+          <div class="exam-grade-body">${fmtMd(grade.feedback || '')}</div>
+        </div>`;
+    }
     let examCodeLang = 'cpp';
     const activeSubTaskByQid = {};
     const lastRunByTaskId = {};
@@ -1573,17 +1612,28 @@
             ${isRevealed && q.shortAnswer ? `<div class="callout callout-emerald mt-2"><strong>Đáp án chuẩn:</strong> <span class="mono">${esc(q.shortAnswer)}</span></div>` : ''}
           </div>`;
       } else {
+        const savedShortVal = examShortDrafts[q.id] || '';
+        const savedGrade = examShortGrades[q.id] || null;
+        const activeModelShort = GT ? GT.getSavedModel() : 'gemini';
         interactionHtml = `
           <div class="exam-selfcheck-box mt-3">
-            <div class="fw-700 text-sm mb-2">${qt === 'coding' ? '💻 Khu vực phác thảo ý tưởng / Code C++ của bạn:' : '✍️ Nhập đáp án tính nhẩm của bạn trước khi đối chiếu:'}</div>
-            ${qt === 'coding'
-              ? `<textarea id="exam-short-input" class="code-editor w-full mb-2" style="min-height:96px" placeholder="// Phác thảo hàm C++ hoặc ghi chú độ phức tạp trước khi xem lời giải chuẩn..."></textarea>`
-              : `<input type="text" id="exam-short-input" class="w-full mono mb-2" placeholder="Nhập đáp án ngắn của bạn (VD: 105, 411, 232, O(n log n)...)">`}
-            <div class="flex flex-wrap items-center gap-2">
-              <button class="btn btn-primary btn-sm" id="exam-reveal-btn">${isRevealed ? '✓ Đang hiện lời giải chuẩn' : '👁 Xem Đáp án & Lời giải chi tiết'}</button>
-              <button class="btn btn-emerald btn-sm ${userAns === 'correct' ? 'active' : ''}" id="exam-self-ok">✓ Tôi làm đúng</button>
-              <button class="btn btn-rose btn-sm ${userAns === 'wrong' ? 'active' : ''}" id="exam-self-no">✗ Cần ôn lại</button>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="fw-700 text-sm">${qt === 'coding' ? '💻 Khu vực phác thảo ý tưởng / Code C++ của bạn:' : '✍️ Nhập đáp án của bạn — Chấm nhanh Offline hoặc ✨ Chấm bằng Gemini:'}</div>
+              ${qt === 'short' ? `<span class="badge badge-cyan mono" style="font-size:10.5px">Model: ${esc(activeModelShort)}</span>` : ''}
             </div>
+            ${qt === 'coding'
+              ? `<textarea id="exam-short-input" class="code-editor w-full mb-2" style="min-height:96px" placeholder="// Phác thảo hàm C++ hoặc ghi chú độ phức tạp trước khi xem lời giải chuẩn...">${esc(savedShortVal)}</textarea>`
+              : `<input type="text" id="exam-short-input" class="w-full mono mb-2" value="${esc(savedShortVal)}" placeholder="Nhập đáp án ngắn của bạn (VD: 105, 411, 232, O(n log n), 57,55,13,59...) — Enter để chấm nhanh">`}
+            <div class="flex flex-wrap items-center gap-2">
+              ${qt === 'short' ? `
+                <button type="button" class="btn btn-emerald btn-sm" id="exam-short-check-btn" title="Tự kiểm tra nhanh offline và đánh giá đúng/sai (Enter)">⚡ Chấm nhanh (Offline)</button>
+                <button type="button" class="btn btn-primary btn-sm" id="exam-short-gemini-btn" title="Gửi câu trả lời cho Gemini AI chấm linh hoạt và nhận xét chi tiết">✨ Chấm bằng Gemini</button>
+              ` : ''}
+              <button type="button" class="btn ${qt === 'short' ? '' : 'btn-primary'} btn-sm" id="exam-reveal-btn">${isRevealed ? '✓ Đang hiện lời giải chuẩn' : '👁 Xem Đáp án & Lời giải chi tiết'}</button>
+              <button type="button" class="btn btn-emerald btn-sm ${userAns === 'correct' ? 'active' : ''}" id="exam-self-ok">✓ Tôi làm đúng</button>
+              <button type="button" class="btn btn-rose btn-sm ${userAns === 'wrong' ? 'active' : ''}" id="exam-self-no">✗ Cần ôn lại</button>
+            </div>
+            <div id="exam-short-grade-wrap">${qt === 'short' ? renderShortGradeBannerHTML(savedGrade) : ''}</div>
             ${isRevealed && q.shortAnswer ? `<div class="callout callout-emerald mt-2"><strong>Đáp án chuẩn:</strong> <span class="mono">${esc(q.shortAnswer)}</span></div>` : ''}
           </div>`;
       }
@@ -1653,6 +1703,94 @@
         renderQuestion();
         appBridge.notifyExamAnswers();
       });
+
+      // Wire Short-Answer draft persistence + Offline Auto-Check + Gemini AI Grading
+      if (qt === 'short') {
+        const shortIn = $('exam-short-input');
+        const gradeWrap = $('exam-short-grade-wrap');
+        const gemBtn = $('exam-short-gemini-btn');
+        const offBtn = $('exam-short-check-btn');
+
+        const applyShortGrade = (grade) => {
+          examShortGrades[q.id] = grade;
+          saveShortGrades(examShortGrades);
+          if (grade.verdict === 'correct' || grade.verdict === 'wrong') {
+            appBridge.examAnswers[q.id] = grade.verdict;
+            revealedSet.add(q.id);
+            updateScore();
+            renderList();
+            renderQuestion();
+            appBridge.notifyExamAnswers();
+            return;
+          }
+          if (grade.verdict === 'partial') {
+            revealedSet.add(q.id);
+          }
+          if (gradeWrap) gradeWrap.innerHTML = renderShortGradeBannerHTML(grade);
+          appBridge.notifyContext();
+        };
+
+        const runOfflineShortCheck = () => {
+          const val = shortIn ? shortIn.value : '';
+          examShortDrafts[q.id] = val;
+          saveShortDrafts(examShortDrafts);
+          if (!GT || typeof GT.gradeShortAnswerLocally !== 'function') return;
+          const res = GT.gradeShortAnswerLocally(val, q.shortAnswer || '');
+          applyShortGrade(res);
+        };
+
+        const runGeminiShortCheck = async () => {
+          const val = shortIn ? shortIn.value : '';
+          examShortDrafts[q.id] = val;
+          saveShortDrafts(examShortDrafts);
+          if (!val.trim()) {
+            if (gradeWrap) gradeWrap.innerHTML = renderShortGradeBannerHTML({ verdict: 'empty', mode: 'offline', score: '0/10', feedback: 'Hãy nhập đáp án của bạn vào ô trên trước khi bấm **✨ Chấm bằng Gemini**!' });
+            return;
+          }
+          if (!GT || typeof GT.gradeShortAnswerWithGemini !== 'function') return;
+          if (gemBtn) gemBtn.disabled = true;
+          if (offBtn) offBtn.disabled = true;
+          if (gradeWrap) gradeWrap.innerHTML = renderShortGradeBannerHTML({ verdict: 'loading', mode: 'gemini', feedback: `Đang gửi bài làm cho **${GT.getSavedModel()}** chấm điểm...` });
+          try {
+            const res = await GT.gradeShortAnswerWithGemini({
+              apiKey: GT.getSavedKey(),
+              model: GT.getSavedModel(),
+              question: q,
+              userAnswer: val,
+              onStatus: (st) => {
+                if (gradeWrap) gradeWrap.innerHTML = renderShortGradeBannerHTML({ verdict: 'loading', mode: 'gemini', feedback: st });
+              }
+            });
+            applyShortGrade(res);
+          } catch (err) {
+            if (gradeWrap) {
+              gradeWrap.innerHTML = renderShortGradeBannerHTML({
+                verdict: 'wrong',
+                mode: 'gemini',
+                score: '',
+                feedback: `⚠️ Lỗi gọi Gemini API: ${err.message}. Bạn có thể thử đổi model ở nút **✨ Gemini** hoặc bấm **⚡ Chấm nhanh (Offline)**!`
+              });
+            }
+          } finally {
+            if (gemBtn) gemBtn.disabled = false;
+            if (offBtn) offBtn.disabled = false;
+          }
+        };
+
+        shortIn?.addEventListener('input', () => {
+          examShortDrafts[q.id] = shortIn.value;
+          saveShortDrafts(examShortDrafts);
+        });
+        shortIn?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (e.ctrlKey || e.metaKey) runGeminiShortCheck();
+            else runOfflineShortCheck();
+          }
+        });
+        offBtn?.addEventListener('click', runOfflineShortCheck);
+        gemBtn?.addEventListener('click', runGeminiShortCheck);
+      }
 
       // Wire Tab-2 Exam Code Runner events (if coding question has automated testcases)
       if (qt === 'coding' && activeTask) {
@@ -1840,6 +1978,8 @@
       revealedSet.clear();
       examCodePassed = new Set();
       saveExamPassedSet(examCodePassed);
+      examShortGrades = {};
+      saveShortGrades(examShortGrades);
       Object.keys(lastRunByTaskId).forEach(k => delete lastRunByTaskId[k]);
       updateScore();
       renderList();
@@ -1917,10 +2057,17 @@
     appBridge.onProgressReset.push(() => {
       revealedSet.clear();
       examCodePassed = new Set();
+      examShortGrades = {};
+      saveShortGrades(examShortGrades);
       Object.keys(lastRunByTaskId).forEach(k => delete lastRunByTaskId[k]);
       updateScore();
       renderList();
       renderQuestion();
+    });
+
+    appBridge.onKeyChanged.push(() => {
+      const q = EB.QUESTIONS.find(x => x.id === activeQId);
+      if (q && (q.qtype || 'mcq') === 'short') renderQuestion();
     });
 
     updateScore();

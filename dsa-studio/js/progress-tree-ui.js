@@ -14,6 +14,7 @@
     lessons: 'hcmut_dsa_sim_lessons_done_v1',
     code: 'hcmut_dsa_sim_code_solved_v1',
     examCode: 'hcmut_dsa_sim_exam_code_passed_v1',
+    shortGrades: 'hcmut_dsa_sim_exam_short_grades_v1',
     tips: 'hcmut_dsa_sim_tips_done_v1',
     exam: 'hcmut_dsa_sim_exam_answers_v1'
   };

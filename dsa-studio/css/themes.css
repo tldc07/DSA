@@ -212,6 +212,16 @@ body[data-palette="parchment"] .main-tab-btn.active,
 body[data-palette="parchment"] .btn-primary {
   background: linear-gradient(135deg, #2b5973, #8c4a1c);
 }
+body[data-palette="parchment"] .btn-emerald {
+  border-color: rgba(45, 106, 79, 0.65);
+  color: #1b4332;
+  background: rgba(45, 106, 79, 0.14);
+}
+body[data-palette="parchment"] .btn-emerald:hover:not(:disabled) {
+  background: #2d6a4f;
+  border-color: #2d6a4f;
+  color: #fdf9f0;
+}
 
 /* Light 3: Pastel Pop (Hoạt hình tươi sáng) */
 body[data-palette="pastel"] {
