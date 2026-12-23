@@ -1096,6 +1096,7 @@
         global.AppBridge.renderWalkthroughBox(simTraceEl, {
           title: 'Diễn giải Chi tiết Từng bước Mô phỏng',
           subtitle: `Bước ${simStepIdx + 1}/${total}`,
+          onStepClick: (i) => { stopPlay(); simStepIdx = i; renderSimulation(); },
           steps: activeSimObj.stepsList.map((it, idx) => ({
             title: it.title,
             badge: it.badge || (idx === simStepIdx ? 'Đang chiếu' : ''),
@@ -1793,7 +1794,7 @@
       }
     }
 
-    function appendAiMsg(role, text) {
+    function appendAiMsg(role, text, switchMeta = null) {
       if (!aiMsgsEl) return null;
       const wrap = document.createElement('div');
       wrap.className = `chat-msg ${role}`;
@@ -1804,7 +1805,10 @@
         : `<span class="chat-avatar" aria-hidden="true">✦</span><span class="chat-sender">Gemini AI</span>`;
       const bubble = document.createElement('div');
       bubble.className = 'chat-bubble';
-      bubble.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : fmtMd(text);
+      const switchHtml = (role === 'ai' && switchMeta && switchMeta.switchedFrom && switchMeta.usedModel)
+        ? `<div class="ai-switch-notice">⚡ Model <code>${esc(switchMeta.switchedFrom)}</code> đang quá tải — hệ thống đã tự động chuyển sang <code>${esc(switchMeta.usedModel)}</code> và cập nhật lựa chọn mặc định.</div>`
+        : '';
+      bubble.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : (switchHtml + fmtMd(text));
       wrap.appendChild(meta);
       wrap.appendChild(bubble);
       aiMsgsEl.appendChild(wrap);
@@ -1818,7 +1822,10 @@
       if (!aiHistory.length) {
         appendAiMsg('ai', 'Chào bạn! Mình là **Gia sư Gemini đồng hành trong Phòng Giảng dạy**. Mình đang đọc trực tiếp **chặng bài giảng, đoạn code C++ và trạng thái mô phỏng** bạn đang xem — cứ bấm gợi ý phía trên hoặc đặt bất kỳ câu hỏi nào nhé!');
       } else {
-        aiHistory.forEach(m => appendAiMsg(m.role, m.text));
+        aiHistory.forEach(m => {
+          const sw = (m.switchedFrom && m.usedModel) ? { switchedFrom: m.switchedFrom, usedModel: m.usedModel } : null;
+          appendAiMsg(m.role, m.text, sw);
+        });
       }
     }
 
@@ -1885,6 +1892,7 @@
 
       try {
         let replyText;
+        let switchMeta = null;
         if (!apiKey) {
           await new Promise(r => setTimeout(r, 220));
           replyText = buildOfflineTeachingDemo(msg);
@@ -1898,11 +1906,16 @@
             onStatus: (s) => { if (typing) typing.innerHTML = fmtMd(s); }
           });
           replyText = r.cleanText;
+          if (r.switchedFrom && r.usedModel) {
+            GT.saveModel(r.usedModel);
+            if (global.AppBridge) global.AppBridge.notifyKeyChanged();
+            switchMeta = { switchedFrom: r.switchedFrom, usedModel: r.usedModel };
+          }
         }
         if (typing && typing.parentElement) typing.parentElement.remove();
-        appendAiMsg('ai', replyText);
+        appendAiMsg('ai', replyText, switchMeta);
         aiHistory.push({ role: 'user', text: msg });
-        aiHistory.push({ role: 'ai', text: replyText });
+        aiHistory.push({ role: 'ai', text: replyText, ...(switchMeta || {}) });
         GT.saveChatHistory('teach', aiHistory);
       } catch (err) {
         if (typing) typing.innerHTML = fmtMd(`⚠️ **Lỗi Gemini:** ${err.message}`);

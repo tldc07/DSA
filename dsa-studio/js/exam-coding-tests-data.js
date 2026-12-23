@@ -1104,6 +1104,131 @@
           return { pass: deepEq(out, tc.expected), expectedDisplay: fmt(tc.expected), actualDisplay: fmt(out) };
         }
       }
+    ],
+
+    /* 13. Lab_Dot2_HK202.docx Bài 1: largestNumber(nums) — Custom Sort Comparator */
+    'lab-hk202-largest-num': [
+      {
+        id: 'ex-hk202-largestnum',
+        label: 'largestNumber(nums)',
+        fnName: 'largestNumber',
+        expectedBigO: 'Time O(n² · L) hoặc O(n log n · L) · Space O(n)',
+        spec: 'Viết `string largestNumber(vector<int> nums)` ghép các số nguyên không âm thành **số lớn nhất có thể** (dạng chuỗi; nhớ xử lý bẫy `[0, 0] → "0"`!).',
+        starterCpp:
+          'string largestNumber(vector<int> nums) {\n' +
+          '  // Chuyển sang chuỗi, sắp xếp theo s[i]+s[j] > s[j]+s[i], kiểm tra s[0]=="0"\n' +
+          '  return "";\n' +
+          '}',
+        starterJs:
+          'function largestNumber(nums) {\n' +
+          '  return "";\n' +
+          '}',
+        solutionCpp:
+          'string largestNumber(vector<int> nums) {\n' +
+          '  int n = nums.size();\n' +
+          '  vector<string> s;\n' +
+          '  for (int i = 0; i < n; i++) s.push_back(to_string(nums[i]));\n' +
+          '  for (int i = 0; i < n - 1; i++) {\n' +
+          '    for (int j = i + 1; j < n; j++) {\n' +
+          '      if (s[i] + s[j] < s[j] + s[i]) swap(s[i], s[j]);\n' +
+          '    }\n' +
+          '  }\n' +
+          '  if (n == 0 || s[0] == "0") return "0";\n' +
+          '  string ans = "";\n' +
+          '  for (int i = 0; i < n; i++) ans = ans + s[i];\n' +
+          '  return ans;\n' +
+          '}',
+        solutionJs:
+          'function largestNumber(nums) {\n' +
+          '  const s = nums.map(String).sort((a, b) => (b + a).localeCompare(a + b));\n' +
+          '  if (!s.length || s[0] === "0") return "0";\n' +
+          '  return s.join("");\n' +
+          '}',
+        testCases: [
+          { label: 'Ví dụ 1: [10, 2]', inputDisplay: '[10, 2]', nums: [10, 2], expected: '210' },
+          { label: 'Ví dụ 2: [3, 30, 34, 5, 9]', inputDisplay: '[3, 30, 34, 5, 9]', nums: [3, 30, 34, 5, 9], expected: '9534330' },
+          { label: 'Bẫy toàn số 0: [0, 0]', inputDisplay: '[0, 0]', nums: [0, 0], expected: '0' },
+          { label: '1 phần tử: [42]', inputDisplay: '[42]', nums: [42], expected: '42' },
+          { label: 'Prefix giống nhau: [12, 121]', inputDisplay: '[12, 121]', nums: [12, 121], expected: '12121' }
+        ],
+        evaluateCase(fn, tc, h) {
+          const act = String(fn(h.vec(tc.nums)));
+          return { pass: act === tc.expected, expectedDisplay: fmt(tc.expected), actualDisplay: fmt(act) };
+        }
+      }
+    ],
+
+    /* 14. Lab_Dot2_HK202.docx Bài 2: Course Schedule — Kahn Topological Sort */
+    'lab-hk202-course-sched': [
+      {
+        id: 'ex-hk202-coursesched',
+        label: 'canFinish(numCourses, prereq)',
+        fnName: 'canFinish',
+        expectedBigO: 'Time O(V + E) · Space O(V + E)',
+        spec: 'Viết `bool canFinish(int numCourses, vector<vector<int>> prereq)` bằng **Kahn BFS (`in-degree[]` + `queue`)** kiểm tra có hoàn thành hết `numCourses` môn không (`[a, b]` nghĩa là `b → a`).',
+        starterCpp:
+          'bool canFinish(int numCourses, vector<vector<int>> prereq) {\n' +
+          '  // Xây đồ thị b -> a, indeg[a]++, đưa mọi đỉnh indeg==0 vào queue\n' +
+          '  return false;\n' +
+          '}',
+        starterJs:
+          'function canFinish(numCourses, prereq) {\n' +
+          '  return false;\n' +
+          '}',
+        solutionCpp:
+          'bool canFinish(int numCourses, vector<vector<int>> prereq) {\n' +
+          '  vector<vector<int>> adj(numCourses);\n' +
+          '  vector<int> indeg(numCourses, 0);\n' +
+          '  for (int i = 0; i < prereq.size(); i++) {\n' +
+          '    int a = prereq[i][0];\n' +
+          '    int b = prereq[i][1];\n' +
+          '    adj[b].push_back(a);\n' +
+          '    indeg[a]++;\n' +
+          '  }\n' +
+          '  queue<int> q;\n' +
+          '  for (int i = 0; i < numCourses; i++) {\n' +
+          '    if (indeg[i] == 0) q.push(i);\n' +
+          '  }\n' +
+          '  int done = 0;\n' +
+          '  while (!q.empty()) {\n' +
+          '    int u = q.front();\n' +
+          '    q.pop();\n' +
+          '    done++;\n' +
+          '    for (int j = 0; j < adj[u].size(); j++) {\n' +
+          '      int v = adj[u][j];\n' +
+          '      indeg[v]--;\n' +
+          '      if (indeg[v] == 0) q.push(v);\n' +
+          '    }\n' +
+          '  }\n' +
+          '  return done == numCourses;\n' +
+          '}',
+        solutionJs:
+          'function canFinish(numCourses, prereq) {\n' +
+          '  const adj = Array.from({ length: numCourses }, () => []);\n' +
+          '  const indeg = new Array(numCourses).fill(0);\n' +
+          '  for (const [a, b] of prereq) { adj[b].push(a); indeg[a]++; }\n' +
+          '  const q = [];\n' +
+          '  for (let i = 0; i < numCourses; i++) if (indeg[i] === 0) q.push(i);\n' +
+          '  let done = 0;\n' +
+          '  while (q.length) {\n' +
+          '    const u = q.shift();\n' +
+          '    done++;\n' +
+          '    for (const v of adj[u]) { if (--indeg[v] === 0) q.push(v); }\n' +
+          '  }\n' +
+          '  return done === numCourses;\n' +
+          '}',
+        testCases: [
+          { label: 'Chuỗi hợp lệ: 0→1', inputDisplay: 'n=2, prereq=[[1,0]]', n: 2, prereq: [[1,0]], expected: true },
+          { label: 'Chu trình trực tiếp 0↔1', inputDisplay: 'n=2, prereq=[[1,0],[0,1]]', n: 2, prereq: [[1,0],[0,1]], expected: false },
+          { label: 'DAG hình thoi 4 môn', inputDisplay: 'n=4, prereq=[[1,0],[2,0],[3,1],[3,2]]', n: 4, prereq: [[1,0],[2,0],[3,1],[3,2]], expected: true },
+          { label: 'Có self-loop [1,1]', inputDisplay: 'n=3, prereq=[[1,1]]', n: 3, prereq: [[1,1]], expected: false },
+          { label: 'Đồ thị rời rạc không cạnh', inputDisplay: 'n=5, prereq=[]', n: 5, prereq: [], expected: true }
+        ],
+        evaluateCase(fn, tc, h) {
+          const act = !!fn(tc.n, h.vec2d(tc.prereq));
+          return { pass: act === tc.expected, expectedDisplay: fmt(tc.expected), actualDisplay: fmt(act) };
+        }
+      }
     ]
   };
 

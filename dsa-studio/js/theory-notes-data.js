@@ -192,7 +192,12 @@ $$\\text{count} = (\\text{rear} - \\text{front} + m) \\bmod m + 1$$
 
 > ⚠ **Bẫy hay gặp khi đi thi:**
 > - **HeapSort Best-case là $O(n\\log n)$** (KHÔNG phải $O(n)$ — Đề 221 Q34)!
-> - QuickSort trên khóa phân bố đều trong $[1, M]$ (Đề 181 Q27, 191 Q5): khi **$M \\ll N$** có rất nhiều phần tử trùng khóa → phân hoạch 2 chiều truyền thống dễ lệch thành $O(n^2)$ (cần 3-way partition); khi $M \\sim N$ hoặc $M \\gg N$ thì khóa ít trùng → chạy hiệu quả $O(n \\log n)$!`,
+> - QuickSort trên khóa phân bố đều trong $[1, M]$ (Đề 181 Q27, 191 Q5): khi **$M \\ll N$** có rất nhiều phần tử trùng khóa → phân hoạch 2 chiều truyền thống dễ lệch thành $O(n^2)$ (cần 3-way partition); khi $M \\sim N$ hoặc $M \\gg N$ thì khóa ít trùng → chạy hiệu quả $O(n \\log n)$!
+
+### 4. Sắp xếp KHÔNG dựa trên so sánh (Non-Comparison Sorting) & External Sorting
+- **Counting Sort:** Đếm tần suất khóa nguyên trong đoạn $[0, k]$ → **$O(n + k)$**, ổn định, tốn $O(n + k)$ RAM.
+- **Radix Sort (LSD):** Sắp xếp từng chữ số từ hàng đơn vị lên bằng Queue/Counting Sort ổn định → **$O(d(n + k))$** với $d$ chữ số (phá vỡ cận dưới $\\Omega(n\\log n)$ của comparison sort!).
+- **External Sorting (K-way Merge):** Dùng khi dữ liệu **quá lớn không nằm vừa RAM** (chia file thành các run đã sort trên đĩa rồi trộn!).`,
       formulas: `### Công thức Số phép So sánh & Cận dưới Sắp xếp
 - **Cận dưới mọi giải thuật sắp xếp dựa trên so sánh (Comparison Sort):**
 $$\\Omega(n \\log_2 n) \\quad (\\text{vì cây quyết định có } n! \\text{ lá} \\implies h \\ge \\log_2(n!) = \\Theta(n\\log n))$$
@@ -408,7 +413,11 @@ $$\\lfloor \\log_2 N \\rfloor + 1 \\le H \\le N$$
 
 > ⚠ **Bẫy hay gặp khi đi thi:**
 > - **Bẫy AVL (CK231 Q7 & CK221 Q25):** Chênh lệch chiều cao **giữa 2 lá bất kỳ** trong cây AVL có thể **LỚN HƠN 1** (cây AVL KHÔNG phải cây đầy đủ/gần đầy đủ; ví dụ cây AVL 7 nút cao 4 có lá ở mức 1 và lá ở mức 3 → lệch 2!).
-> - **Bẫy AVL Sort (CK201 Q19b, CK181 Q29):** Chèn $N$ phần tử vào AVL ($O(N\\log N)$) rồi duyệt InOrder ($O(N)$) ⇒ tổng thời gian $O(N\\log N)$, không gian $O(N)$ (tốn nhiều bộ nhớ con trỏ & hằng số xoay lớn hơn QuickSort/HeapSort).`,
+> - **Bẫy AVL Sort (CK201 Q19b, CK181 Q29):** Chèn $N$ phần tử vào AVL ($O(N\\log N)$) rồi duyệt InOrder ($O(N)$) ⇒ tổng thời gian $O(N\\log N)$, không gian $O(N)$ (tốn nhiều bộ nhớ con trỏ & hằng số xoay lớn hơn QuickSort/HeapSort).
+
+### 4. So sánh nhanh: AVL Tree vs Red-Black Tree (Cây Đỏ-Đen)
+- **AVL Tree:** \`|BF| ≤ 1\`, chiều cao chặt hơn ($< 1.44\\log_2(n+2)$) ⇒ **tìm kiếm nhanh hơn**, nhưng có thể xoay $O(\\log n)$ lần khi xóa.
+- **Red-Black Tree:** mỗi nút tô Đỏ/Đen (gốc Đen, không có 2 Đỏ kề nhau, số nút Đen trên mọi đường từ gốc → lá bằng nhau), chiều cao $\\le 2\\log_2(n+1)$ ⇒ **chèn/xóa nhanh hơn** (tối đa 2 phép xoay khi chèn, 3 khi xóa), nên được dùng cho \`std::map\`, \`std::set\` trong C++ STL!`,
       formulas: `### Công thức Số nút & Chiều cao Cây AVL
 - Số nút tối thiểu của cây AVL có chiều cao $h$ (gốc $h=1$):
 $$N(1)=1,\\; N(2)=2,\\; N(3)=4,\\; N(4)=7,\\; N(5)=12,\\; N(h) = N(h-1) + N(h-2) + 1 = F_{h+2} - 1$$
@@ -608,7 +617,9 @@ $$\\sum_{h=0}^{\\lfloor \\log_2 n \\rfloor} \\left\\lceil \\frac{n}{2^{h+1}} \\r
 | **Topological Sort** | $O(V + E)$ | $O(V^2)$ | Queue + \`in-degree[]\` / Stack |
 | **Prim MST** | $O((V + E) \\log V)$ (Min-Heap) | $O(V^2)$ | Priority Queue (Min-Heap) |
 | **Kruskal MST** | $O(E \\log E)$ | $O(E \\log E)$ | Sort edges + Union-Find |
-| **Dijkstra** | $O((V + E) \\log V)$ (Min-Heap) | $O(V^2)$ | Priority Queue (Min-Heap) |`,
+| **Dijkstra** | $O((V + E) \\log V)$ (Min-Heap) | $O(V^2)$ | Priority Queue (Min-Heap) |
+| **Bellman-Ford (SSSP âm)** | $O(V \\cdot E)$ | $O(V^3)$ | Relax $V-1$ vòng; vòng $V$ bắt chu trình âm |
+| **Floyd-Warshall (APSP)** | — | $O(V^3)$ | DP 3 vòng \`for k, i, j\` trên ma trận $V \\times V$ |`,
       exerciseTypes: [
         {
           name: 'Dạng 1: Truy vết BFS / DFS từ Ma trận kề hoặc Hình vẽ & Tìm đường A → F',

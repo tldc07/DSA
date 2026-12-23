@@ -447,6 +447,66 @@
       desc: 'Tìm đường đi ngắn nhất từ 1 nguồn đến mọi đỉnh trên đồ thị trọng số KHÔNG ÂM. Lặp V−1 (hoặc V) bước chọn đỉnh u chưa chốt có dist[u] nhỏ nhất rồi relax các đỉnh kề v: if(dist[u]+w(u,v) < dist[v]).',
       note: 'Dùng Min-Heap cho minDistance giảm độ phức tạp từ O(V²) xuống O((V+E) log V) (Đề HK231 Q56)! Không dùng được cho cạnh trọng số âm.',
       simTab: 'graph'
+    },
+    {
+      name: 'Counting Sort (Sắp xếp đếm phân phối)',
+      category: 'sorting',
+      badge: 'NON-CMP',
+      best: 'O(n + k)',
+      avg: 'O(n + k)',
+      worst: 'O(n + k)',
+      space: 'O(n + k)',
+      desc: 'Sắp xếp các khóa nguyên trong phạm vi [0, k] bằng mảng đếm tần suất (không so sánh cặp phần tử). Tính tổng tiền tố rồi đặt ngược từ cuối mảng để đảm bảo tính ổn định (Stable).',
+      note: 'Phá vỡ cận dưới Ω(n log n) khi k = O(n), nhưng không phù hợp khi giá trị khóa quá lớn/rời rạc.',
+      simTab: 'sorting'
+    },
+    {
+      name: 'Radix Sort (LSD — Sắp xếp theo cơ số)',
+      category: 'sorting',
+      badge: 'NON-CMP',
+      best: 'O(d(n + k))',
+      avg: 'O(d(n + k))',
+      worst: 'O(d(n + k))',
+      space: 'O(n + k)',
+      desc: 'Sắp xếp từng chữ số từ hàng đơn vị (LSD) lên hàng cao nhất bằng Queue / Counting Sort ổn định (d là số chữ số, k là cơ số — thường k = 10).',
+      note: 'Liên hệ trực tiếp với ứng dụng Queue trong Quiz HCMUT StackQueue P2 Q1!',
+      simTab: 'sorting'
+    },
+    {
+      name: 'Red-Black Tree (Cây Đỏ-Đen)',
+      category: 'trees',
+      badge: 'BST',
+      best: 'O(log n)',
+      avg: 'O(log n)',
+      worst: 'O(log n)',
+      space: 'O(n)',
+      desc: 'BST tự cân bằng bằng tô màu Đỏ/Đen (gốc Đen, không 2 Đỏ liên tiếp, black-height bằng nhau trên mọi nhánh). Chiều cao ≤ 2·log₂(n+1).',
+      note: 'Xoay ít hơn AVL khi chèn/xóa (tối đa 2 lần chèn / 3 lần xóa) → nền tảng của std::map & std::set trong C++ STL.',
+      simTab: 'avl-splay'
+    },
+    {
+      name: 'Bellman-Ford (SSSP có cạnh âm)',
+      category: 'graph',
+      badge: 'SP',
+      best: 'O(E)',
+      avg: 'O(V · E)',
+      worst: 'O(V · E)',
+      space: 'O(V)',
+      desc: 'Tìm đường đi ngắn nhất từ 1 nguồn ngay cả khi đồ thị có cạnh trọng số âm bằng cách lặp relax toàn bộ E cạnh đúng V−1 lần. Vòng lặp thứ V vẫn cải thiện được dist[] ⇒ tồn tại chu trình âm!',
+      note: 'Chậm hơn Dijkstra trên đồ thị không âm, nhưng an toàn khi có trọng số âm.',
+      simTab: 'graph'
+    },
+    {
+      name: 'Floyd-Warshall (All-Pairs Shortest Paths)',
+      category: 'graph',
+      badge: 'APSP',
+      best: 'O(V³)',
+      avg: 'O(V³)',
+      worst: 'O(V³)',
+      space: 'O(V²)',
+      desc: 'Quy hoạch động 3 vòng lặp (k từ 0..V−1, rồi i, j) cập nhật d[i][j] = min(d[i][j], d[i][k] + d[k][j]) để tìm đường đi ngắn nhất giữa MỌI cặp đỉnh (xử lý được cạnh âm nếu không có chu trình âm).',
+      note: 'Kiểm tra chu trình âm nhanh: tồn tại đỉnh i sao cho d[i][i] < 0.',
+      simTab: 'graph'
     }
   ];
 

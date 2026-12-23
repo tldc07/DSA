@@ -670,6 +670,547 @@
       shortAnswer: 'Dùng 3 con trỏ prev = nullptr, cur = head, next = cur->next',
       explanation: '```cpp\nLLNode* reverseLinkedList(LLNode* head) {\n  LLNode *prev = nullptr, *cur = head;\n  while (cur != nullptr) {\n    LLNode* next = cur->next; // Lưu nút kế trước khi bẻ liên kết!\n    cur->next = prev;         // Đảo mũi tên về trước\n    prev = cur;               // Tịnh tiến prev\n    cur = next;               // Tịnh tiến cur\n  }\n  return prev; // prev trở thành head mới\n}\n```',
       simConfig: { mode: 'linear', linMode: 'linked-list', input: 'addtail 10, addtail 20, addtail 30, addtail 40, reverse' }
+    },
+
+    /* ======================================================================
+       SET 10: BỔ SUNG TOÀN DIỆN TỪ QUIZ VƯƠNG BÁ THỊNH (7 FILE CHƯA KHAI THÁC + CHUYÊN ĐỀ MỎNG),
+       QUIZ AVL TRẦN NGỌC BẢO DUY, DSA_FINAL_HK211, RECURSION/STACKQUEUE & LAB_DOT2_HK202
+       ====================================================================== */
+    /* --- A. Quiz Graph — ThS. Vương Bá Thịnh (6 câu) --- */
+    {
+      id: 'quiz-vbt-graph-q1', examSet: 'quizzes', topic: 'graph', qtype: 'mcq', lo: 'L.O.2.1',
+      source: 'Quiz Graph (ThS. Vương Bá Thịnh) – Câu 1',
+      title: 'Đọc ma trận kề đồ thị có hướng 6 đỉnh A..F (đếm cạnh & đường đi)',
+      prompt: 'Cho đồ thị có hướng $G = (V, E)$ với $V = \\{A, B, C, D, E, F\\}$ và ma trận kề:\n```text\nA: 0 1 1 0 0 0\nB: 0 0 0 0 1 0\nC: 0 0 0 1 1 0\nD: 0 0 0 0 1 1\nE: 1 1 0 0 0 0\nF: 0 0 0 0 0 0\n```\nPhát biểu nào sau đây **SAI (INCORRECT)**?',
+      choices: [
+        'Từ D có ít nhất một đường đi đến A',
+        'F có cạnh nối trực tiếp đến D',
+        'G có tổng cộng 9 cạnh (cung) có hướng',
+        'E nối trực tiếp đến A và B'
+      ],
+      correct: 1,
+      explanation: '• Đếm số phần tử `1` trong ma trận: A(2) + B(1) + C(2) + D(2) + E(2) + F(0) = **9 cung** (C đúng).\n• Hàng E có `1` ở cột A, B ⇒ E→A, E→B (D đúng). Đường `D → E → A` tồn tại (A đúng).\n• Hàng **F toàn số 0** (bậc ra = 0) ⇒ chỉ có `D → F`, **KHÔNG có** `F → D` (**B SAI**)!',
+      simConfig: { mode: 'graph', algo: 'bfs', directed: true, start: 'A', edges: 'A B\nA C\nB E\nC D\nC E\nD E\nD F\nE A\nE B' }
+    },
+    {
+      id: 'quiz-vbt-graph-q2', examSet: 'quizzes', topic: 'graph', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Quiz Graph (ThS. Vương Bá Thịnh) – Câu 2 & 3',
+      title: 'Duyệt DFS đệ quy & BFS trên đồ thị có hướng 6 đỉnh A..F',
+      prompt: 'Cùng ma trận kề có hướng ở trên (`A→{B,C}`, `B→{E}`, `C→{D,E}`, `D→{E,F}`, `E→{A,B}`, `F→∅`), bắt đầu từ đỉnh **`A`** (ưu tiên đỉnh kề theo thứ tự alphabet). Thứ tự duyệt **DFS (đệ quy)** và **BFS** lần lượt là:',
+      choices: [
+        'DFS: A B E C D F  |  BFS: A B C E D F',
+        'DFS: A B C D E F  |  BFS: A B C D F E',
+        'DFS: A B D E F C  |  BFS: A B C E D F',
+        'DFS: A C D B F E  |  BFS: A B C D E F'
+      ],
+      correct: 0,
+      explanation: '• **DFS đệ quy từ A:** `A → B → E` (`A, B` đã thăm, quay lui về `A`) `→ C → D → F` ⇒ **`A B E C D F`** (đã kiểm chứng bằng Graph Engine!).\n• **BFS từ A:** `Q=[A]` → lấy `A` (push `B, C`) → lấy `B` (push `E`) → lấy `C` (push `D`) → lấy `E` → lấy `D` (push `F`) → lấy `F` ⇒ **`A B C E D F`**!',
+      simConfig: { mode: 'graph', algo: 'dfs-rec', directed: true, start: 'A', edges: 'A B\nA C\nB E\nC D\nC E\nD E\nD F\nE A\nE B' }
+    },
+    {
+      id: 'quiz-vbt-graph-q6', examSet: 'quizzes', topic: 'graph', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Quiz Graph (ThS. Vương Bá Thịnh) – Câu 6',
+      title: 'Duyệt DFS đồ thị vô hướng có 1 đỉnh cô lập F',
+      prompt: 'Cho đồ thị vô hướng $V = \\{A, B, C, D, E, F\\}$ với các cạnh: `A-B, A-C, A-E, B-D, B-E, C-D, C-E, D-E` (đỉnh `F` cô lập). Thứ tự duyệt **DFS (đệ quy)** bắt đầu từ `A` (sau đó xét tiếp đỉnh chưa thăm theo alphabet) là:',
+      choices: [
+        'A C D B E F',
+        'A B D C E F',
+        'A E D C B F',
+        'A B C D E F'
+      ],
+      correct: 1,
+      explanation: '• Từ `A`, kề nhỏ nhất là `B` → từ `B`, kề chưa thăm nhỏ nhất là `D` → từ `D`, kề chưa thăm nhỏ nhất là `C` → từ `C`, kề chưa thăm duy nhất là `E` → quay lui hết thành phần 1 → thăm nốt đỉnh cô lập **`F`**!\n⇒ **`A B D C E F`**!',
+      simConfig: { mode: 'graph', algo: 'dfs-rec', directed: false, start: 'A', edges: 'A B\nA C\nA E\nB D\nB E\nC D\nC E\nD E' }
+    },
+    {
+      id: 'quiz-vbt-graph-q8', examSet: 'quizzes', topic: 'graph', qtype: 'mcq', lo: 'L.O.2.1',
+      source: 'Quiz Graph (ThS. Vương Bá Thịnh) – Câu 8 & 9',
+      title: 'Đếm số cạnh đồ thị vô hướng từ ma trận kề đối xứng',
+      prompt: 'Cho đồ thị vô hướng 5 đỉnh `A..E` có ma trận kề đối xứng với tổng cộng **16 phần tử `1`** (đường chéo chính toàn `0`). Số cạnh của đồ thị vô hướng này là bao nhiêu?',
+      choices: ['16 cạnh', '8 cạnh', '10 cạnh', '4 cạnh'],
+      correct: 1,
+      explanation: 'Trong ma trận kề của đồ thị vô hướng không có khuyên, mỗi cạnh $(u, v)$ được tính **2 lần** (`A[u][v] = 1` và `A[v][u] = 1`). Theo định lý bắt tay: $|E| = \\frac{\\sum \\deg(v)}{2} = \\frac{16}{2} =$ **`8` cạnh**!',
+      simConfig: { mode: 'graph', algo: 'bfs', directed: false, start: 'A', edges: 'A B\nA C\nA E\nB D\nB E\nC D\nC E\nD E' }
+    },
+    {
+      id: 'quiz-vbt-graph-q10', examSet: 'quizzes', topic: 'graph', qtype: 'mcq', lo: 'L.O.2.1',
+      source: 'Quiz Graph (ThS. Vương Bá Thịnh) – Câu 10',
+      title: 'Tính chất cơ bản của đồ thị G = (V, E)',
+      prompt: 'Với đồ thị đơn có hướng hoặc vô hướng $G = (V, E)$, phát biểu nào sau đây **ĐÚNG**?',
+      choices: [
+        '$E \\subseteq V \\times V$ (tập cạnh là tập con tích Đề-các của tập đỉnh)',
+        '$|E| \\le |V|^2$ (tối đa mỗi cặp đỉnh có 1 cung)',
+        'Biểu diễn quan hệ trừu tượng giữa các đối tượng (đỉnh)',
+        'Tất cả các phát biểu trên đều đúng'
+      ],
+      correct: 3,
+      explanation: 'Cả 3 tính chất về định nghĩa tập hợp ($E \\subseteq V \\times V$), giới hạn số cạnh ($|E| \\le |V|^2$) và ý nghĩa trừu tượng đều hoàn toàn chính xác!',
+      simConfig: { mode: 'graph', algo: 'bfs', directed: false, start: 'A', edges: 'A B\nB C\nC A' }
+    },
+    {
+      id: 'theory-graph-bellman-fw', examSet: 'quizzes', topic: 'graph', qtype: 'mcq', lo: 'L.O.3.2',
+      source: 'Bổ sung Trọng tâm Đường đi ngắn nhất (CO2003 Mở rộng)',
+      title: 'So sánh Dijkstra vs Bellman-Ford vs Floyd-Warshall khi có cạnh âm',
+      prompt: 'Cho đồ thị có hướng có **cạnh trọng số âm** (không có chu trình âm). Thuật toán nào tìm đường đi ngắn nhất **1 nguồn (SSSP)** luôn đúng, và thuật toán nào tìm đường đi ngắn nhất **giữa mọi cặp đỉnh (APSP)**?',
+      choices: [
+        'Dijkstra ($O((V+E)\\log V)$) và Prim ($O(E\\log V)$)',
+        'Bellman-Ford ($O(VE)$) và Floyd-Warshall ($O(V^3)$)',
+        'Kruskal ($O(E\\log E)$) và BFS ($O(V+E)$)',
+        'Dijkstra ($O(V^2)$) và Topological Sort ($O(V+E)$)'
+      ],
+      correct: 1,
+      explanation: '• **Dijkstra** tham lam chốt đỉnh nhỏ nhất nên **SAI** khi có cạnh âm.\n• **Bellman-Ford** lặp relax toàn bộ $E$ cạnh đúng $|V|-1$ lần ($O(VE)$) → xử lý được **cạnh âm** và **phát hiện chu trình âm** (nếu vòng thứ $|V|$ vẫn relax được)!\n• **Floyd-Warshall** quy hoạch động 3 vòng lặp ($O(V^3)$) → tìm đường đi ngắn nhất **mọi cặp đỉnh (APSP)**!',
+      simConfig: { mode: 'graph', algo: 'dijkstra', directed: true, start: 'A', edges: 'A B 4\nA C 2\nC B 1\nB D 3\nC D 5' }
+    },
+
+    /* --- B. Quiz B-Tree — ThS. Vương Bá Thịnh (5 câu) --- */
+    {
+      id: 'quiz-vbt-btree-q1', examSet: 'quizzes', topic: 'btree', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Quiz B-Tree (ThS. Vương Bá Thịnh) – Câu 1 & 2',
+      title: 'Xử lý thiếu khóa (underflow) khi xóa trong B-Tree',
+      prompt: 'Trong B-Tree bậc $m$, khi xóa 1 khóa ở nút trong (internal node) và khi một nút bị **thiếu khóa** ($< \\lceil m/2 \\rceil - 1$), quy trình chuẩn là:',
+      choices: [
+        'Luôn xóa trực tiếp nút và đẩy toàn bộ con lên cha',
+        'Nếu không ở lá thì thay bằng khóa **lớn nhất cây con trái** (đưa về xóa ở lá); khi thiếu khóa thì **mượn (Borrow/rotate)** anh em trái/phải, nếu không đủ thì **gộp (Merge/combine)** với anh em',
+        'Chỉ mượn từ nút gốc và không bao giờ gộp nút',
+        'Duyệt lại toàn bộ cây để xây lại từ đầu'
+      ],
+      correct: 1,
+      explanation: 'Quy tắc vàng B-Tree: mọi phép xóa đều quy về **xóa ở nút lá** (thay khóa ở nút trong bằng Predecessor — lớn nhất nhánh trái hoặc Successor). Nếu lá thiếu khóa: ưu tiên **Borrow** (mượn qua nút cha từ anh em liền kề có dư), không dư thì **Merge** với anh em kèm 1 khóa của cha!',
+      simConfig: { mode: 'btree', order: 3, insert: '1,3,5,7,9,2,4,6,8,10,12', del: '3,12' }
+    },
+    {
+      id: 'quiz-vbt-btree-q5', examSet: 'quizzes', topic: 'btree', qtype: 'mcq', lo: 'L.O.1.2',
+      source: 'Quiz B-Tree (ThS. Vương Bá Thịnh) – Câu 5',
+      title: 'Độ phức tạp tìm kiếm trên B-Tree bậc m',
+      prompt: 'Theo giáo trình CO2003 (Quiz B-Tree ThS. Vương Bá Thịnh), độ phức tạp tìm kiếm xấu nhất trên **B-Tree bậc $m$** có $n$ phần tử là:',
+      choices: ['$O(1)$', '$O(n)$', '$O(\\log_{m/2} n)$', '$O(n \\log n)$'],
+      correct: 2,
+      explanation: 'Mỗi nút không phải gốc trong B-Tree bậc $m$ có ít nhất $\\lceil m/2 \\rceil$ nhánh con ⇒ chiều cao $h \\le \\lfloor \\log_{\\lceil m/2 \\rceil}(\\frac{n+1}{2}) \\rfloor + 1 = \\mathbf{O(\\log_{m/2} n)}$!',
+      simConfig: { mode: 'btree', order: 5, insert: '3,7,9,23,45,1,5,14,25,24,13,11,8,19,4,31,35,56' }
+    },
+    {
+      id: 'quiz-vbt-btree-q6', examSet: 'quizzes', topic: 'btree', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Quiz B-Tree (ThS. Vương Bá Thịnh) – Câu 6',
+      title: 'Vị trí tách nút (Split) khi B-Tree bị tràn (Overflow)',
+      prompt: 'Khi chèn 1 khóa mới làm một nút B-Tree vượt quá $m - 1$ khóa (overflow), ta **tách nút (split)** như thế nào?',
+      choices: [
+        'Luôn tách ở phần tử cuối cùng và đẩy phần tử cuối sang nút mới',
+        'Luôn tách tại vị trí **giữa (middle / median)** của mảng khóa đã sắp xếp; đẩy khóa giữa lên cha và chuyển nửa phải sang nút mới',
+        'Luôn tách ngay tại vị trí khóa mới vừa chèn',
+        'Xóa khóa nhỏ nhất để nhường chỗ cho khóa mới'
+      ],
+      correct: 1,
+      explanation: 'Tách tại **median** (chính giữa) đảm bảo cả hai nút sau khi tách đều giữ tối thiểu $\\lceil m/2 \\rceil - 1$ khóa, bảo toàn bất biến cân bằng chiều cao của B-Tree!',
+      simConfig: { mode: 'btree', order: 3, insert: '1,3,5,7,9' }
+    },
+    {
+      id: 'quiz-vbt-btree-q8', examSet: 'quizzes', topic: 'btree', qtype: 'short', lo: 'L.O.2.2',
+      source: 'Quiz B-Tree (ThS. Vương Bá Thịnh) – Câu 8',
+      title: 'Chiều cao B-Tree bậc m = 3 sau khi chèn 1, 3, 5, 7, 9, 2, 4, 6, 8',
+      prompt: 'Chèn lần lượt các khóa **`1, 3, 5, 7, 9, 2, 4, 6, 8`** vào **B-Tree rỗng bậc `m = 3`**. Tính **chiều cao** của cây (gốc = mức 0, 1 tầng duy nhất có chiều cao = 1)?',
+      shortAnswer: '3',
+      explanation: '• B-Tree bậc $m=3$ chứa tối đa $m-1 = 2$ khóa/nút (tràn ở khóa thứ 3).\n• Sau khi chèn đủ 9 khóa `1..9`, cây có 3 tầng (`H = 3`) — đã kiểm chứng trực tiếp bằng B-Tree Engine ở khung bên phải!',
+      simConfig: { mode: 'btree', order: 3, insert: '1,3,5,7,9,2,4,6,8' }
+    },
+    {
+      id: 'quiz-vbt-btree-q9', examSet: 'quizzes', topic: 'btree', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Quiz B-Tree (ThS. Vương Bá Thịnh) – Câu 9',
+      title: 'Các khóa ở tầng lá B-Tree (m=3) sau khi chèn 1..12 rồi xóa 3 và 12',
+      prompt: 'Chèn lần lượt **`1, 3, 5, 7, 9, 2, 4, 6, 8, 10, 12`** vào B-Tree bậc `m = 3`, sau đó lần lượt **xóa `3` và `12`**. Tập các khóa nằm ở **tầng lá** theo thứ tự trái → phải là:',
+      choices: ['1 4 5 8 10', '1 5 9 4 10', '1 4 6 8 10', '1 2 4 7 10'],
+      correct: 2,
+      explanation: 'Đã mô phỏng & kiểm chứng từng bước bằng B-Tree Engine: sau khi chèn đủ 11 khóa rồi xóa `3` (mượn/gộp) và xóa `12`, dãy khóa nằm ở các nút lá là **`1 4 6 8 10`** (**Đáp án C**)!',
+      simConfig: { mode: 'btree', order: 3, insert: '1,3,5,7,9,2,4,6,8,10,12', del: '3,12' }
+    },
+
+    /* --- C. Quiz Heap — ThS. Vương Bá Thịnh (4 câu) --- */
+    {
+      id: 'quiz-vbt-heap-q2', examSet: 'quizzes', topic: 'heap', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Quiz Heap (ThS. Vương Bá Thịnh) – Câu 2',
+      title: 'Max-Heap 22 phần tử sau 3 lần xóa gốc (pop)',
+      prompt: 'Cho Max-Heap `{98, 97, 88, 92, 65, 57, 43, 87, 67, 39, 30, 29, 2, 1, 23, 80, 61, 50, 3, 31, 28, 25}`. Mảng Heap còn lại sau **3 lần xóa phần tử lớn nhất** là:',
+      choices: [
+        '{88, 65, 57, 43, 87, 67, 39, 30, 29, 2, 1, 23, 80, 61, 50, 3, 31, 28, 25}',
+        '{88, 87, 57, 80, 65, 31, 43, 61, 67, 39, 30, 29, 2, 1, 23, 25, 28, 50, 3}',
+        '{92, 65, 57, 43, 87, 67, 39, 30, 29, 2, 1, 23, 80, 61, 50, 3, 31, 28, 25}',
+        '{88, 87, 80, 57, 65, 31, 43, 61, 67, 39, 30, 29, 2, 1, 23, 25, 28, 50, 3}'
+      ],
+      correct: 1,
+      explanation: '3 phần tử bị lấy ra lần lượt là `98, 97, 92` (thay bằng `25, 28, 31` rồi `ReHeapDown`). Kết quả kiểm chứng bằng Heap Engine: **`{88, 87, 57, 80, 65, 31, 43, 61, 67, 39, 30, 29, 2, 1, 23, 25, 28, 50, 3}`**!',
+      simConfig: { mode: 'heap', type: 'max', build: 'given', arr: '98,97,88,92,65,57,43,87,67,39,30,29,2,1,23,80,61,50,3,31,28,25', ops: 'pop,pop,pop' }
+    },
+    {
+      id: 'quiz-vbt-heap-q3', examSet: 'quizzes', topic: 'heap', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Quiz Heap (ThS. Vương Bá Thịnh) – Câu 3',
+      title: 'Chèn tuần tự xây Max-Heap từ {52, 35, 67, 27, 93, 13, 92, 23, 54, 28}',
+      prompt: 'Xây dựng **Max-Heap** bằng cách **chèn tuần tự (`ReHeapUp`)** các khóa `{52, 35, 67, 27, 93, 13, 92, 23, 54, 28}`. Mảng Max-Heap thu được là:',
+      choices: [
+        '{93, 67, 92, 35, 54, 13, 52, 23, 27, 28}',
+        '{93, 67, 92, 54, 35, 13, 52, 23, 27, 28}',
+        '{93, 92, 67, 54, 52, 35, 28, 27, 23, 13}',
+        '{93, 54, 92, 52, 35, 13, 67, 23, 27, 28}'
+      ],
+      correct: 1,
+      explanation: '• **Chèn tuần tự (`ReHeapUp`):** **`{93, 67, 92, 54, 35, 13, 52, 23, 27, 28}`** (Đáp án B!).\n• *(So sánh nhanh: nếu dùng **Floyd `BuildHeap` $O(n)$** từ `i = 4..0` thì ra **`{93, 54, 92, 52, 35, 13, 67, 23, 27, 28}`** — đáp án D! Rất hay ra bẫy phân biệt hai cách build!)*',
+      simConfig: { mode: 'heap', type: 'max', build: 'seq', arr: '52,35,67,27,93,13,92,23,54,28' }
+    },
+    {
+      id: 'quiz-vbt-heap-q7', examSet: 'quizzes', topic: 'heap', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Quiz Heap (ThS. Vương Bá Thịnh) – Câu 7 & 8',
+      title: 'Thực hiện ReHeapDown trên cây ngoặc 10(21(16(13,15),12),32(20,30))',
+      prompt: 'Cho cây gần là Max-Heap: `10 (21 (16 (13 15) 12) 32 (20 30))`. Kết quả sau khi gọi **`reheapDown(root)`** tại gốc `10` là:',
+      choices: [
+        '32 (21 (16 (13 15) 12) 30 (10 20))',
+        '32 (21 (16 (13 15) 12) 10 (20 30))',
+        '32 (21 (16 (12 13) 15) 30 (10 20))',
+        '32 (21 (16 (13 15) 12) 30 (20 10))'
+      ],
+      correct: 3,
+      explanation: '• Bước 1: so sánh `10` với 2 con `21, 32` → chọn con lớn hơn là **`32`**, hoán đổi `10 ↔ 32` → `32(21..., 10(20, 30))`.\n• Bước 2: so sánh `10` với 2 con `20, 30` → chọn con lớn hơn là **`30`**, hoán đổi `10 ↔ 30` → **`32 (21 (16 (13 15) 12) 30 (20 10))`**!',
+      simConfig: { mode: 'heap', type: 'max', build: 'given', arr: '10,21,32,16,12,20,30,13,15', ops: '' }
+    },
+    {
+      id: 'quiz-vbt-heap-q9', examSet: 'quizzes', topic: 'heap', qtype: 'mcq', lo: 'L.O.2.1',
+      source: 'Quiz Heap (ThS. Vương Bá Thịnh) – Câu 9',
+      title: 'Nhận diện mảng thỏa mãn bất biến Max-Heap',
+      prompt: 'Mảng 0-indexed nào sau đây là một **Max-Heap hợp lệ** (`a[i] >= a[2i+1]` và `a[i] >= a[2i+2]`)?',
+      choices: [
+        '38, 26, 11, 21, 23, 7, 3, 2, 13, 15',
+        '39, 26, 17, 18, 27, 7, 4, 21, 2, 12',
+        '44, 36, 17, 25, 1, 7, 26, 2, 3, 19',
+        '40, 12, 31, 20, 25, 5, 4, 1, 3, 15'
+      ],
+      correct: 0,
+      explanation: '• **(b) Sai:** `a[1]=26 < a[4]=27` và `a[3]=18 < a[7]=21`.\n• **(c) Sai:** `a[2]=17 < a[6]=26` và `a[4]=1 < a[9]=19`.\n• **(d) Sai:** `a[1]=12 < a[3]=20` và `a[4]=25`.\n• **(a) ĐÚNG:** mọi nút cha `0..4` đều lớn hơn hoặc bằng các con của nó!',
+      simConfig: { mode: 'heap', type: 'max', build: 'given', arr: '38,26,11,21,23,7,3,2,13,15' }
+    },
+
+    /* --- D. Quiz Hashing, Sorting, List, Stack-Queue, Tree-BST, Recursion — ThS. Vương Bá Thịnh (12 câu) --- */
+    {
+      id: 'quiz-vbt-hash-q2', examSet: 'quizzes', topic: 'hashing', qtype: 'mcq', lo: 'L.O.3.1',
+      source: 'Quiz Hashing (ThS. Vương Bá Thịnh) – Câu 2 & 3',
+      title: 'Dò bậc hai (Quadratic) vs Băm đôi (Double Hashing) M = 7 chèn 3,5,7,10,4,17',
+      prompt: 'Cho bảng băm rỗng `M = 7`, `h(k) = k mod 7`, lần lượt chèn **`3, 5, 7, 10, 4, 17`**. Kết quả bảng với **Quadratic Probing** $(h(k) + i^2) \\bmod 7$ và **Double Hashing** ($h_2(k) = 1 + k \\bmod 2$) lần lượt là:',
+      choices: [
+        'Quad: {7, 4, -, 3, 10, 5, -} (17 kẹt)  |  Double: {7, -, 17, 3, 10, 5, 4}',
+        'Quad: {7, 4, 17, 3, 10, 5, -}  |  Double: {7, 17, 10, 3, 4, 5, -}',
+        'Quad: {7, 4, -, 3, 10, 5, 17}  |  Double: {7, -, 10, 3, 4, 5, 17}',
+        'Quad: {3, 5, 7, 10, 4, 17, -}  |  Double: {3, 5, 7, 10, 4, 17, -}'
+      ],
+      correct: 0,
+      explanation: '• **Quadratic (`+ i² mod 7`):** `3→3, 5→5, 7→0, 10→3+1=4, 4→4+4=1`; tới `17`: `h=3` → thử `3+0=3`, `3+1=4`, `3+4=0`, `3+9=5` (chu kỳ mod 7 chỉ sinh `{3, 4, 0, 5}`!) ⇒ **không tìm được khe trống `2` hay `6`!**\n• **Double (`h2=1+k%2`):** `17` có `h1=3, h2=2` → `3` (đầy), `5` (đầy), `0` (đầy), **`2` (trống!)** ⇒ **`{7, -, 17, 3, 10, 5, 4}`**!',
+      simConfig: { mode: 'hash', size: 7, hashFn: 'mod', method: 'quadratic', c1: 0, c2: 1, b0: 0, keys: '3,5,7,10,4,17' }
+    },
+    {
+      id: 'quiz-vbt-hash-q5', examSet: 'quizzes', topic: 'hashing', qtype: 'short', lo: 'L.O.3.1',
+      source: 'Quiz Hashing (ThS. Vương Bá Thịnh) – Câu 5',
+      title: 'Số phép so sánh tìm khóa 17 trên bảng băm Linear Probing M = 7',
+      prompt: 'Cho bảng băm `{7, 17, -, 3, 10, 5, 11}` (`M = 7`, `h(k) = k mod 7`, Linear Probing `+i mod 7`). Bỏ qua thời gian tính hàm băm, cần bao nhiêu phép **so sánh** để tìm thấy khóa **`17`**?',
+      shortAnswer: '6',
+      explanation: '• `h(17) = 17 mod 7 = 3`.\n• Dò tuyến tính vòng quanh mảng: `[3]=3` (1) → `[4]=10` (2) → `[5]=5` (3) → `[6]=11` (4) → `[0]=7` (5) → **`[1]=17` (6 — tìm thấy!)**.\n⇒ Tổng cộng **`6`** phép so sánh!',
+      simConfig: { mode: 'hash', size: 7, hashFn: 'mod', method: 'linear', c1: 1, keys: '3,5,7,10,11,17' }
+    },
+    {
+      id: 'quiz-vbt-sort-q1', examSet: 'quizzes', topic: 'sorting', qtype: 'mcq', lo: 'L.O.3.1',
+      source: 'Quiz Sắp xếp (ThS. Vương Bá Thịnh) – Câu 1 & 2',
+      title: 'Chọn giải thuật sắp xếp tối ưu cho Linked List & mảng gần sắp xếp / đảo ngược',
+      prompt: 'Trong các tình huống sau, nhận định nào **ĐÚNG**?',
+      choices: [
+        'QuickSort luôn tối ưu nhất cho Linked List',
+        'Merge Sort tốt nhất cho Linked List; Insertion Sort tối ưu nhất cho mảng gần đã sắp xếp; Selection Sort ít đổi chỗ nhất ($\\le n-1$) cho mảng đảo ngược',
+        'Bubble Sort luôn có ít phép di chuyển nhất cho mọi mảng đảo ngược',
+        'External sorting dùng khi dữ liệu nằm gọn hoàn toàn trong RAM'
+      ],
+      correct: 1,
+      explanation: '• **Linked List:** Merge Sort tách/trộn bằng con trỏ $O(n\\log n)$, không tốn mảng phụ $O(n)$ và không cần truy cập ngẫu nhiên `a[i]`!\n• **Gần sắp xếp:** Insertion Sort chạy gần $O(n)$ (adaptive).\n• **Ít swap nhất trên mảng đảo ngược:** Selection Sort luôn $\\le n - 1$ lần hoán đổi!',
+      simConfig: { mode: 'sort', algo: 'merge', arr: '38,27,43,3,9,82,10' }
+    },
+    {
+      id: 'quiz-vbt-sort-q9', examSet: 'quizzes', topic: 'sorting', qtype: 'mcq', lo: 'L.O.1.2',
+      source: 'Quiz Sắp xếp (ThS. Vương Bá Thịnh) – Câu 9 & 10',
+      title: 'Phân biệt Internal Sorting vs External Sorting & Radix/Counting Sort',
+      prompt: 'Khi dữ liệu **quá lớn không thể nạp vừa vào bộ nhớ chính (RAM)** thì ta dùng loại sắp xếp nào? Và nhóm thuật toán nào có thể đạt thời gian tuyến tính $O(n)$ (không dựa trên so sánh)?',
+      choices: [
+        'Internal Sorting  |  QuickSort',
+        'External Sorting (thường dùng K-way Merge)  |  Counting Sort / Radix Sort ($O(d(n+k))$)',
+        'Internal Sorting  |  Heap Sort',
+        'Bubble Sorting  |  Selection Sort'
+      ],
+      correct: 1,
+      explanation: '• **External Sorting:** dữ liệu vượt dung lượng RAM, phải chia thành các run trên ổ cứng rồi trộn (External Merge Sort).\n• **Non-comparison Sorting:** **Counting Sort** ($O(n+k)$) và **Radix Sort** ($O(d(n+k))$, dùng Queue theo từng chữ số từ hàng đơn vị LSD lên) phá vỡ cận dưới $\\Omega(n\\log n)$ của sắp xếp so sánh!',
+      simConfig: { mode: 'sort', algo: 'merge', arr: '12,11,13,5,6,7' }
+    },
+    {
+      id: 'quiz-vbt-list-q14', examSet: 'quizzes', topic: 'linear', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Quiz List (ThS. Vương Bá Thịnh) – Câu 14 & 17',
+      title: 'Xóa an toàn 1 nút p và giải phóng toàn bộ Singly Linked List',
+      prompt: 'Cho Singly Linked List có con trỏ `head`, `p` là nút cần xóa và `p_pre` là nút đứng ngay trước `p` (`NULL` nếu `p == head`). Đoạn mã nào xóa nút `p` **đúng & không rò rỉ bộ nhớ / lỗi NULL**?',
+      choices: [
+        'if (p_pre == NULL) head = p->link; else p_pre->link = p->link; delete p_pre; count--;',
+        'p_pre->link = p->link; delete p; count--;',
+        'if (p_pre == NULL) head = p->link; else p_pre->link = p->link; delete p; count--;',
+        'p_pre->link = p->link; p->link = p_pre; count--;'
+      ],
+      correct: 2,
+      explanation: 'Phải kiểm tra **`if (p_pre == NULL)`** (trường hợp xóa đúng `head` → cập nhật `head = p->link`), ngược lại mới nối `p_pre->link = p->link`, cuối cùng **`delete p;`** (KHÔNG `delete p_pre;`!) và giảm `count--`.',
+      simConfig: { mode: 'linear', linMode: 'linked-list', input: 'addtail 10, addtail 20, addtail 30, reverse' }
+    },
+    {
+      id: 'quiz-vbt-list-q18', examSet: 'quizzes', topic: 'linear', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Quiz List (ThS. Vương Bá Thịnh) – Câu 18',
+      title: 'Tìm kiếm giá trị trong Ordered Linked List (tránh bẫy p->data > value)',
+      prompt: 'Khi tìm `value` trong một **Singly Linked List tăng dần**, sau vòng lặp `p_pre = NULL; p = head; while (p != NULL && p->data < value) { p_pre = p; p = p->link; }`, câu lệnh `return` nào **chính xác tuyệt đối**?',
+      choices: [
+        'return (p != NULL);',
+        'if (p == NULL) return 0; else return (p->data == value);',
+        'return (p_pre != NULL);',
+        'return (p == NULL);'
+      ],
+      correct: 1,
+      explanation: 'Bẫy cực hay! Nếu `value = 15` mà danh sách là `10 → 20`, vòng lặp dừng tại `p = 20` (`p != NULL`!) nhưng `15` **không hề có trong danh sách**! Do đó bắt buộc kiểm tra **`p != NULL && p->data == value`**!',
+      simConfig: { mode: 'linear', linMode: 'linked-list', input: 'addtail 10, addtail 20, addtail 30' }
+    },
+    {
+      id: 'quiz-vbt-sq-q9', examSet: 'quizzes', topic: 'linear', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Quiz Stack-Queue (ThS. Vương Bá Thịnh) – Câu 9 & 18',
+      title: 'Đảo ngược 1 Stack bằng cấu trúc phụ (Stack vs Queue)',
+      prompt: 'Cách nào sau đây **đảo ngược** đúng thứ tự các phần tử bên trong một `Stack`?',
+      choices: [
+        'Pop hết sang `stack_tmp`, rồi Pop `stack_tmp` Push lại về `stack`',
+        'Pop hết sang `queue`, rồi Dequeue từ `queue` Push lại về `stack`',
+        'Pop hết sang `list_tmp` bằng `InsertFirst`, rồi `RemoveFirst` Push lại về `stack`',
+        'Top hết sang `queue`, rồi Dequeue Push lại về `stack`'
+      ],
+      correct: 1,
+      explanation: '• Đẩy `Stack [1,2,3(top)]` sang **`Queue`**: Pop `3,2,1` → `Queue [3(front),2,1]`. Dequeue `3,2,1` Push lại `Stack` → **`Stack [3,2,1(top)]`** (ĐẢO THÀNH CÔNG!).\n• Chuyển qua `stack_tmp` bị đảo 2 lần → **về nguyên cũ**! Dùng `Top` không làm rỗng Stack → lặp vô hạn!',
+      simConfig: { mode: 'linear', linMode: 'brackets', input: '((()))' }
+    },
+    {
+      id: 'quiz-vbt-tree-q6', examSet: 'quizzes', topic: 'bst', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Quiz Tree-BST (ThS. Vương Bá Thịnh) – Câu 6',
+      title: 'Bẫy NULL pointer khi duyệt BFS cây nhị phân',
+      prompt: 'Khi duyệt cây nhị phân theo chiều rộng (BFS) bằng `Queue`, lỗi phổ biến nào khiến chương trình bị crash (Segmentation Fault) khi gặp **cây rỗng**?',
+      choices: [
+        'Dùng `Queue` thay vì `Stack`',
+        'Gọi `q.enQueue(root)` mà **không kiểm tra `if (root != NULL)`** trước vòng lặp `while (!q.isEmpty())`',
+        'Kiểm tra `if (p->left != NULL)` trước khi push con trái',
+        'In `p->data` trước khi xét con trái và con phải'
+      ],
+      correct: 1,
+      explanation: 'Nếu cây rỗng (`root == NULL`) mà vẫn `enQueue(NULL)`, `q.isEmpty()` sẽ trả về **`false`**, vòng lặp lấy `p = NULL` ra rồi truy cập `p->data` → **Segmentation Fault**!',
+      simConfig: { mode: 'bst', submode: 'build', insert: '50,30,70,20,40,60,80' }
+    },
+    {
+      id: 'quiz-vbt-rec-q3', examSet: 'quizzes', topic: 'complexity', qtype: 'mcq', lo: 'L.O.1.1',
+      source: 'Quiz Đệ quy (ThS. Vương Bá Thịnh) – Câu 3 & 4',
+      title: 'Lỗi thiếu điều kiện dừng (base case) trong binary_search và gcd đệ quy',
+      prompt: 'Cho hàm đệ quy:\n```cpp\nint binary_search(int A[], int T, int L, int R) {\n  int m = (L + R) / 2;\n  if (A[m] == T) return m;\n  else if (A[m] < T) return binary_search(A, T, m+1, R);\n  else return binary_search(A, T, L, m-1);\n}\n```\nVấn đề nghiêm trọng nhất của đoạn mã trên là gì?',
+      choices: [
+        'Không thể tính trung điểm bằng `(L + R) / 2`',
+        'Thiếu điều kiện dừng `if (L > R) return -1;` nên khi `T` không có trong `A` sẽ đệ quy vô hạn / tràn mảng',
+        'Phải đổi `A[m] < T` thành `A[m] > T`',
+        'Hoàn toàn đúng, chạy trong $O(\\log n)$'
+      ],
+      correct: 1,
+      explanation: 'Mọi hàm `binary_search` đệ quy đều bắt buộc có **base case thứ hai**: `if (L > R) return -1;` để dừng an toàn khi phần tử không tồn tại trong mảng!',
+      simConfig: { mode: 'search', algo: 'binary', arr: '1,5,8,11,19,22,31,35,40,45,48,49,50', target: 99 }
+    },
+    {
+      id: 'quiz-vbt-rec-q5', examSet: 'quizzes', topic: 'complexity', qtype: 'mcq', lo: 'L.O.1.1',
+      source: 'Quiz Đệ quy (ThS. Vương Bá Thịnh) – Câu 5',
+      title: 'Đệ quy tương hỗ (Mutual Recursion) lặp vô hạn',
+      prompt: 'Xét hai hàm:\n```cpp\nint max_rel(int a, int b) { return (a > b) ? a : min_rel(a, b); }\nint min_rel(int a, int b) { return (a > b) ? b : max_rel(a, b); }\n```\nKhi gọi `max_rel(2, 5)`, điều gì sẽ xảy ra?',
+      choices: [
+        'Trả về 5',
+        'Trả về 2',
+        'Chạy lặp vô hạn (Stack Overflow) vì `a <= b` không đổi qua hai hàm gọi qua lại',
+        'Lỗi biên dịch'
+      ],
+      correct: 2,
+      explanation: 'Với `a = 2, b = 5` (`a <= b`): `max_rel(2,5) → min_rel(2,5) → max_rel(2,5) → ...` — tham số không hề tiến về base case ⇒ **Stack Overflow**!',
+      simConfig: { mode: 'complexity', fn: 'fibo', n: 4 }
+    },
+
+    /* --- E. Quiz AVL Tree — ThS. Trần Ngọc Bảo Duy (4 câu có đáp án chuẩn BKEL) --- */
+    {
+      id: 'quiz-bd-avl-q1', examSet: 'quizzes', topic: 'avl-splay', qtype: 'short', lo: 'L.O.2.1',
+      source: 'Quiz AVL Tree (ThS. Trần Ngọc Bảo Duy) – Câu 1',
+      title: 'Chiều cao tối đa của cây AVL có đúng 7 nút',
+      prompt: 'Theo quy ước `chiều cao = mức lá sâu nhất + 1` (gốc có chiều cao `1`), **chiều cao tối đa** của một cây AVL có **7 nút** là bao nhiêu?',
+      shortAnswer: '4',
+      explanation: 'Dùng công thức số nút tối thiểu AVL: $N(1)=1, N(2)=2, N(3)=4, N(4)=7, N(5)=12$. Vì $N(4) = 7 \\le 7 < N(5) = 12$, chiều cao tối đa là **`4`**!',
+      simConfig: { mode: 'avl', ops: '4,2,6,1,3,5,7' }
+    },
+    {
+      id: 'quiz-bd-avl-q5', examSet: 'quizzes', topic: 'avl-splay', qtype: 'short', lo: 'L.O.2.2',
+      source: 'Quiz AVL Tree (ThS. Trần Ngọc Bảo Duy) – Câu 5',
+      title: 'Chèn 200, 250, 100, 225, 170, 210, 195 vào AVL → Nút tầng thấp nhất',
+      prompt: 'Chèn lần lượt **`200, 250, 100, 225, 170, 210, 195`** vào cây AVL rỗng. Liệt kê các nút ở **tầng thấp nhất (sâu nhất)** từ trái sang phải (cách nhau dấu phẩy).',
+      shortAnswer: '100, 195, 210, 250',
+      explanation: 'Đã kiểm chứng bằng AVL Engine: cây cuối cùng có các mức `L0: [200]`, `L1: [170, 225]`, **`L2: [100, 195, 210, 250]`** — hoàn toàn cân bằng hoàn chỉnh!',
+      simConfig: { mode: 'avl', ops: '200,250,100,225,170,210,195' }
+    },
+    {
+      id: 'quiz-bd-avl-q7', examSet: 'quizzes', topic: 'avl-splay', qtype: 'short', lo: 'L.O.2.2',
+      source: 'Quiz AVL Tree (ThS. Trần Ngọc Bảo Duy) – Câu 7',
+      title: 'Chèn 2020, 128, 72, 190, 200, 120, 150, 132 vào AVL → PreOrder (NLR)',
+      prompt: 'Chèn lần lượt **`2020, 128, 72, 190, 200, 120, 150, 132`** vào cây AVL rỗng. Nhập thứ tự duyệt **PreOrder (NLR)** (cách nhau dấu phẩy).',
+      shortAnswer: '128, 72, 120, 200, 150, 132, 190, 2020',
+      explanation: 'Đã kiểm chứng từng bước bằng AVL Engine & khớp 100% đáp án BKEL: PreOrder = **`128, 72, 120, 200, 150, 132, 190, 2020`**!',
+      simConfig: { mode: 'avl', ops: '2020,128,72,190,200,120,150,132' }
+    },
+    {
+      id: 'quiz-bd-avl-q9', examSet: 'quizzes', topic: 'avl-splay', qtype: 'short', lo: 'L.O.2.2',
+      source: 'Quiz AVL Tree (ThS. Trần Ngọc Bảo Duy) – Câu 9',
+      title: 'AVL chèn 9 nút rồi xóa 19, 150 → Các nút ở mức (level) 2',
+      prompt: 'Chèn lần lượt **`2021, 19, 902, 100, 129, 200, 150, 140, 130`** vào cây AVL rỗng, sau đó **xóa `19` và `150`**. Liệt kê các nút ở **mức (level) 2** từ trái sang phải (gốc ở mức 0).',
+      shortAnswer: '100, 130, 200, 2021',
+      explanation: 'Đã kiểm chứng bằng AVL Engine & khớp 100% đáp án BKEL: `L0: [140]`, `L1: [129, 902]`, **`L2: [100, 130, 200, 2021]`**!',
+      simConfig: { mode: 'avl', ops: '2021,19,902,100,129,200,150,140,130', del: '19,150' }
+    },
+
+    /* --- F. DSA_FINAL_HK211.pdf (4 câu bổ sung chưa có trong ck211) --- */
+    {
+      id: 'ck211-extra-q5', examSet: 'ck211', topic: 'bst', qtype: 'mcq', lo: 'L.O.3.3',
+      source: 'Đề Cuối kỳ HK211 (DSA_FINAL_HK211) – Câu 5',
+      title: 'Hoàn thiện hàm đếm số nút có đúng 2 con trên cây nhị phân',
+      prompt: 'Hoàn thiện hàm đệ quy đếm số nút có **đúng 2 con**:\n```cpp\nint foo(Node* node) {\n  if (node == NULL) return 0;\n  if (/*C1*/) return foo(node->left) + foo(node->right) + 1;\n  else        return foo(node->left) + foo(node->right);\n}\n```\nĐiều kiện `/*C1*/` đúng là:',
+      choices: [
+        'node->left != NULL || node->right != NULL',
+        'node->left != NULL && node->right != NULL',
+        'node->left == NULL && node->right == NULL',
+        'node->left != NULL'
+      ],
+      correct: 1,
+      explanation: 'Nút có đúng 2 con khi **đồng thời** tồn tại con trái **VÀ** con phải (`&&`). (`||` đếm nút có ≥1 con; `== && ==` đếm nút lá!)',
+      simConfig: { mode: 'bst', submode: 'build', insert: '50,30,70,20,40,60,80' }
+    },
+    {
+      id: 'ck211-extra-q12', examSet: 'ck211', topic: 'hashing', qtype: 'short', lo: 'L.O.3.1',
+      source: 'Đề Cuối kỳ HK211 (DSA_FINAL_HK211) – Câu 12',
+      title: 'Interpolation Search tìm khóa 49 trên mảng 25 phần tử',
+      prompt: 'Cho dãy `[1, 5, 7, 8, 16, 30, 33, 35, 41, 49, 51, 52, 59, 61, 65, 68, 69, 71, 72, 75, 76, 83, 85, 89, 97]`. Dùng **Interpolation Search** để tìm **`49`**. Số vị trí dò tìm (`probes`) đã đi qua cho đến khi dừng là:',
+      shortAnswer: '3',
+      explanation: 'Dùng công thức `pos = lo + floor((hi - lo) * (key - a[lo]) / (a[hi] - a[lo]))` — đã kiểm chứng bằng Search Engine: mất đúng **`3`** lần dò để tìm ra `49` tại chỉ số `9`!',
+      simConfig: { mode: 'search', algo: 'interpolation', arr: '1,5,7,8,16,30,33,35,41,49,51,52,59,61,65,68,69,71,72,75,76,83,85,89,97', target: 49 }
+    },
+    {
+      id: 'ck211-extra-q13', examSet: 'ck211', topic: 'bst', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Đề Cuối kỳ HK211 (DSA_FINAL_HK211) – Câu 13',
+      title: 'Chiều cao BST sau khi chèn 91, 3, 62, 14, 44, 20, 58, 42, 17, 59, 76, 94',
+      prompt: 'Lần lượt thêm **`91, 3, 62, 14, 44, 20, 58, 42, 17, 59, 76, 94`** vào cây BST ban đầu rỗng. **Chiều cao** của cây (1-based) sau khi thêm là:',
+      choices: ['5', '6', '7', '8'],
+      correct: 2,
+      explanation: 'Đường dài nhất từ gốc đi qua 7 nút (`91 → 3 → 62 → 14 → 44 → 20 → 17` và nhánh `... → 58 → 59`) ⇒ Chiều cao **`H = 7`** (đã kiểm chứng bằng BST Engine!).',
+      simConfig: { mode: 'bst', submode: 'build', insert: '91,3,62,14,44,20,58,42,17,59,76,94' }
+    },
+    {
+      id: 'ck211-extra-q15', examSet: 'ck211', topic: 'btree', qtype: 'mcq', lo: 'L.O.2.2',
+      source: 'Đề Cuối kỳ HK211 (DSA_FINAL_HK211) – Câu 15',
+      title: 'Chiều cao B-Tree (m=3) sau khi chèn 46, 99, 25, 60, 48, 15, 92, 57, 93, 45',
+      prompt: 'Lần lượt thêm các số **`46, 99, 25, 60, 48, 15, 92, 57, 93, 45`** vào một **B-Tree bậc `m = 3`**. Chiều cao của cây sau khi thêm là:',
+      choices: ['2', '3', '4', '5'],
+      correct: 1,
+      explanation: 'Đã kiểm chứng từng bước split bằng B-Tree Engine (`m = 3`): cây cuối cùng có đúng **`3`** tầng (**`H = 3`**, Đáp án B)!',
+      simConfig: { mode: 'btree', order: 3, insert: '46,99,25,60,48,15,92,57,93,45' }
+    },
+
+    /* --- G. Tổng hợp Quiz Giữa kỳ [Có đáp án]: Recursion.pdf & StackQueue.pdf (5 câu) --- */
+    {
+      id: 'quiz-rec-hanoi', examSet: 'quizzes', topic: 'complexity', qtype: 'mcq', lo: 'L.O.1.1',
+      source: 'Tổng hợp Quiz HCMUT [Có đáp án] – Recursion Q5',
+      title: 'Hoàn thiện 3 lời gọi đệ quy bài toán Tháp Hà Nội',
+      prompt: 'Hoàn thiện nhánh `else` của hàm `move(int n, char src, char dest, char aux)` chuyển `n` đĩa từ `src` sang `dest` dùng cọc trung gian `aux`:',
+      choices: [
+        'move(n-1, src, aux, dest); move(1, src, dest, aux); move(n-1, aux, dest, src);',
+        'move(n-1, src, aux, dest); move(1, dest, src, aux); move(n-1, aux, dest, src);',
+        'move(n-1, src, dest, aux); move(1, src, dest, aux); move(n-1, dest, src, aux);',
+        'move(n-1, aux, src, dest); move(1, src, aux, dest); move(n-1, dest, src, aux);'
+      ],
+      correct: 0,
+      explanation: '3 bước kinh điển: (1) dời `n-1` đĩa trên từ `src → aux` (dùng `dest`); (2) dời đĩa lớn nhất từ `src → dest`; (3) dời `n-1` đĩa từ `aux → dest` (dùng `src`). Tổng số bước: $2^n - 1$.',
+      simConfig: { mode: 'complexity', fn: 'hanoi', n: 4 }
+    },
+    {
+      id: 'quiz-rec-q7', examSet: 'quizzes', topic: 'complexity', qtype: 'short', lo: 'L.O.1.2',
+      source: 'Tổng hợp Quiz HCMUT [Có đáp án] – Recursion Q7',
+      title: 'Đếm số dấu "*" in ra của hàm đệ quy func(32)',
+      prompt: 'Cho hàm:\n```cpp\nvoid func(int n) {\n  if (n > 1) func(n - 1);\n  for (int i = 0; i < n; i++) cout << "*";\n}\n```\nVới **`n = 32`**, tổng số dấu `*` được in ra là bao nhiêu?',
+      shortAnswer: '528',
+      explanation: 'Số dấu `*` in ra theo thứ tự quay lui: $1 + 2 + 3 + \\dots + 32 = \\frac{32 \\times 33}{2} =$ **`528`**!',
+      simConfig: { mode: 'complexity', fn: 'cmpCount', n: 5 }
+    },
+    {
+      id: 'quiz-rec-q12', examSet: 'quizzes', topic: 'complexity', qtype: 'mcq', lo: 'L.O.1.2',
+      source: 'Tổng hợp Quiz HCMUT [Có đáp án] – Recursion Q12',
+      title: 'Giải phương trình truy hồi tuyến tính func(n) = 3f(n-1) + 4f(n-2)',
+      prompt: 'Cho hàm:\n```cpp\nint func(int n) {\n  if (n == 0) return 1;\n  if (n == 1) return 4;\n  return 3 * func(n - 1) + 4 * func(n - 2);\n}\n```\nGiá trị của **`func(15)`** bằng:',
+      choices: ['$4^{14}$', '$4^{15}$', '$3^{15} + 4^{15}$', '$2^{15}$'],
+      correct: 1,
+      explanation: 'Phương trình đặc trưng: $r^2 - 3r - 4 = 0 \\Rightarrow r = 4$ hoặc $r = -1$. Với `f(0) = 1 = 4⁰`, `f(1) = 4 = 4¹`, quy nạp ngay được $f(n) = \\mathbf{4^n} \\implies f(15) = 4^{15} = 1{,}073{,}741{,}824$!',
+      simConfig: { mode: 'complexity', fn: 'fibo', n: 5 }
+    },
+    {
+      id: 'quiz-rec-q15', examSet: 'quizzes', topic: 'complexity', qtype: 'short', lo: 'L.O.1.1',
+      source: 'Tổng hợp Quiz HCMUT [Có đáp án] – Recursion Q15',
+      title: 'Truy vết đệ quy đuôi func(7, 33)',
+      prompt: 'Cho hàm:\n```cpp\nint func(int x, int y) {\n  if (x == 0) return y;\n  return func(x - 1, x + y);\n}\n```\nGiá trị của **`func(7, 33)`** là bao nhiêu?',
+      shortAnswer: '61',
+      explanation: 'Mỗi bước cộng thêm `x` vào `y`: $y + (7 + 6 + 5 + 4 + 3 + 2 + 1) = 33 + \\frac{7 \\times 8}{2} = 33 + 28 =$ **`61`**!',
+      simConfig: { mode: 'complexity', fn: 'cmpCount', n: 5 }
+    },
+    {
+      id: 'quiz-sq-p2-q4', examSet: 'quizzes', topic: 'linear', qtype: 'mcq', lo: 'L.O.2.1',
+      source: 'Tổng hợp Quiz HCMUT [Có đáp án] – StackQueue P2 Q4',
+      title: 'Điều kiện Đầy/Rỗng Circular Queue chứa tối đa n−1 phần tử trên mảng kích thước n',
+      prompt: 'Một Circular Queue có sức chứa **`n - 1`** phần tử được cài đặt trên mảng kích thước **`n`**, ban đầu `REAR = FRONT = 0`. Điều kiện nhận biết **ĐẦY** và **RỖNG** là:',
+      choices: [
+        'Đầy: `(REAR + 1) mod n == FRONT`  |  Rỗng: `REAR == FRONT`',
+        'Đầy: `(FRONT + 1) mod n == REAR`  |  Rỗng: `REAR == FRONT`',
+        'Đầy: `REAR == FRONT`  |  Rỗng: `(REAR + 1) mod n == FRONT`',
+        'Đầy: `(REAR + 1) mod n == FRONT`  |  Rỗng: `(FRONT + 1) mod n == REAR`'
+      ],
+      correct: 0,
+      explanation: 'Quy ước **bỏ trống 1 ô** để phân biệt Đầy và Rỗng khi không dùng biến `count`: Rỗng khi `REAR == FRONT`; Đầy khi bước kế của `REAR` chạm `FRONT`, tức **`(REAR + 1) mod n == FRONT`**!',
+      simConfig: { mode: 'linear', linMode: 'circular-queue', input: 'deq, enq 5, enq 2', param: '6;2;5;3,5,1,8' }
+    },
+
+    /* --- H. Chủ đề Lý thuyết Mở rộng (Red-Black Tree) — 1 câu nhận diện --- */
+    {
+      id: 'theory-rbtree-vs-avl', examSet: 'quizzes', topic: 'avl-splay', qtype: 'mcq', lo: 'L.O.2.1',
+      source: 'Bổ sung So sánh Cây Cân bằng (AVL vs Red-Black Tree)',
+      title: 'So sánh cây Đỏ-Đen (Red-Black Tree) với cây AVL',
+      prompt: 'Phát biểu nào sau đây **ĐÚNG** khi so sánh **Red-Black Tree** (dùng trong `std::map` / `std::set` C++) với **AVL Tree**?',
+      choices: [
+        'Red-Black Tree cân bằng chặt hơn AVL nên tìm kiếm luôn nhanh hơn',
+        'AVL cân bằng chặt hơn (chiều cao thấp hơn → tìm kiếm nhanh hơn); Red-Black Tree cho phép chiều cao $\\le 2\\log_2(n+1)$ nhưng **ít phép xoay hơn khi chèn/xóa**',
+        'Cả hai đều có thể suy biến thành $O(n)$ giống BST thường',
+        'Red-Black Tree không phải là Binary Search Tree'
+      ],
+      correct: 1,
+      explanation: '• **AVL:** `|BF| ≤ 1`, chiều cao $< 1.44\\log_2(n+2)$ → tối ưu cho bài toán **đọc/tìm kiếm nhiều**.\n• **Red-Black Tree:** chiều cao $\\le 2\\log_2(n+1)$, tối đa **2 phép xoay khi chèn / 3 phép xoay khi xóa** → tối ưu cho bài toán **chèn/xóa liên tục** (nên `std::map`, `std::set`, `TreeMap` Java dùng Red-Black Tree)!',
+      simConfig: { mode: 'avl', ops: '2,1,4,5,9,3,6,7' }
+    },
+
+    /* --- I. Đề thi Thực hành Lab_Dot2_HK202.docx (2 câu Tự luận Code C++/JS có Run & Check 10 testcases!) --- */
+    {
+      id: 'lab-hk202-largest-num', examSet: 'labs_coding', topic: 'coding', qtype: 'coding', lo: 'L.O.3.2',
+      source: 'Đề thi Thực hành Lab Đợt 2 HK202 (Lab_Dot2_HK202.docx) – Bài 1',
+      title: 'Largest Number — Ghép mảng số tạo số lớn nhất (Custom Sort Comparator)',
+      prompt: 'Cho mảng số nguyên không âm `nums`. Sắp xếp lại các phần tử để khi **ghép chuỗi** tạo thành số lớn nhất có thể, trả về dạng `string`.\n- **Ví dụ 1:** `[10, 2]` → `"210"`\n- **Ví dụ 2:** `[3, 30, 34, 5, 9]` → `"9534330"`\n- **Bẫy:** `[0, 0]` → `"0"` (KHÔNG trả `"00"`!).\n\n*Gợi ý comparator:* So sánh chuỗi `a + b` và `b + a` (`a + b > b + a` thì `a` đứng trước `b`)!',
+      shortAnswer: 'Sắp xếp với comparator (s1 + s2 > s2 + s1) và kiểm tra nếu kết quả bắt đầu bằng "0" thì trả "0"',
+      explanation: '```cpp\nstring largestNumber(vector<int> nums) {\n  int n = nums.size();\n  vector<string> s(n);\n  for (int i = 0; i < n; i++) s[i] = to_string(nums[i]);\n  // Sắp xếp chọn / đổi chỗ với comparator: s[i] + s[j] < s[j] + s[i]\n  for (int i = 0; i < n - 1; i++)\n    for (int j = i + 1; j < n; j++)\n      if (s[i] + s[j] < s[j] + s[i]) swap(s[i], s[j]);\n  if (s[0] == "0") return "0";\n  string ans = "";\n  for (int i = 0; i < n; i++) ans += s[i];\n  return ans;\n}\n```',
+      simConfig: { mode: 'sort', algo: 'selection', arr: '3,30,34,5,9' }
+    },
+    {
+      id: 'lab-hk202-course-sched', examSet: 'labs_coding', topic: 'coding', qtype: 'coding', lo: 'L.O.3.3',
+      source: 'Đề thi Thực hành Lab Đợt 2 HK202 (Lab_Dot2_HK202.docx) – Bài 2',
+      title: 'Course Schedule — Kiểm tra xếp lịch học bằng Topological Sort (Kahn BFS)',
+      prompt: 'Có `numCourses` môn học đánh số `0..numCourses-1` và danh sách điều kiện tiên quyết `prereq` (mỗi cặp `[a, b]` nghĩa là phải học `b` **trước** `a`, tức có cung `b → a`).\n\nViết hàm `bool canFinish(int numCourses, vector<vector<int>> prereq)` trả về `true` nếu có thể hoàn thành tất cả các môn (tức đồ thị là DAG không chu trình), ngược lại `false`.\n\n*Mở rộng (Course Schedule II):* Ghi nhận thêm các đỉnh pop khỏi Queue `q` chính là một thứ tự học **Topological Sort** hợp lệ!',
+      shortAnswer: 'Kahn BFS: tính indeg[a]++, đưa mọi đỉnh indeg=0 vào Queue; đếm số đỉnh lấy ra == numCourses',
+      explanation: '```cpp\nbool canFinish(int numCourses, vector<vector<int>> prereq) {\n  vector<vector<int>> adj(numCourses);\n  vector<int> indeg(numCourses, 0);\n  for (int i = 0; i < prereq.size(); i++) {\n    int a = prereq[i][0], b = prereq[i][1];\n    adj[b].push_back(a);\n    indeg[a]++;\n  }\n  queue<int> q;\n  for (int i = 0; i < numCourses; i++)\n    if (indeg[i] == 0) q.push(i);\n  int done = 0;\n  while (!q.empty()) {\n    int u = q.front(); q.pop();\n    done++;\n    for (int j = 0; j < adj[u].size(); j++) {\n      int v = adj[u][j];\n      indeg[v]--;\n      if (indeg[v] == 0) q.push(v);\n    }\n  }\n  return done == numCourses;\n}\n```',
+      simConfig: { mode: 'graph', algo: 'topo-kahn', directed: true, start: 'A', edges: 'B A\nC B\nD C' }
     }
   ];
 

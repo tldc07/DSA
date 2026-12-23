@@ -176,6 +176,7 @@
         global.AppBridge.renderWalkthroughBox($('bst-walkthrough'), {
           title: 'Truy vết Dựng & Duyệt Cây từng Bước',
           subtitle: `Bước ${stepIdx + 1}/${sim.steps.length}`,
+          onStepClick: (i) => { stepIdx = i; render(); },
           steps: sim.steps.map((st, idx) => ({
             title: `${idx + 1}. ${st.op}`,
             badge: idx === stepIdx ? 'Đang xem' : '',
@@ -338,6 +339,7 @@
         global.AppBridge.renderWalkthroughBox($('avls-walkthrough'), {
           title: isAVL ? 'Truy vết Chèn/Xóa & Xoay Cân bằng AVL' : 'Truy vết Splay Tree (Zig / Zag / Zig-Zig / Zig-Zag)',
           subtitle: `Bước ${stepIdx + 1}/${sim.steps.length}`,
+          onStepClick: (i) => { stopPlay(); stepIdx = i; render(); },
           steps: sim.steps.map((st, idx) => ({
             title: `${idx + 1}. ${st.op}`,
             badge: st.badge || st.rotation || (idx === stepIdx ? 'Đang xem' : ''),
@@ -480,6 +482,7 @@
         global.AppBridge.renderWalkthroughBox($('bt-walkthrough'), {
           title: `Truy vết B-Tree (m = ${sim.order})`,
           subtitle: `Bước ${stepIdx + 1}/${sim.steps.length}`,
+          onStepClick: (i) => { stopPlay(); stepIdx = i; render(); },
           steps: sim.steps.map((st, idx) => ({
             title: `${idx + 1}. ${st.op}`,
             badge: st.badge || (st.split ? 'SPLIT' : (idx === stepIdx ? 'Đang xem' : '')),
@@ -621,6 +624,7 @@
         global.AppBridge.renderWalkthroughBox($('hp-walkthrough'), {
           title: `Truy vết ${sim.type === 'max' ? 'Max-Heap' : 'Min-Heap'} (${sim.buildMode})`,
           subtitle: `Bước ${stepIdx + 1}/${sim.steps.length}`,
+          onStepClick: (i) => { stopPlay(); stepIdx = i; render(); },
           steps: sim.steps.map((st, idx) => ({
             title: `${idx + 1}. ${st.badge || st.op || 'Bước'}`,
             badge: (st.swap && st.swap.length) ? 'SWAP' : (idx === stepIdx ? 'Đang xem' : ''),
@@ -807,6 +811,7 @@
         global.AppBridge.renderWalkthroughBox($('gr-walkthrough'), {
           title: `Truy vết Giải thuật Đồ thị (${sim.algo.toUpperCase()})`,
           subtitle: `Bước ${stepIdx + 1}/${sim.steps.length}`,
+          onStepClick: (i) => { stopPlay(); stepIdx = i; render(); },
           steps: sim.steps.map((st, idx) => ({
             title: `${idx + 1}. ${st.badge || 'Bước'}`,
             badge: idx === stepIdx ? 'Đang xem' : '',

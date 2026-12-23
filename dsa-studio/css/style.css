@@ -1436,6 +1436,26 @@ body.light-theme .math-block { background: #f8fafc; }
   font-family: var(--font-mono);
   font-size: 12px;
 }
+.ai-switch-notice {
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  border-left: 3px solid var(--amber);
+  background: var(--amber-dim);
+  color: var(--text-primary);
+  font-size: 11.8px;
+  line-height: 1.45;
+}
+.ai-switch-notice code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--amber);
+  background: rgba(0, 0, 0, 0.12);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
 .ai-drawer-messages .msg-ai pre,
 .ai-drawer-messages .chat-msg.ai .chat-bubble pre,
 .teach-ai-messages .chat-msg.ai .chat-bubble pre {
@@ -2085,7 +2105,29 @@ body.light-theme .theory-drawer-body code {
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-surface);
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s, box-shadow 0.15s;
+}
+.wt-step-clickable {
+  cursor: pointer;
+}
+.wt-step-clickable:hover {
+  border-color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan-dim) 45%, var(--bg-surface));
+  transform: translateX(2px);
+}
+.wt-step-clickable:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.wt-click-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-surface);
+  white-space: nowrap;
 }
 .wt-step-active {
   border-color: var(--cyan);

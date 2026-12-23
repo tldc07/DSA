@@ -177,14 +177,22 @@
       this.onProgressChanged.forEach(fn => fn());
     },
 
-    renderWalkthroughBox(containerEl, { title, subtitle, steps }) {
+    renderWalkthroughBox(containerEl, { title, subtitle, steps, onStepClick }) {
       if (!containerEl) return;
+      const clickable = typeof onStepClick === 'function';
       const wasExpanded = !!containerEl.querySelector('.sim-walkthrough-box.expanded');
       const prevScroll = containerEl.querySelector('.sim-walkthrough-scroll')?.scrollTop || 0;
-      const items = (steps || []).map(st => {
-        const cls = st.tone === 'active' ? ' wt-step-active' : (st.tone === 'warn' ? ' wt-step-warn' : (st.tone === 'ok' ? ' wt-step-ok' : ''));
+      const skipAutoScroll = containerEl.dataset.wtFromClick === '1';
+      delete containerEl.dataset.wtFromClick;
+      const items = (steps || []).map((st, idx) => {
+        const stepIdxVal = st.stepIndex !== undefined ? st.stepIndex : idx;
+        const cls = (st.tone === 'active' ? ' wt-step-active' : (st.tone === 'warn' ? ' wt-step-warn' : (st.tone === 'ok' ? ' wt-step-ok' : '')))
+          + (clickable ? ' wt-step-clickable' : '');
+        const attrs = clickable
+          ? ` data-wt-step="${stepIdxVal}" role="button" tabindex="0" aria-pressed="${st.tone === 'active' ? 'true' : 'false'}" title="Bấm để xem hình ảnh trực quan của bước này"`
+          : '';
         return `
-          <div class="wt-step${cls}">
+          <div class="wt-step${cls}"${attrs}>
             <div class="wt-step-head">
               <span>${esc(st.title)}</span>
               ${st.badge ? `<span class="badge ${st.badgeCls || 'badge-cyan'}">${esc(st.badge)}</span>` : ''}
@@ -198,6 +206,7 @@
           <div class="sim-walkthrough-header">
             <div class="sim-walkthrough-title">📖 ${esc(title)}</div>
             <div class="flex flex-wrap items-center gap-2">
+              ${clickable ? `<span class="wt-click-hint">👆 Bấm bước để xem</span>` : ''}
               ${subtitle ? `<span class="badge badge-emerald">${esc(subtitle)}</span>` : ''}
               <button type="button" class="btn btn-sm" data-wt-toggle>${wasExpanded ? '⤡ Thu gọn' : '⤢ Mở rộng'}</button>
             </div>
@@ -207,11 +216,44 @@
 
       const box = containerEl.querySelector('.sim-walkthrough-box');
       const scrollEl = containerEl.querySelector('.sim-walkthrough-scroll');
-      if (scrollEl) scrollEl.scrollTop = prevScroll;
+      if (scrollEl) {
+        scrollEl.scrollTop = prevScroll;
+        if (clickable && !skipAutoScroll) {
+          const activeEl = scrollEl.querySelector('.wt-step-active');
+          if (activeEl) {
+            const top = activeEl.offsetTop - scrollEl.offsetTop;
+            const bottom = top + activeEl.offsetHeight;
+            if (top < scrollEl.scrollTop) scrollEl.scrollTop = Math.max(0, top - 8);
+            else if (bottom > scrollEl.scrollTop + scrollEl.clientHeight) {
+              scrollEl.scrollTop = bottom - scrollEl.clientHeight + 8;
+            }
+          }
+        }
+      }
       containerEl.querySelector('[data-wt-toggle]')?.addEventListener('click', (e) => {
         const exp = box.classList.toggle('expanded');
         e.currentTarget.textContent = exp ? '⤡ Thu gọn' : '⤢ Mở rộng';
       });
+      if (clickable) {
+        containerEl.querySelectorAll('[data-wt-step]').forEach(el => {
+          const jump = () => {
+            const targetIdx = Number(el.dataset.wtStep);
+            if (Number.isNaN(targetIdx)) return;
+            containerEl.dataset.wtFromClick = '1';
+            onStepClick(targetIdx);
+          };
+          el.addEventListener('click', (e) => {
+            if (e.target && e.target.closest('a, button')) return;
+            jump();
+          });
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              jump();
+            }
+          });
+        });
+      }
     }
   };
   window.AppBridge = appBridge;
@@ -660,6 +702,7 @@
       appBridge.renderWalkthroughBox($('lin-walkthrough'), {
         title: 'Truy vết Từng bước (List / Stack / Queue)',
         subtitle: `Bước ${stepIdx + 1}/${sim.steps.length}`,
+        onStepClick: (i) => { stopPlay(); stepIdx = i; render(); },
         steps: sim.steps.map((st, idx) => ({
           title: `${idx + 1}. ${st.op || st.token || st.ch || 'Bước'}`,
           badge: idx === stepIdx ? 'Đang xem' : '',
@@ -794,6 +837,7 @@
       appBridge.renderWalkthroughBox($('sort-walkthrough'), {
         title: `Truy vết ${meta.name || sim.algo}`,
         subtitle: `Bước ${stepIdx + 1}/${sim.steps.length}`,
+        onStepClick: (i) => { stopPlay(); stepIdx = i; render(); },
         steps: sim.steps.slice(0, 80).map((st, idx) => ({
           title: `${idx + 1}. ${st.badge || 'Bước'}`,
           badge: idx === stepIdx ? 'Đang xem' : '',
@@ -955,6 +999,7 @@
       appBridge.renderWalkthroughBox($('hash-walkthrough'), {
         title: `Truy vết Bảng Băm (${hSim.method}, M=${hSim.M})`,
         subtitle: `Bước ${hIdx + 1}/${hSim.steps.length}`,
+        onStepClick: (i) => { hIdx = i; renderHash(); },
         steps: hSim.steps.map((st, idx) => ({
           title: `${idx + 1}. ${st.op}`,
           badge: st.collided ? 'ĐỤNG ĐỘ' : (st.placedIdx >= 0 ? `Khe ${st.placedIdx}` : ''),
@@ -981,6 +1026,7 @@
       appBridge.renderWalkthroughBox($('srch-walkthrough'), {
         title: `Truy vết ${sSim.algo.toUpperCase()} (Tìm ${sSim.target})`,
         subtitle: sSim.foundIdx >= 0 ? `Thấy tại [${sSim.foundIdx}] • ${sSim.comparisons} so sánh` : `Không thấy • ${sSim.comparisons} so sánh`,
+        onStepClick: (i) => { sIdx = i; renderSearch(); },
         steps: (sSim.steps || []).map((st, idx) => ({
           title: `Bước ${idx + 1} (pos = ${st.probe >= 0 ? st.probe : '—'})`,
           badge: st.hit ? 'FOUND ✓' : `#${st.comparisons} cmp`,
@@ -1339,12 +1385,16 @@
       const modeLbl = grade.mode === 'gemini'
         ? `🤖 Gemini (${esc(grade.model || GT?.getSavedModel?.() || '')})`
         : (grade.mode === 'demo' ? '⚡ Offline Demo' : (grade.verdict === 'loading' ? '🤖 Gemini AI' : '⚡ Auto-Check Offline'));
+      const switchBanner = (grade.mode === 'gemini' && grade.switchedFrom && grade.model)
+        ? `<div class="ai-switch-notice">⚡ Model <code>${esc(grade.switchedFrom)}</code> đang quá tải — hệ thống đã tự động chuyển sang <code>${esc(grade.model)}</code> và cập nhật lựa chọn mặc định.</div>`
+        : '';
       return `
         <div class="exam-grade-result ${cls}">
           <div class="exam-grade-head">
             <strong>${icon}${grade.score && grade.verdict !== 'loading' && grade.verdict !== 'empty' ? ` · ${esc(grade.score)}` : ''}</strong>
             <span class="badge ${grade.verdict === 'correct' ? 'badge-emerald' : (grade.verdict === 'partial' ? 'badge-amber' : 'badge-cyan')}">${modeLbl}</span>
           </div>
+          ${switchBanner}
           <div class="exam-grade-body">${fmtMd(grade.feedback || '')}</div>
         </div>`;
     }
@@ -1714,6 +1764,10 @@
         const offBtn = $('exam-short-check-btn');
 
         const applyShortGrade = (grade) => {
+          if (grade.mode === 'gemini' && grade.switchedFrom && grade.model && GT) {
+            GT.saveModel(grade.model);
+            appBridge.notifyKeyChanged();
+          }
           examShortGrades[q.id] = grade;
           saveShortGrades(examShortGrades);
           if (grade.verdict === 'correct' || grade.verdict === 'wrong') {
@@ -2146,7 +2200,7 @@
       ctxLabel.textContent = `📍 Đồng bộ: ${info.title || info.mode.toUpperCase()}${extra}`;
     }
 
-    function appendMessage(role, text, action = null, autoLoadViz = true, studyLinks = null) {
+    function appendMessage(role, text, action = null, autoLoadViz = true, studyLinks = null, switchMeta = null) {
       const wrap = document.createElement('div');
       wrap.className = `chat-msg ${role}`;
       const meta = document.createElement('div');
@@ -2156,7 +2210,10 @@
         : `<span class="chat-avatar" aria-hidden="true">✦</span><span class="chat-sender">Gemini AI</span>`;
       const bubble = document.createElement('div');
       bubble.className = 'chat-bubble';
-      bubble.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : fmtMd(text);
+      const switchHtml = (role === 'ai' && switchMeta && switchMeta.switchedFrom && switchMeta.usedModel)
+        ? `<div class="ai-switch-notice">⚡ Model <code>${esc(switchMeta.switchedFrom)}</code> đang quá tải — hệ thống đã tự động chuyển sang <code>${esc(switchMeta.usedModel)}</code> và cập nhật lựa chọn mặc định.</div>`
+        : '';
+      bubble.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : (switchHtml + fmtMd(text));
 
       if (action && role === 'ai') {
         const actBtn = document.createElement('button');
@@ -2191,7 +2248,10 @@
           GT.inferStudyLinks('avl', '', '')
         );
       } else {
-        chatHistory.forEach(m => appendMessage(m.role, m.text, m.action || null, false, m.studyLinks || null));
+        chatHistory.forEach(m => {
+          const sw = (m.switchedFrom && m.usedModel) ? { switchedFrom: m.switchedFrom, usedModel: m.usedModel } : null;
+          appendMessage(m.role, m.text, m.action || null, false, m.studyLinks || null, sw);
+        });
       }
     }
 
@@ -2222,15 +2282,27 @@
             simContext,
             onStatus: (st) => { typing.innerHTML = fmtMd(st); }
           });
-          if (reply.switchedFrom) {
-            setStatus(`⚡ Đã tự chuyển sang <code>${esc(reply.usedModel)}</code> do <code>${esc(reply.switchedFrom)}</code> bận.`, 'var(--amber)');
+          if (reply.switchedFrom && reply.usedModel) {
+            GT.saveModel(reply.usedModel);
+            appBridge.notifyKeyChanged();
+            setStatus(`⚡ Model <code>${esc(reply.switchedFrom)}</code> đang quá tải — đã tự động chuyển sang <code>${esc(reply.usedModel)}</code> và cập nhật mặc định.`, 'var(--amber)');
           }
         }
 
+        const switchMeta = (reply.switchedFrom && reply.usedModel)
+          ? { switchedFrom: reply.switchedFrom, usedModel: reply.usedModel }
+          : null;
         typing.parentElement.remove();
-        appendMessage('ai', reply.cleanText, reply.action, true, reply.studyLinks);
+        appendMessage('ai', reply.cleanText, reply.action, true, reply.studyLinks, switchMeta);
         chatHistory.push({ role: 'user', text: msg });
-        chatHistory.push({ role: 'ai', text: reply.cleanText, rawText: reply.rawText || reply.cleanText, action: reply.action, studyLinks: reply.studyLinks });
+        chatHistory.push({
+          role: 'ai',
+          text: reply.cleanText,
+          rawText: reply.rawText || reply.cleanText,
+          action: reply.action,
+          studyLinks: reply.studyLinks,
+          ...(switchMeta || {})
+        });
         GT.saveChatHistory('tab3', chatHistory);
       } catch (err) {
         typing.innerHTML = fmtMd(`⚠️ **Lỗi kết nối Gemini:** ${err.message}\n\nHãy kiểm tra lại API Key hoặc bấm **🔄 DS Model** để chọn model khác.`);
@@ -2285,8 +2357,21 @@
       GT.saveKey(k);
       setStatus('🔌 Đang kiểm tra kết nối Gemini API...', 'var(--cyan)');
       try {
-        const r = await GT.callGemini({ apiKey: k, model: modelSel ? modelSel.value : GT.getSavedModel(), history: [], userMessage: 'Trả lời ngắn 1 dòng: Xin chào CO2003!', simContext: '' });
-        setStatus(`✅ Kết nối thành công với <code>${esc(r.usedModel)}</code>!`, 'var(--emerald)');
+        const r = await GT.callGemini({
+          apiKey: k,
+          model: modelSel ? modelSel.value : GT.getSavedModel(),
+          history: [],
+          userMessage: 'Trả lời ngắn 1 dòng: Xin chào CO2003!',
+          simContext: '',
+          onStatus: (st) => setStatus(esc(st).replace(/`([^`]+)`/g, '<code>$1</code>'), 'var(--amber)')
+        });
+        if (r.switchedFrom && r.usedModel) {
+          GT.saveModel(r.usedModel);
+          appBridge.notifyKeyChanged();
+          setStatus(`⚡ Model <code>${esc(r.switchedFrom)}</code> đang quá tải — đã tự động chuyển sang <code>${esc(r.usedModel)}</code> và kết nối thành công!`, 'var(--amber)');
+        } else {
+          setStatus(`✅ Kết nối thành công với <code>${esc(r.usedModel)}</code>!`, 'var(--emerald)');
+        }
       } catch (e) {
         setStatus(`⚠️ Kết nối thất bại: ${esc(e.message)}`, 'var(--rose)');
       }
@@ -2392,7 +2477,7 @@
       fab.classList.toggle('hidden', hide);
     }
 
-    function appendDrawerMsg(role, text, studyLinks = null) {
+    function appendDrawerMsg(role, text, studyLinks = null, switchMeta = null) {
       const wrap = document.createElement('div');
       wrap.className = `chat-msg ${role}`;
       const meta = document.createElement('div');
@@ -2402,7 +2487,10 @@
         : `<span class="chat-avatar" aria-hidden="true">✦</span><span class="chat-sender">Gemini AI</span>`;
       const bubble = document.createElement('div');
       bubble.className = 'chat-bubble';
-      bubble.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : fmtMd(text);
+      const switchHtml = (role === 'ai' && switchMeta && switchMeta.switchedFrom && switchMeta.usedModel)
+        ? `<div class="ai-switch-notice">⚡ Model <code>${esc(switchMeta.switchedFrom)}</code> đang quá tải — hệ thống đã tự động chuyển sang <code>${esc(switchMeta.usedModel)}</code> và cập nhật lựa chọn mặc định.</div>`
+        : '';
+      bubble.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : (switchHtml + fmtMd(text));
       if (role === 'ai' && studyLinks && studyLinks.length) {
         const slEl = appBridge.buildStudyLinksElement(studyLinks);
         if (slEl) bubble.appendChild(slEl);
@@ -2419,7 +2507,10 @@
       if (!history.length) {
         appendDrawerMsg('ai', 'Chào bạn! Mình đang đọc trực tiếp trạng thái màn hình DSA bên trái. Bấm gợi ý phía trên hoặc đặt câu hỏi nhanh nhé!');
       } else {
-        history.forEach(m => appendDrawerMsg(m.role, m.text, m.studyLinks || null));
+        history.forEach(m => {
+          const sw = (m.switchedFrom && m.usedModel) ? { switchedFrom: m.switchedFrom, usedModel: m.usedModel } : null;
+          appendDrawerMsg(m.role, m.text, m.studyLinks || null, sw);
+        });
       }
     }
 
@@ -2449,11 +2540,24 @@
             simContext,
             onStatus: (st) => { typing.innerHTML = fmtMd(st); }
           });
+          if (reply.switchedFrom && reply.usedModel) {
+            GT.saveModel(reply.usedModel);
+            appBridge.notifyKeyChanged();
+          }
         }
+        const switchMeta = (reply.switchedFrom && reply.usedModel)
+          ? { switchedFrom: reply.switchedFrom, usedModel: reply.usedModel }
+          : null;
         typing.parentElement.remove();
-        appendDrawerMsg('ai', reply.cleanText, reply.studyLinks);
+        appendDrawerMsg('ai', reply.cleanText, reply.studyLinks, switchMeta);
         history.push({ role: 'user', text: msg });
-        history.push({ role: 'ai', text: reply.cleanText, rawText: reply.rawText || reply.cleanText, studyLinks: reply.studyLinks });
+        history.push({
+          role: 'ai',
+          text: reply.cleanText,
+          rawText: reply.rawText || reply.cleanText,
+          studyLinks: reply.studyLinks,
+          ...(switchMeta || {})
+        });
         GT.saveChatHistory('drawer', history);
       } catch (err) {
         typing.innerHTML = fmtMd(`⚠️ **Lỗi:** ${err.message}`);

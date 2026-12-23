@@ -631,11 +631,17 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
 
   const cachedModelsByKey = new Map();
 
-  function isTransientOverload(status, msg) {
-    const m = String(msg || '').toLowerCase();
-    return status === 503 || status === 429 || status === 500 ||
+  function isTransientOverload(status, msg, errStatus) {
+    const m = `${msg || ''} ${errStatus || ''}`.toLowerCase();
+    return status === 503 || status === 429 || status === 500 || status === 502 || status === 504 ||
       m.includes('high demand') || m.includes('overloaded') ||
-      m.includes('unavailable') || m.includes('temporarily');
+      m.includes('unavailable') || m.includes('temporarily') ||
+      m.includes('resource_exhausted') || m.includes('quota');
+  }
+
+  function formatSwitchNotice(switchedFrom, usedModel) {
+    if (!switchedFrom || !usedModel || switchedFrom === usedModel) return '';
+    return `⚡ Model **${switchedFrom}** đang quá tải — hệ thống đã tự động chuyển sang **${usedModel}** và cập nhật lựa chọn mặc định trên toàn hệ thống.`;
   }
 
   async function callSingleModel({ apiKey, model, body }) {
@@ -647,11 +653,13 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
     });
     if (!resp.ok) {
       let errMsg = `HTTP ${resp.status}`;
+      let errStatus = '';
       try {
         const errJson = await resp.json();
         errMsg = errJson.error?.message || errMsg;
+        errStatus = errJson.error?.status || '';
       } catch {}
-      return { ok: false, status: resp.status, errMsg };
+      return { ok: false, status: resp.status, errStatus, errMsg };
     }
     const data = await resp.json();
     return { ok: true, status: resp.status, data };
@@ -728,17 +736,19 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
 
     const candidates = await getFallbackCandidates(apiKey, model);
     let lastError = 'Không thể kết nối Gemini API.';
+    const triedModels = [];
 
     for (let i = 0; i < candidates.length; i++) {
       const m = candidates[i];
+      triedModels.push(m);
       if (i > 0 && onStatus) {
-        onStatus(`⚡ \`${candidates[i - 1]}\` đang quá tải, tự động chuyển sang \`${m}\`...`);
+        onStatus(`⚡ Model \`${candidates[i - 1]}\` đang quá tải — hệ thống sẽ tự động chuyển sang \`${m}\`...`);
       }
 
       const attempts = i === 0 ? 2 : 1;
       for (let a = 0; a < attempts; a++) {
         if (a > 0) {
-          if (onStatus) onStatus(`⏳ \`${m}\` đang đông lượt truy cập, thử lại sau 1 giây...`);
+          if (onStatus) onStatus(`⏳ Model \`${m}\` đang quá tải / đông lượt truy cập — đang thử lại sau 1 giây...`);
           await new Promise(r => setTimeout(r, 950));
         }
         const res = await callSingleModel({ apiKey, model: m, body });
@@ -759,7 +769,7 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
           };
         }
         lastError = res.errMsg;
-        if (!isTransientOverload(res.status, res.errMsg)) {
+        if (!isTransientOverload(res.status, res.errMsg, res.errStatus)) {
           if (i === 0 && (res.status === 400 || res.status === 401 || res.status === 403)) {
             throw new Error(res.errMsg);
           }
@@ -768,7 +778,8 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
       }
     }
 
-    throw new Error(lastError);
+    const triedSuffix = triedModels.length > 1 ? ` (Đã thử lần lượt: ${triedModels.join(' → ')})` : '';
+    throw new Error(`${lastError}${triedSuffix}`);
   }
 
   /* Offline Demo Responder so user can test Tutor + Live DSA Visualizer before pasting a key */
@@ -1116,6 +1127,7 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
     clearChatHistory,
     listAvailableModels,
     formatMarkdown,
+    formatSwitchNotice,
     inferStudyLinks,
     callGemini,
     getDemoResponse,

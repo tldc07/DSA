@@ -3,7 +3,7 @@
 > **Phòng thí nghiệm mô phỏng trực quan tương tác + Ngân hàng đề thi/Quiz/Lab + Gia sư Gemini AI** cho môn **Cấu trúc Dữ liệu & Giải thuật (Data Structures & Algorithms — ĐH Bách Khoa TP.HCM / HCMUT CO2003)**, đi kèm trọn bộ slide bài giảng, quiz, đề thi giữa kỳ, đề thi cuối kỳ (HK171 → HK232) và đề thực hành Lab (HK203, HK211, HK241).
 
 - **Zero-Build & Zero-Backend:** 100% HTML5 / CSS3 / JavaScript thuần — mở trực tiếp bằng trình duyệt qua `file://` hoặc GitHub Pages, không cần cài đặt thư viện hay chạy server.
-- **Bao phủ toàn diện L.O.1 → L.O.4 (Trọn bộ 10 chương CO2003):** **9 phân hệ mô phỏng tương tác**, **154 câu hỏi thi thật & bài tập (9 bộ đề: MCQ + Trả lời ngắn + Tự luận Code C++)**, **32 dạng bài tập hệ thống hóa**, **35 thẻ tra cứu Big-O & 12 khuôn mẫu C++ chuẩn thi**, và **Gia sư Gemini AI đồng bộ màn hình 2 chiều**.
+- **Bao phủ toàn diện L.O.1 → L.O.4 (Trọn bộ 10 chương CO2003):** **9 phân hệ mô phỏng tương tác**, **195 câu hỏi thi thật & bài tập (9 bộ đề: 146 MCQ + 35 Trả lời ngắn + 14 Tự luận Code C++)**, **33 dạng bài tập hệ thống hóa**, **40 thẻ tra cứu Big-O & 12 khuôn mẫu C++ chuẩn thi**, và **Gia sư Gemini AI đồng bộ màn hình 2 chiều**.
 
 ---
 
@@ -25,7 +25,7 @@ Mở trực tiếp một trong các tệp sau bằng trình duyệt (Chrome, Edg
 | [`dsa-studio/btree.html`](dsa-studio/btree.html) | Mở thẳng **Phân hệ 7:** Cây B-Tree bậc $m$ (Insert Split, Delete Borrow/Merge, lọc nút tổng $[a, b]$) |
 | [`dsa-studio/heap.html`](dsa-studio/heap.html) | Mở thẳng **Phân hệ 8:** Min/Max-Heap (Floyd BuildHeap $O(n)$ vs Chèn tuần tự, Pop, DelVal, Replace) |
 | [`dsa-studio/graph.html`](dsa-studio/graph.html) | Mở thẳng **Phân hệ 9:** Đồ thị (BFS, DFS Đệ quy/Stack, Topo Kahn/DFS, MST Prim/Kruskal, Dijkstra) |
-| [`dsa-studio/exam-practice.html`](dsa-studio/exam-practice.html) | Mở thẳng **Tab 2:** Ngân hàng 154 câu Đề Cuối kỳ, Giữa kỳ, Quiz & Lab kèm mô phỏng song song |
+| [`dsa-studio/exam-practice.html`](dsa-studio/exam-practice.html) | Mở thẳng **Tab 2:** Ngân hàng 195 câu Đề Cuối kỳ, Giữa kỳ, Quiz & Lab kèm mô phỏng song song |
 | [`dsa-studio/gemini-tutor.html`](dsa-studio/gemini-tutor.html) | Mở thẳng **Tab 3:** Gia sư Gemini AI kèm cửa sổ mô phỏng đồng bộ & Sổ tay bên phải |
 
 ---
@@ -37,7 +37,7 @@ Mở trực tiếp một trong các tệp sau bằng trình duyệt (Chrome, Edg
 Khác hoàn toàn với **Sổ tay Lý thuyết** (tóm gọn trọng tâm đi thi), **Phòng Giảng dạy Toàn màn hình** (mở qua nút `🎓 Bài giảng` trên thanh tiêu đề hoặc `🎓 Bài giảng chi tiết (Toàn màn hình)` ngay trong từng Phòng Lab, hoặc mở thẳng [`dsa-studio/guided-lessons.html`](dsa-studio/guided-lessons.html)) giảng dạy hệ thống từ nguyên lý gốc tới ứng dụng:
 - **Lộ trình kết nối liên hoàn 9 bài × 5 chặng (45 chặng):** Mỗi chặng đi theo mạch **Vấn đề xuất phát → Khái niệm & Bất biến → Xây dựng thuật toán → Code C++ chú thích từng khối (kèm nút Copy & Hỏi Gemini) → Tự kiểm tra tư duy → Mạch kết nối sang chặng/chương tiếp theo**.
 - **Mô phỏng Trực quan Từng bước Đồng bộ bên phải (kèm Khay Queue / Call Stack trực tiếp & Dòng C++ đồng bộ):** Tự động nạp đúng sơ đồ SVG / biểu đồ cột / bảng băm / cây / Heap / đồ thị của chặng đang học, đi kèm **Hộp Giải thích Chi tiết Từng bước (Step Spotlight)**, **Khay Hàng đợi FIFO Queue** (BFS cây BST, BFS đồ thị, Kahn Topo), **Khay Call Stack LIFO** (Đệ quy NLR/LNR/LRN trên BST, Đệ quy `func(301)` quay lui in từng bit, `fibo(5)`, DFS đồ thị), **Dòng Code C++ sáng đồng bộ theo từng bước**, **Cắt tỉa nhánh BST Search**, **ArrayList nhân đôi RAM `ensureCapacity()`**, **Giải phẫu phép xoay AVL/Splay**, **Ánh xạ chỉ số Heap**, hỗ trợ `⏮ Đầu` · `◀ Trước` · `Sau ▶` · `Cuối ⏭` · `▶ Tự chạy`, thanh **so sánh nhanh nhiều trường hợp tương phản**, và nút chuyển thẳng sang **Phòng Lab** hoặc **Luyện đề**.
-- **🌳 Cây Tiến độ Học tập (`#progress-tree-drawer`):** Mở từ nút **`🌳 Tiến độ (X%)`** trên thanh tiêu đề hoặc nút **`🌳 X%`** trong Phòng Giảng dạy toàn màn hình — trực quan hóa toàn bộ lộ trình phụ thuộc **9 chuyên đề CO2003** dạng **Cây Kỹ năng SVG có vòng tròn tiến độ**, tự động tổng hợp và lưu cục bộ (`localStorage`) cả **4 luồng học tập**: **45 chặng bài giảng (40%)** · **33 bài thực hành code duy nhất (30% — tự động đồng bộ 2 chiều cả trạng thái `PASS` lẫn bản nháp cho 7 bài trùng giữa Phòng Giảng dạy và Tab 2!)** · **154 câu đề thi/quiz/tự luận (20%)** · **19 mẹo trực quan (10%)**, kèm nút nhảy 1 chạm vào đúng phần cần học tiếp!
+- **🌳 Cây Tiến độ Học tập (`#progress-tree-drawer`):** Mở từ nút **`🌳 Tiến độ (X%)`** trên thanh tiêu đề hoặc nút **`🌳 X%`** trong Phòng Giảng dạy toàn màn hình — trực quan hóa toàn bộ lộ trình phụ thuộc **9 chuyên đề CO2003** dạng **Cây Kỹ năng SVG có vòng tròn tiến độ**, tự động tổng hợp và lưu cục bộ (`localStorage`) cả **4 luồng học tập**: **45 chặng bài giảng (40%)** · **35 bài thực hành code duy nhất (30% — tự động đồng bộ 2 chiều cả trạng thái `PASS` lẫn bản nháp cho 7 bài trùng giữa Phòng Giảng dạy và Tab 2!)** · **195 câu đề thi/quiz/tự luận (20%)** · **19 mẹo trực quan (10%)**, kèm nút nhảy 1 chạm vào đúng phần cần học tiếp!
 - **Drawer Gemini AI đóng/mở ngay góc dưới bên phải:** Không làm mờ hay che màn hình giảng dạy, tự động đọc trực tiếp chặng bài học + đoạn code C++ + bước mô phỏng (hoặc **bài code & kết quả Run Check** / **Mẹo trực quan** khi đang mở chế độ tương ứng) để giải thích sâu từng dòng code, gợi ý sửa lỗi hoặc ra câu đố kiểm tra!
 - **💡 Mẹo học & Đọc nhanh Trực quan ngay trong từng Chuyên đề (19 Mẹo × 9 Chương — Kèm Sơ đồ SVG Tương tác):**
   - Mở qua nút **`💡 Mẹo nhanh`** / tab **`💡 Mẹo trực quan (N)`** trên thanh lộ trình hoặc banner gợi ý đặt ngay trong từng chặng bài học!
@@ -77,14 +77,14 @@ Mỗi phân hệ đều có **bộ preset trích trực tiếp từ đề thi th
 
 ---
 
-### 2. Tab 2 — Ngân hàng 154 Câu hỏi Đề thi, Quiz & Lab + Trực quan Song song
+### 2. Tab 2 — Ngân hàng 195 Câu hỏi Đề thi, Quiz & Lab + Trực quan Song song
 
 - Bao phủ toàn bộ đề thi, quiz và bài thực hành có trong kho tài liệu (**9 bộ đề**):
-  - **Đề Cuối kỳ:** `HK231 (Mã 2317)`, `HK221 (Mã 2211 + Harmony)`, `HK201 (Mã 2010/2011)`, `HK211 (CK-CQ-211)`, `HK202 (CQ & DT)`, `HK171 · HK181 · HK182 · HK191 · HK193`.
+  - **Đề Cuối kỳ:** `HK231 (Mã 2317)`, `HK221 (Mã 2211 + Harmony)`, `HK201 (Mã 2010/2011)`, `HK211 (CK-CQ-211 + DSA_FINAL_HK211)`, `HK202 (CQ & DT)`, `HK171 · HK181 · HK182 · HK191 · HK193`.
   - **Đề Giữa kỳ:** `HK232`, `HK211`, `HK212`, `Midterm Review`.
-  - **Quiz 10 Chương:** Tổng hợp Quiz ThS. Vương Bá Thịnh, ThS. Trần Ngọc Bảo Duy & bộ tổng hợp có đáp án.
-  - **Thực hành & Tự luận C++:** Đề thi thực hành `HK203`, `Lab Final Test HK211`, `Lab HK241` và các câu tự luận thiết kế `AVL<T>`, `ExpTree::isSymmetric()`, `BST` tọa độ Oxy, `BFS` bàn cờ.
-- Hỗ trợ đầy đủ **3 dạng câu hỏi**: **Trắc nghiệm (A/B/C/D)** chấm tự động, **Trả lời ngắn / Điền số** có ô tự kiểm tra & chấm điểm, và **Tự luận Code C++ (12/12 câu — 20 hàm con × 5 testcases = 100 testcases Run & Check tự động)** ngay trong thẻ câu hỏi!
+  - **Quiz 10 Chương (50 câu):** Khai thác **11/11 file Quiz ThS. Vương Bá Thịnh**, bộ Quiz & `Quiz AVL Tree` ThS. Trần Ngọc Bảo Duy, bộ tổng hợp `Recursion.pdf` / `StackQueue.pdf` / `Time complexity.pdf` / `Tree.pdf`, kèm bổ sung `Counting/Radix Sort`, `Red-Black Tree`, `Bellman-Ford`, `Floyd-Warshall`.
+  - **Thực hành & Tự luận C++:** Đề thi thực hành `HK203`, `Lab Đợt 2 HK202` (`Largest Number` & `Course Schedule`), `Lab Final Test HK211`, `Lab HK241` và các câu tự luận thiết kế `AVL<T>`, `ExpTree::isSymmetric()`, `BST` tọa độ Oxy, `BFS` bàn cờ.
+- Hỗ trợ đầy đủ **3 dạng câu hỏi**: **Trắc nghiệm (146 câu)** chấm tự động, **Trả lời ngắn / Điền số (35 câu)** có **`⚡ Chấm nhanh (Offline)`**, **`✨ Chấm bằng Gemini`** (đổi model trực tiếp!) & tự đánh giá, và **Tự luận Code C++ (14/14 câu — 22 hàm con × 5 testcases = 110 testcases Run & Check tự động)** ngay trong thẻ câu hỏi!
   - Hỗ trợ viết **C++ (CO2003)** hoặc **JavaScript**, chuyển đổi các ý con (VD: `Câu 42: height(root)` & `Câu 43: checkBST(...)`, Harmony `StrNode::getRecr` & `reverseRecr`, `addLinkedList`, `getGroupCount` Flood Fill BFS...), bấm **`▶ Run & Check`** (`Ctrl/⌘ + Enter`), nạp nhanh lời giải chuẩn, xem diff `Input / Expected / Actual / Stdout / Error`, tự lưu bài nháp, **tự động chấm ĐÚNG câu hỏi & cập nhật live Cây Tiến độ** khi PASS toàn bộ ý con, và đồng bộ thẳng sang **Gemini AI Drawer**!
 - **Mọi câu hỏi đều liên kết trực tiếp với Cửa sổ Trực quan hóa bên phải** để bạn tự bấm kiểm chứng từng phép xoay, bảng băm, mảng sắp xếp hay bước duyệt đồ thị.
 
@@ -100,7 +100,7 @@ Mỗi phân hệ đều có **bộ preset trích trực tiếp từ đề thi th
 2. **📖 Sổ tay Lý thuyết, Công thức & 32 Dạng bài (`#theory-drawer`):**
    - Mở bên trái ở Tab 1 (tự đồng bộ theo chuyên đề đang xem) và tự chuyển sang bên phải ở Tab 3 kèm nút `✨ Hỏi Gemini` ngay cạnh từng mục lý thuyết & từng dạng bài.
 3. **📋 Bảng Tra cứu Nhanh DSA (`#dsa-ref-drawer`):**
-   - Mở song song bên phải từ mọi tab (không làm mờ hay chặn thao tác bên trái): **35 thẻ Big-O** có tìm kiếm/lọc & nút `🔬 Mô phỏng`, **12 khuôn mẫu Code C++ chuẩn thi** có nút `📋 Copy`, và bảng **Công thức & Quy ước chấm thi HCMUT**.
+   - Mở song song bên phải từ mọi tab (không làm mờ hay chặn thao tác bên trái): **40 thẻ Big-O** có tìm kiếm/lọc & nút `🔬 Mô phỏng` (gồm cả `Counting/Radix Sort`, `Red-Black Tree`, `Bellman-Ford`, `Floyd-Warshall`), **12 khuôn mẫu Code C++ chuẩn thi** có nút `📋 Copy`, và bảng **Công thức & Quy ước chấm thi HCMUT**.
 4. **🎨 Appearance & Theme Studio (4 trục):**
    - **5 Phong cách** (`Hiện đại`, `Hoạt hình`, `Minimalism`, `Tranh vẽ`, `Technical`) × **8 Bảng màu** (4 Tối + 4 Sáng) × **6 Font chữ tiếng Việt** × **3 Cỡ chữ (`A- / A / A+`)** + **6 Combo Preset 1 chạm**.
 
@@ -133,12 +133,12 @@ Mỗi phân hệ đều có **bộ preset trích trực tiếp từ đề thi th
 │       ├── heap-graph-engine.js        # Layer 1: Min/Max-Heap, 8 Graph Algorithms
 │       ├── visual-renderers.js         # Layer 1: SVG Trees/B-Tree/Heap/Graph/Recursion, Sort/Hash
 │       ├── exam-bank.js                # Layer 2: 9 Bộ đề & Bộ câu hỏi Cuối kỳ cốt lõi
-│       ├── full-exams-data.js          # Layer 2: Mở rộng trọn bộ HK171–232, GK, Quiz & Lab (154 câu)
-│       ├── theory-notes-data.js        # Layer 2: Sổ tay 9 chuyên đề & 32 Dạng bài có lời giải
-│       ├── dsa-reference-data.js       # Layer 2: 35 thẻ Big-O, 12 C++ Templates & Quy ước HCMUT
+│       ├── full-exams-data.js          # Layer 2: Mở rộng HK171–232, GK, 11/11 Quiz & Lab (195 câu)
+│       ├── theory-notes-data.js        # Layer 2: Sổ tay 9 chuyên đề & 33 Dạng bài có lời giải
+│       ├── dsa-reference-data.js       # Layer 2: 40 thẻ Big-O, 12 C++ Templates & Quy ước HCMUT
 │       ├── teaching-curriculum-data.js # Layer 2: Giáo trình Giảng dạy từ gốc tới ngọn (9 Bài × 5 Chặng)
 │       ├── coding-exercises-data.js    # Layer 2: 20 Bài Thực hành Code CO2003 (100 Testcases) cho 9 Bài giảng
-│       ├── exam-coding-tests-data.js   # Layer 2: 20 Hàm Tự luận Code C++/JS (100 Testcases) cho 12 câu Code Tab 2
+│       ├── exam-coding-tests-data.js   # Layer 2: 22 Hàm Tự luận Code C++/JS (110 Testcases) cho 14 câu Code Tab 2
 │       ├── visual-tips-data.js         # Layer 2: 19 Mẹo Đọc nhanh & Sơ đồ SVG Trực quan (Euler Tour 3 chấm...)
 │       ├── gemini-tutor.js             # Layer 3: Gemini BYOK, Fallback, Markdown+LaTeX, Study Links
 │       ├── extended-labs-ui.js         # Layer 4: UI Labs 5–9 (BST/AVL/Splay/B-Tree/Heap/Graph) & sideViz
