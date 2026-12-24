@@ -377,10 +377,10 @@
             { tag: 'Dòng 7–8', text: 'Nếu nhầm `b - a` thay vì `a - b` ở câu `CK201 Q12`, dấu kết quả sẽ bị lật ngược hoàn toàn!' }
           ],
           simWatch: 'Bấm chạy từng bước câu **CK201 Q12** (`- + * 8 - 3 12 * + 2 9 7 3`) ở bên phải: xem Stack gom từ phải sang trái `(+ 2 9 = 11)` → `(* 11 7 = 77)` → `(- 3 12 = -9)` → `(* 8 -9 = -72)` → `(+ -72 77 = 5)` → `(- 5 3 = 2)`!',
-          simConfig: { mode: 'linear', linMode: 'prefix-eval', input: '- + * 8 - 3 12 * + 2 9 7 3', stepIdx: 0, title: 'CK201 Q12 — Tính Prefix từng bước (= 2)' },
+          simConfig: { mode: 'linear', linMode: 'prefix-eval', input: '- + * 8 - 3 12 * + 2 9 7 3', stepIdx: 0, title: 'Tính biểu thức Prefix: - + * 8 - 3 12 * + 2 9 7 3 (= 2) · CK201 Q12' },
           altSimConfigs: [
-            { label: '🧮 Prefix CK201 Q12 (= 2)', cfg: { mode: 'linear', linMode: 'prefix-eval', input: '- + * 8 - 3 12 * + 2 9 7 3', stepIdx: 0, title: 'Prefix CK201 Q12 (= 2)' } },
-            { label: '🧮 Postfix HK232 Q23 (= -14)', cfg: { mode: 'linear', linMode: 'postfix-eval', input: '1 2 + 3 * 15 3 / 6 + - 7 *', stepIdx: 0, title: 'Postfix HK232 Q23 (= -14)' } }
+            { label: '🧮 Prefix CK201 Q12 (= 2)', cfg: { mode: 'linear', linMode: 'prefix-eval', input: '- + * 8 - 3 12 * + 2 9 7 3', stepIdx: 0, title: 'Prefix: - + * 8 - 3 12 * + 2 9 7 3 (= 2) · CK201 Q12' } },
+            { label: '🧮 Postfix HK232 Q23 (= -14)', cfg: { mode: 'linear', linMode: 'postfix-eval', input: '1 2 + 3 * 15 3 / 6 + - 7 *', stepIdx: 0, title: 'Postfix: 1 2 + 3 * 15 3 / 6 + - 7 * (= -14) · HK232 Q23' } }
           ],
           checkpoint: {
             q: 'Với biểu thức tiền tố hợp lệ có đúng **6 toán tử hai ngôi**, phải có chính xác bao nhiêu toán hạng (con số)?',
@@ -423,7 +423,7 @@
             { tag: 'Công thức nhanh', text: 'Nếu đề chỉ cho `front` và `rear` (không rỗng), số phần tử là `(rear - front + m) % m + 1`.' }
           ],
           simWatch: 'Bấm từng bước trên mảng 6 ô của **CK171 Q1** ở bên phải: quan sát thẻ `R` (rear) nhảy từ ô `[5]` vòng sang `[0]` → `[1]` → `[2]` trong khi `F` (front) trượt từ `[2]` sang `[4]`!',
-          simConfig: { mode: 'linear', linMode: 'circular-queue', input: 'deq, deq, enq 5, enq 2, enq 6', param: '6;2;5;3,5,1,8', stepIdx: 0, title: 'CK171 Q1 — Circular Queue quay vòng front/rear' },
+          simConfig: { mode: 'linear', linMode: 'circular-queue', input: 'deq, deq, enq 5, enq 2, enq 6', param: '6;2;5;3,5,1,8', stepIdx: 0, title: 'Circular Queue M=6, F=2, R=5 [3,5,1,8]: deq×2, enq 5,2,6 · CK171 Q1' },
           checkpoint: {
             q: 'Circular Queue kích thước `m = 8` đang có `front = 5`, `rear = 2` (không rỗng). Hỏi hiện có bao nhiêu phần tử đang nằm trong hàng đợi?',
             a: 'Các ô đang chứa dữ liệu là `5, 6, 7, 0, 1, 2` ⇒ tổng cộng **`6` phần tử**! Kiểm tra bằng công thức: `(2 - 5 + 8) % 8 + 1 = 5 + 1 = 6`.'
@@ -472,7 +472,7 @@
             { tag: 'Đếm nghịch thế', text: 'Số lần dịch chuyển trong Insertion Sort bằng đúng **số cặp nghịch thế** (cặp `i < j` mà `a[i] > a[j]`) của mảng!' }
           ],
           simWatch: 'Bấm chạy mô phỏng Insertion Sort bên phải: thấy rõ các thanh màu xanh lá phía trái mở rộng dần thành đoạn đã sắp xếp. Thử chuyển sang **Selection Sort** để thấy nó vẫn quét đủ số so sánh dù mảng đã gần tăng!',
-          simConfig: { mode: 'sort', algo: 'insertion', arr: '12, 11, 13, 5, 6, 7', stepIdx: 0, title: 'Insertion Sort — Chèn quân bài vào đoạn đầu' },
+          simConfig: { mode: 'sort', algo: 'insertion', arr: '12, 11, 13, 5, 6, 7', stepIdx: 0, title: 'Insertion Sort trên mảng [12, 11, 13, 5, 6, 7]' },
           altSimConfigs: [
             { label: '🃏 Insertion Sort', cfg: { mode: 'sort', algo: 'insertion', arr: '12, 11, 13, 5, 6, 7', stepIdx: 0, title: 'Insertion Sort (Adaptive, Stable)' } },
             { label: '🎯 Selection Sort', cfg: { mode: 'sort', algo: 'selection', arr: '64, 25, 12, 22, 11', stepIdx: 0, title: 'Selection Sort (Luôn Θ(n²))' } },
@@ -512,7 +512,7 @@
             { tag: 'Mẹo làm đề', text: 'Khi giải tay bài Shell Sort (VD `gap = 3`), hãy khoanh 3 nhóm chỉ số `{0,3,6...}`, `{1,4,7...}`, `{2,5,8...}`, sắp tăng dần riêng từng nhóm rồi ghép lại đúng chỉ số!' }
           ],
           simWatch: 'Xem mô phỏng Shell Sort (`CK231 Q20`, `gaps = 3, 1`) bên phải: bảng Pass ở dưới cho thấy ngay trạng thái mảng sau khi xong `gap = 3` trước khi bước vào `gap = 1`!',
-          simConfig: { mode: 'sort', algo: 'shell', arr: '23, 12, 1, 8, 34, 54, 2, 3', gaps: '3, 1', stepIdx: 0, title: 'Shell Sort (CK231 Q20 — gaps = 3, 1)' },
+          simConfig: { mode: 'sort', algo: 'shell', arr: '23, 12, 1, 8, 34, 54, 2, 3', gaps: '3, 1', stepIdx: 0, title: 'Shell Sort (gaps = 3, 1) trên [23, 12, 1, 8, 34, 54, 2, 3] · CK231 Q20' },
           checkpoint: {
             q: 'Tại sao bước nhảy cuối cùng trong chuỗi `gaps` của Shell Sort **BẮT BUỘC phải là `1`**?',
             a: 'Vì chỉ khi `gap = 1` thì mọi phần tử liền kề mới được so sánh với nhau, đảm bảo tính đúng đắn 100% mảng đầu ra hoàn toàn có thứ tự!'
@@ -552,7 +552,7 @@
             { tag: 'Đánh đổi RAM', text: 'Điểm trừ duy nhất trên mảng là cần thêm bộ nhớ phụ $O(n)$ cho `L, R` (không In-place).' }
           ],
           simWatch: 'Theo dõi quá trình trộn từng mảng con ở bên phải: các đoạn 2 → 4 → 7 phần tử liên tục hợp nhất gọn gàng thành mảng tăng dần.',
-          simConfig: { mode: 'sort', algo: 'merge', arr: '38, 27, 43, 3, 9, 82, 10', stepIdx: 0, title: 'Merge Sort — Chia đôi & Trộn O(n log n)' },
+          simConfig: { mode: 'sort', algo: 'merge', arr: '38, 27, 43, 3, 9, 82, 10', stepIdx: 0, title: 'Merge Sort trên mảng [38, 27, 43, 3, 9, 82, 10]' },
           checkpoint: {
             q: 'Nếu Merge Sort mất 30 giây để sắp xếp mảng 64 phần tử ($64 \\log_2 64 = 384$), cần kích thước $n$ bao nhiêu để mất 6 phút (360 giây = gấp 12 lần)?',
             a: 'Cần $n \\log_2 n = 12 \\times 384 = 4608$. Kiểm tra $n = 512$: $512 \\times \\log_2(512) = 512 \\times 9 = 4608$ ⇒ chính xác **`n = 512`** (Quiz Sorting ThS. Bảo Duy)!'
@@ -589,11 +589,11 @@
             { tag: 'Dòng 13–14', text: 'Kết thúc vòng `while`, mảng tách thành `[lo..j]` và `[i..hi]` (không hề bỏ qua phần tử giữa như Lomuto).' }
           ],
           simWatch: 'Chạy từng bước **CK221 Q38** (`quick-mid`) ở bên phải: quan sát thanh màu tím (Pivot) và bảng Pass bên dưới! Dùng nút chuyển nhanh để so sánh 3 biến thể **Hoare `a[N/2]`**, **Hoare `a[low]`**, và **Lomuto `a[high]`**.',
-          simConfig: { mode: 'sort', algo: 'quick-mid', arr: '22, 67, 13, 99, 4, 35, 44, 64, 17, 18', stepIdx: 0, title: 'QuickSort Hoare a[N/2] (CK221 Q38/50)' },
+          simConfig: { mode: 'sort', algo: 'quick-mid', arr: '22, 67, 13, 99, 4, 35, 44, 64, 17, 18', stepIdx: 0, title: 'QuickSort Hoare (pivot a[N/2]) trên [22, 67, 13, 99, 4, 35, 44, 64, 17, 18] · CK221 Q38' },
           altSimConfigs: [
-            { label: '⚡ Hoare a[N/2]', cfg: { mode: 'sort', algo: 'quick-mid', arr: '22, 67, 13, 99, 4, 35, 44, 64, 17, 18', stepIdx: 0, title: 'Hoare a[N/2] (CK221 Q38)' } },
-            { label: '⚡ Hoare a[low]', cfg: { mode: 'sort', algo: 'quick-first', arr: '42, 23, 74, 11, 65, 58, 94, 36, 99, 87', stepIdx: 0, title: 'Hoare a[low] (CK193 Q6)' } },
-            { label: '⚡ Lomuto a[high]', cfg: { mode: 'sort', algo: 'quick-last', arr: '10, 80, 30, 90, 40, 50, 70', stepIdx: 0, title: 'Lomuto a[high] (CK182 E3)' } }
+            { label: '⚡ Hoare a[N/2]', cfg: { mode: 'sort', algo: 'quick-mid', arr: '22, 67, 13, 99, 4, 35, 44, 64, 17, 18', stepIdx: 0, title: 'Hoare a[N/2] trên [22, 67, 13, 99, 4, 35, 44, 64, 17, 18] · CK221 Q38' } },
+            { label: '⚡ Hoare a[low]', cfg: { mode: 'sort', algo: 'quick-first', arr: '42, 23, 74, 11, 65, 58, 94, 36, 99, 87', stepIdx: 0, title: 'Hoare a[low] trên [42, 23, 74, 11, 65, 58, 94, 36, 99, 87] · CK193 Q6' } },
+            { label: '⚡ Lomuto a[high]', cfg: { mode: 'sort', algo: 'quick-last', arr: '10, 80, 30, 90, 40, 50, 70', stepIdx: 0, title: 'Lomuto a[high] trên [10, 80, 30, 90, 40, 50, 70] · CK182 E3' } }
           ],
           checkpoint: {
             q: 'Cho mảng sau 1 lượt phân hoạch: `[1, 4, 3, 6, 5, 7, 10, 8, 20, 19, 25]`. Số `7` có thể là Pivot không? Còn số `6` thì sao?',
@@ -620,7 +620,7 @@
             { tag: 'Ứng dụng thực tế', text: 'Python và Java dùng **TimSort** (Merge Sort + Insertion Sort) vì cần tính **Ổn định (Stable)** cho sắp xếp đa khóa!' }
           ],
           simWatch: 'Xem Heap Sort chạy trên mảng bên phải: giai đoạn 1 dựng Max-Heap $O(n)$, giai đoạn 2 liên tục đổi đỉnh lớn nhất ra cuối mảng và `ReHeapDown`!',
-          simConfig: { mode: 'sort', algo: 'heap', arr: '4, 10, 3, 5, 1, 8, 2', stepIdx: 0, title: 'Heap Sort — In-place O(n log n)' },
+          simConfig: { mode: 'sort', algo: 'heap', arr: '4, 10, 3, 5, 1, 8, 2', stepIdx: 0, title: 'Heap Sort (In-place O(n log n)) trên [4, 10, 3, 5, 1, 8, 2]' },
           checkpoint: {
             q: 'Một đề bài yêu cầu sắp xếp danh sách sinh viên theo **Điểm giảm dần**, nhưng các sinh viên bằng điểm phải giữ nguyên thứ tự tên ABC có sẵn. Thuật toán $O(n \\log n)$ nào thỏa mãn?',
             a: '**Merge Sort**! Vì QuickSort và Heap Sort đều KHÔNG ổn định nên có thể làm xáo trộn thứ tự tên ABC của các sinh viên cùng điểm.'
@@ -679,11 +679,11 @@
             { tag: 'Bẫy ngược nhánh', text: 'Trong `CK231 Q25`, đề cố tình đảo `if (a[mid] < x) hi = mid - 1;` (tìm sai nửa!) ⇒ luôn đọc kỹ thân `if`!' }
           ],
           simWatch: 'Chạy mô phỏng **Jump Search (CK211 Q8)** bên phải tìm `55` với `m = 4`: đếm đủ **6 phép so sánh** (nhảy khối 0→1→2 rồi dò tuyến tính). Thử chuyển sang **Binary Search lỗi `low < high`** để xem nó dừng sớm ra sao!',
-          simConfig: { mode: 'search', algo: 'jump', arr: '0,1,1,2,3,5,8,13,21,55,77,89,101,201,256,780', target: 55, block: 4, stepIdx: 0, title: 'CK211 Q8 — Jump Search tìm 55 (6 so sánh)' },
+          simConfig: { mode: 'search', algo: 'jump', arr: '0,1,1,2,3,5,8,13,21,55,77,89,101,201,256,780', target: 55, block: 4, stepIdx: 0, title: 'Jump Search (m=4) tìm 55 trong mảng 16 số Fibonacci · CK211 Q8' },
           altSimConfigs: [
             { label: '🦘 Jump Search (CK211)', cfg: { mode: 'search', algo: 'jump', arr: '0,1,1,2,3,5,8,13,21,55,77,89,101,201,256,780', target: 55, block: 4, stepIdx: 0, title: 'Jump Search tìm 55 (6 so sánh)' } },
             { label: '✅ Binary chuẩn (lo<=hi)', cfg: { mode: 'search', algo: 'binary', arr: '1,5,8,11,19,22,31,35,40,45,48,49,50', target: 48, block: 4, stepIdx: 0, title: 'Binary Search chuẩn tìm 48' } },
-            { label: '⚠️ Binary lỗi (lo<hi)', cfg: { mode: 'search', algo: 'binary-bug', arr: '1,5,8,11,19,22,31,35,40,45,48,49,50', target: 48, block: 4, stepIdx: 0, title: 'CK221 Q5 — Biến thể lo < hi' } }
+            { label: '⚠️ Binary lỗi (lo<hi)', cfg: { mode: 'search', algo: 'binary-bug', arr: '1,5,8,11,19,22,31,35,40,45,48,49,50', target: 48, block: 4, stepIdx: 0, title: 'Binary Search lỗi (lo < hi) tìm 48 trong mảng 13 số · CK221 Q5' } }
           ],
           checkpoint: {
             q: 'Khi tìm phần tử trên mảng có 16 phần tử phân bố đều, kích thước khối `m` tối ưu cho Jump Search là bao nhiêu?',
@@ -717,8 +717,8 @@
             { tag: 'Dòng 4', text: 'Nếu thiếu điều kiện `x >= a[lo] && x <= a[hi]`, công thức nội suy sẽ ra `pos < 0` hoặc `pos >= n` gây lỗi truy cập bộ nhớ!' },
             { tag: 'Dòng 5', text: 'Kiểm tra `a[hi] == a[lo]` ngăn lỗi **Division by Zero** khi mảng con có các số giống hệt nhau.' }
           ],
-          simWatch: 'Chạy **CK201 Q6** ở bên phải (25 phần tử, tìm `49`): chỉ mất **3 lần dò** (`pos = 12 → a[12] = 59 > 49`, `pos = 10 → a[10] = 51 > 49`, rồi `pos = 9 → a[9] = 49` trúng phóc)!',
-          simConfig: { mode: 'search', algo: 'interpolation', arr: '1,5,7,8,16,30,33,35,41,49,51,52,59,61,65,68,69,71,72,75,76,83,85,89,97', target: 49, block: 4, stepIdx: 0, title: 'CK201 Q6 — Interpolation Search tìm 49 (3 lần dò)' },
+          simWatch: 'Chạy **Interpolation Search** tìm `target = 49` trong mảng 25 phần tử `[1, 5, 7, ..., 97]` (CK201 Q6): chỉ mất **3 lần dò** (`pos = 12 → a[12] = 59 > 49`, `pos = 10 → a[10] = 51 > 49`, rồi `pos = 9 → a[9] = 49` trúng phóc)!',
+          simConfig: { mode: 'search', algo: 'interpolation', arr: '1,5,7,8,16,30,33,35,41,49,51,52,59,61,65,68,69,71,72,75,76,83,85,89,97', target: 49, block: 4, stepIdx: 0, title: 'Interpolation Search tìm 49 trong mảng 25 phần tử (1..97) · CK201 Q6' },
           checkpoint: {
             q: 'Nếu tìm `x = 100` trong mảng `[1, 5, 7, ..., 97]` bằng `interpolationSearch`, vòng `while` thực hiện bao nhiêu lần dò?',
             a: '**0 lần dò**! Vì ngay ở điều kiện vào `while (x <= a[hi])`, `100 <= 97` sai lập tức nên thoát ngay!'
@@ -756,7 +756,7 @@
             { tag: 'Ưu điểm', text: 'Chaining không bao giờ bị "đầy cứng" bảng (vẫn chèn được khi $\\alpha > 1$), xóa cực dễ và không bị gom cụm.' }
           ],
           simWatch: 'Quan sát bảng **Chaining `M = 10` (CK211 Q11)** ở bên phải: các khóa có cùng chữ số tận cùng (`13, 3, 23`) nối thành chuỗi ở khe `[3]`, trong khi khe `[8]` chỉ có đúng 1 phần tử (`18`).',
-          simConfig: { mode: 'hash', size: 10, hashFn: 'mod', method: 'chaining', keys: '12,18,13,2,3,23,5,15', stepIdx: 0, title: 'CK211 Q11 — Separate Chaining M = 10' },
+          simConfig: { mode: 'hash', size: 10, hashFn: 'mod', method: 'chaining', keys: '12,18,13,2,3,23,5,15', stepIdx: 0, title: 'Separate Chaining M=10, chèn [12, 18, 13, 2, 3, 23, 5, 15] · CK211 Q11' },
           checkpoint: {
             q: 'Với bảng băm `h(k) = k mod 13`, bộ 4 khóa nào gây đụng độ nhiều nhất: `{27, 41, 55, 59}` hay `{70, 31, 83, 57}`?',
             a: '**`{70, 31, 83, 57}`**! Vì cả 4 số đều chia 13 dư **5** (`70%13 = 31%13 = 83%13 = 57%13 = 5`) ⇒ 3 lần đụng độ liên tiếp tại khe 5 (CK201 Q2)!'
@@ -791,12 +791,12 @@
             { tag: 'Dòng 8', text: 'Gặp `DELETED` vẫn phải dò tiếp; chỉ khi gặp `EMPTY` nguyên thủy mới được kết luận khóa không tồn tại.' },
             { tag: 'Dòng 10', text: 'Khi chèn khóa mới, ta có thể tái sử dụng ô `DELETED` đầu tiên gặp được (nhưng vẫn phải kiểm tra xem khóa đã tồn tại phía sau chưa để tránh chèn trùng!).' }
           ],
-          simWatch: 'Chạy từng bước mô phỏng **CK201 Q11 (Quadratic Probing)** bên phải để chứng kiến Secondary Clustering xảy ra tại `4, 6, 10, 9`, rồi bấm nút **Linear + Xóa Tombstone** để thấy ô `DEL`!',
-          simConfig: { mode: 'hash', size: 11, hashFn: 'mod', method: 'quadratic', c1: 1, c2: 3, b0: 0, keys: '10,22,31,4,15,28,17,88,59', stepIdx: 0, title: 'CK201 Q11 — Quadratic Probing & GCTC' },
+          simWatch: 'Chạy từng bước **Quadratic Probing `M = 11`, `p(k,i) = (k mod 11 + i + 3i²) mod 11`** trên dãy `[10, 22, 31, 4, 15, 28, 17, 88, 59]` (CK201 Q11) để chứng kiến Secondary Clustering xảy ra tại `4, 6, 10, 9`, rồi bấm nút **Linear + Xóa Tombstone** để thấy ô `DEL`!',
+          simConfig: { mode: 'hash', size: 11, hashFn: 'mod', method: 'quadratic', c1: 1, c2: 3, b0: 0, keys: '10,22,31,4,15,28,17,88,59', stepIdx: 0, title: 'Quadratic Probing M=11, c1=1, c2=3: [10, 22, 31, 4, 15, 28, 17, 88, 59] · CK201 Q11' },
           altSimConfigs: [
             { label: '⚡ Quadratic GCTC (CK201)', cfg: { mode: 'hash', size: 11, hashFn: 'mod', method: 'quadratic', c1: 1, c2: 3, b0: 0, keys: '10,22,31,4,15,28,17,88,59', stepIdx: 0, title: 'Quadratic Probing — Secondary Clustering' } },
             { label: '🪦 Linear + Tombstone DEL', cfg: { mode: 'hash', size: 11, hashFn: 'mod', method: 'linear', c1: 1, keys: '10,21,32,43,5', delKeys: '21', stepIdx: 0, title: 'Linear Probing & Xóa Tombstone DEL' } },
-            { label: '🎯 Custom h(k)+2i+1 (CK221)', cfg: { mode: 'hash', size: 11, hashFn: 'mod', method: 'quadratic', c1: 2, c2: 0, b0: 1, keys: '5,7,12,25,36,58', stepIdx: 0, title: 'CK221 Q2 — p(k,i) = h(k) + 2i + 1' } }
+            { label: '🎯 Custom h(k)+2i+1 (CK221)', cfg: { mode: 'hash', size: 11, hashFn: 'mod', method: 'quadratic', c1: 2, c2: 0, b0: 1, keys: '5,7,12,25,36,58', stepIdx: 0, title: 'Probing M=11, p=(h+2i+1)%11: [5, 7, 12, 25, 36, 58] · CK221 Q2' } }
           ],
           checkpoint: {
             q: 'Tại sao Quadratic Probing khắc phục được Primary Clustering nhưng vẫn bị Secondary Clustering?',
@@ -829,7 +829,7 @@
             { tag: 'CK211 Q10', text: 'Với `M = 19`, `R = 17`: các khóa `19, 38, 57, 76` cùng có `h₁ = 0`, nhưng có `h₂` khác hẳn nhau (`3, 5, 7, 9`) nên tản ra ngay các khe `0, 5, 7, 9` mà không hề bám đuôi nhau!' }
           ],
           simWatch: 'Bấm từng bước mô phỏng **Double Hashing M=19 (CK211 Q10)** ở bên phải: để ý lúc chèn `19, 38, 57, 76` cùng ra `h₁ = 0` nhưng mỗi khóa nhảy một sải chân khác biệt!',
-          simConfig: { mode: 'hash', size: 19, hashFn: 'mod', method: 'double', r2: 17, h2Type: '1_plus_mod', keys: '78,56,25,19,38,57,76,34,53,72', stepIdx: 0, title: 'CK211 Q10 — Double Hashing M=19, h2=1+(k%17)' },
+          simConfig: { mode: 'hash', size: 19, hashFn: 'mod', method: 'double', r2: 17, h2Type: '1_plus_mod', keys: '78,56,25,19,38,57,76,34,53,72', stepIdx: 0, title: 'Double Hashing M=19, h2=1+(k%17): [78, 56, 25, 19, 38, 57, 76, 34, 53, 72] · CK211 Q10' },
           checkpoint: {
             q: 'Nếu chọn bảng băm kích thước `M = 12` và có một khóa cho ra `h₂(k) = 4`, điều gì bất thường xảy ra khi dò tìm?',
             a: 'Vì $\\gcd(4, 12) = 4 > 1$, chuỗi dò chỉ đi qua đúng $12/4 = 3$ khe (`base`, `base+4`, `base+8`) rồi lặp lại vòng tròn, dù 9 khe còn lại trong bảng đang trống!'
@@ -917,13 +917,13 @@
             { tag: 'Bộ nhớ BFS', text: 'Queue ở tầng rộng nhất của cây đầy chứa tới $n/2$ nút ⇒ không gian BFS là $O(n)$!' }
           ],
           simWatch: 'Bấm `Sau ▶` (hoặc `▶ Tự chạy`) để xem trực tiếp **Hàng đợi Queue** nạp/rút từng nút trong **BFS**, cùng **dòng C++ đang chạy**! Sau đó bấm ngay các nút **Đệ quy NLR / LNR / LRN** phía trên để tận mắt chứng kiến **Call Stack đóng băng & quay lui** trên cùng một cây BST!',
-          simConfig: { mode: 'tree-traversal', algo: 'bfs', tree: '50,30,70,20,40,60,80', stepIdx: 0, title: '🌊 Mô phỏng BFS & Hàng đợi Queue hoạt động từng bước' },
+          simConfig: { mode: 'tree-traversal', algo: 'bfs', tree: '50,30,70,20,40,60,80', stepIdx: 0, title: 'BFS & FIFO Queue trên BST [50, 30, 70, 20, 40, 60, 80]' },
           altSimConfigs: [
             { label: '🌊 BFS + Queue từng bước', cfg: { mode: 'tree-traversal', algo: 'bfs', tree: '50,30,70,20,40,60,80', stepIdx: 0, title: 'BFS Level-Order + Live FIFO Queue' } },
             { label: '📚 Đệ quy NLR + Call Stack', cfg: { mode: 'tree-traversal', algo: 'nlr', tree: '50,30,70,20,40,60,80', stepIdx: 0, title: 'PreOrder (NLR) + Live Call Stack' } },
             { label: '📚 Đệ quy LNR + Call Stack', cfg: { mode: 'tree-traversal', algo: 'lnr', tree: '50,30,70,20,40,60,80', stepIdx: 0, title: 'InOrder (LNR) + Live Call Stack (Tăng dần!)' } },
             { label: '📚 Đệ quy LRN + Call Stack', cfg: { mode: 'tree-traversal', algo: 'lrn', tree: '50,30,70,20,40,60,80', stepIdx: 0, title: 'PostOrder (LRN) + Live Call Stack (Xóa cây!)' } },
-            { label: '📝 CK221 Q25 (LNR)', cfg: { mode: 'tree-traversal', algo: 'lnr', tree: '3,7,12,5,10,2,8,9', stepIdx: 0, title: 'CK221 Q25 — Duyệt LNR từng bước trên BST' } }
+            { label: '📝 CK221 Q25 (LNR)', cfg: { mode: 'tree-traversal', algo: 'lnr', tree: '3,7,12,5,10,2,8,9', stepIdx: 0, title: 'Duyệt InOrder (LNR) trên BST [3, 7, 12, 5, 10, 2, 8, 9] · CK221 Q25' } }
           ],
           checkpoint: {
             q: 'Trong Destructor `~BinaryTree()` giải phóng bộ nhớ toàn bộ cây bằng `delete`, bạn BẮT BUỘC phải dùng phép duyệt nào?',
@@ -956,7 +956,7 @@
             { tag: 'Dòng 8–9', text: 'Với `Pre + In`, bắt buộc dựng **`left` TRƯỚC `right`** (vì `preIdx` đi theo `N → L → R`). Với `In + Post` đi ngược từ cuối `postIdx--`, bắt buộc dựng **`right` TRƯỚC `left`**!' }
           ],
           simWatch: 'Quan sát cây được khôi phục tự động bên phải từ **CK221 Q18/20 (`Pre + In`)**. Thử bấm nút đổi sang **`In + Post`** và **`Chỉ từ PostOrder BST`**!',
-          simConfig: { mode: 'tree-reconstruct', rtype: 'pre-in', seq1: 'A,B,C,D,E,K,F,G', seq2: 'B,C,A,D,K,E,F,G', title: 'CK221 Q18/20 — Dựng cây từ PreOrder + InOrder' },
+          simConfig: { mode: 'tree-reconstruct', rtype: 'pre-in', seq1: 'A,B,C,D,E,K,F,G', seq2: 'B,C,A,D,K,E,F,G', title: 'Dựng cây từ Pre=[A,B,C,D,E,K,F,G] & In=[B,C,A,D,K,E,F,G] · CK221 Q18/20' },
           altSimConfigs: [
             { label: '🧩 Pre + In (CK221)', cfg: { mode: 'tree-reconstruct', rtype: 'pre-in', seq1: 'A,B,C,D,E,K,F,G', seq2: 'B,C,A,D,K,E,F,G', title: 'Dựng cây từ PreOrder + InOrder' } },
             { label: '🧩 In + Post (CK231)', cfg: { mode: 'tree-reconstruct', rtype: 'in-post', seq1: 'D,B,E,A,F,C,G', seq2: 'D,E,B,F,G,C,A', title: 'Dựng cây từ InOrder + PostOrder' } },
@@ -999,7 +999,7 @@
             { tag: 'lcaBST', text: 'Không cần lưu mảng đường đi hay đệ quy tốn Stack — chỉ 1 vòng `while` tốn $O(h)$ thời gian và $O(1)$ bộ nhớ!' }
           ],
           simWatch: 'Bấm `Sau ▶` trên **Tìm kiếm BST (`target = 40`)**: xem cách mỗi 1 phép so sánh làm **mờ (cắt tỉa)** trọn một nửa cây mà không bao giờ phải quay lui! Thử chuyển sang **Tìm không thấy (`45 → NULL`)** hoặc **Chèn tuần tự tạo BST**!',
-          simConfig: { mode: 'bst-search', tree: '50,30,70,20,40,60,80', target: 40, stepIdx: 0, title: '🔍 Tìm kiếm BST (target = 40) — Cắt tỉa nửa cây từng bước' },
+          simConfig: { mode: 'bst-search', tree: '50,30,70,20,40,60,80', target: 40, stepIdx: 0, title: 'Tìm target = 40 trên BST [50, 30, 70, 20, 40, 60, 80]' },
           altSimConfigs: [
             { label: '🔍 Tìm thấy 40 (Cắt nhánh)', cfg: { mode: 'bst-search', tree: '50,30,70,20,40,60,80', target: 40, stepIdx: 0, title: 'Tìm kiếm BST: target = 40 (3 so sánh)' } },
             { label: '❌ Không thấy 45 (→ NULL)', cfg: { mode: 'bst-search', tree: '50,30,70,20,40,60,80', target: 45, stepIdx: 0, title: 'Tìm kiếm BST: target = 45 dừng ở NULL' } },
@@ -1041,7 +1041,7 @@
             { tag: 'Dòng 10–11', text: '`pred` là nút cực phải của cây con trái, nên chắc chắn `pred->right == nullptr` ⇒ đệ quy ở dòng 13 luôn rơi vào TH1/TH2!' }
           ],
           simWatch: 'Xem từng bước con trỏ **Xóa nút 50 (2 con)**: tìm `50` → bước **1 nhịp TRÁI** (`30`) → đi **hết PHẢI** (`40 → 45`) → chép `45` thay lên gốc → gỡ lá `45` cũ. Sau đó bấm **⚠️ Thảm họa Skew Tree**!',
-          simConfig: { mode: 'bst-delete-trace', init: '50,30,70,20,40,60,80,35,45', target: 50, stepIdx: 0, title: 'Xóa nút 2 con 50: 1 Trái → Hết Phải → Thay 45!' },
+          simConfig: { mode: 'bst-delete-trace', init: '50,30,70,20,40,60,80,35,45', target: 50, stepIdx: 0, title: 'Xóa nút 50 (2 con) trên BST [50,30,70,20,40,60,80,35,45] → thay 45' },
           altSimConfigs: [
             { label: '✂️ Xóa nút 2 con 50', cfg: { mode: 'bst-delete-trace', init: '50,30,70,20,40,60,80,35,45', target: 50, stepIdx: 0, title: 'Xóa nút 50 trên BST (Predecessor = 45)' } },
             { label: '⚠️ Thảm họa Skew Tree', cfg: { mode: 'bst', submode: 'build', insert: '10,20,30,40,50,60', del: '', stepIdx: 0, title: 'BST suy biến thành đường thẳng H = N = 6!' } }
@@ -1131,8 +1131,8 @@
             { tag: 'Dòng 6–7', text: '**Lỗi hay gặp khi code:** Nếu gọi `updateHeight(y)` trước `updateHeight(x)`, `y` sẽ đọc chiều cao CŨ (sai) của `x`!' },
             { tag: 'Nhận diện nhanh', text: 'LL: `BF(u) = +2, BF(u->left) >= 0` → `rotateRight(u)`. RR: `BF(u) = -2, BF(u->right) <= 0` → `rotateLeft(u)`.' }
           ],
-          simWatch: 'Bấm từng bước mô phỏng **CK231 Q37** (`2, 8, 12, 3, 4`) bên phải: bạn sẽ thấy **2 phép xoay RR liên tiếp** — lần 1 tại `2` khi chèn `12`, lần 2 tại `2` khi chèn `4` → cho ra đúng PreOrder `8 3 2 4 12`!',
-          simConfig: { mode: 'avl', ops: '2, 8, 12, 3, 4', stepIdx: 0, title: 'CK231 Q37 — Quan sát 2 phép xoay đơn RR' },
+          simWatch: 'Bấm từng bước chèn **AVL `[2, 8, 12, 3, 4]`** bên phải (CK231 Q37): bạn sẽ thấy **2 phép xoay RR liên tiếp** — lần 1 tại `2` khi chèn `12`, lần 2 tại `2` khi chèn `4` → cho ra đúng PreOrder `8 3 2 4 12`!',
+          simConfig: { mode: 'avl', ops: '2, 8, 12, 3, 4', stepIdx: 0, title: 'Chèn AVL [2, 8, 12, 3, 4] (2 phép xoay đơn RR) · CK231 Q37' },
           checkpoint: {
             q: 'Trong `rotateLeft(x)`, sau khi đổi con trỏ xong, nút nào phải được gọi `updateHeight()` trước: `x` hay `y`? Tại sao?',
             a: 'Phải gọi **`updateHeight(x)` trước**! Vì sau xoay, `x` trở thành con của `y`, nên chiều cao mới của `y` phụ thuộc vào chiều cao mới của `x`!'
@@ -1175,7 +1175,7 @@
             { tag: 'Hàm rebalance()', text: 'Gom cả 4 ca `LL/RR/LR/RL` vào duy nhất 1 hàm `rebalance(u)` dùng `getBF(u->left)` và `getBF(u->right)` giúp tái sử dụng **y hệt** cho cả `insertAVL` lẫn `deleteAVL`!' }
           ],
           simWatch: 'Chạy từng bước **CK201 Q13** (`2, 1, 4, 5, 9, 3, 6, 7`) ở bên phải: đặc biệt chú ý lúc chèn **`3`** (gây xoay kép **RL** tại `2`) và chèn **`7`** (gây xoay kép **LR** tại `9`)!',
-          simConfig: { mode: 'avl', ops: '2, 1, 4, 5, 9, 3, 6, 7', stepIdx: 0, title: 'CK201 Q13 — Trọn bộ RR, RL & LR trên 1 cây AVL' },
+          simConfig: { mode: 'avl', ops: '2, 1, 4, 5, 9, 3, 6, 7', stepIdx: 0, title: 'Chèn AVL [2, 1, 4, 5, 9, 3, 6, 7] (xoay RR, RL & LR) · CK201 Q13' },
           checkpoint: {
             q: 'Trên cây AVL, nút `71` có `BF = -2` và con phải `82` có `BF = +1`. Đây là trường hợp nào và thứ tự xoay ra sao?',
             a: 'Đây là trường hợp **RL (Left of Right)** (`CK211 Q4 & Q6`): bước 1 **xoay PHẢI tại `82`**, bước 2 **xoay TRÁI tại `71`**!'
@@ -1213,11 +1213,11 @@
             { tag: 'Dòng 16', text: 'Nhờ đặt `return rebalance(u)` ở cuối hàm đệ quy, mọi tổ tiên từ nơi xóa `pred` lên đến tận gốc đều được kiểm tra và tái cân bằng!' }
           ],
           simWatch: 'Chạy từng bước **CK182 C2** ở bên phải: xóa duy nhất số **`1`** làm mất cân bằng tại `2` (xoay `RR`), giảm chiều cao nhánh trái của `5`, khiến ngay tại gốc `5` lại tiếp tục mất cân bằng và xoay tiếp lần thứ 2!',
-          simConfig: { mode: 'avl', init: '5(2(1,3(N,4)),8(6(N,7),10(9,11(N,12))))', del: '1', stepIdx: 0, title: 'CK182 C2 — Xóa 1 gây Cascade 2 lần xoay liên hoàn!' },
+          simConfig: { mode: 'avl', init: '5(2(1,3(N,4)),8(6(N,7),10(9,11(N,12))))', del: '1', stepIdx: 0, title: 'Xóa 1 khỏi AVL 5(2(1,3(N,4)),8(6(N,7),10(9,11(N,12)))) (Cascade) · CK182 C2' },
           altSimConfigs: [
-            { label: '💥 Cascade (CK182 C2)', cfg: { mode: 'avl', init: '5(2(1,3(N,4)),8(6(N,7),10(9,11(N,12))))', del: '1', stepIdx: 0, title: 'CK182 C2 — Xóa 1 gây xoay liên hoàn' } },
-            { label: '✂️ Xóa gốc 50 (CK201 Q14)', cfg: { mode: 'avl', init: '50 40 30 10 45 60 55', del: '50', stepIdx: 0, title: 'CK201 Q14 — Xóa 50, tổng L2 = 105' } },
-            { label: '✂️ Xóa 13 (CK231 Q45)', cfg: { mode: 'avl', init: '25(13(10,20(15,22)),40(30,N))', del: '13', stepIdx: 0, title: 'CK231 Q45 — Xóa 13 → NLR 25 20 15 22 40 30' } }
+            { label: '💥 Cascade (CK182 C2)', cfg: { mode: 'avl', init: '5(2(1,3(N,4)),8(6(N,7),10(9,11(N,12))))', del: '1', stepIdx: 0, title: 'Xóa 1 khỏi AVL 5(2(1,3(N,4)),8(6(N,7),10(9,11(N,12)))) · CK182 C2' } },
+            { label: '✂️ Xóa gốc 50 (CK201 Q14)', cfg: { mode: 'avl', init: '50 40 30 10 45 60 55', del: '50', stepIdx: 0, title: 'Xóa gốc 50 khỏi AVL [50,40,30,10,45,60,55] · CK201 Q14' } },
+            { label: '✂️ Xóa 13 (CK231 Q45)', cfg: { mode: 'avl', init: '25(13(10,20(15,22)),40(30,N))', del: '13', stepIdx: 0, title: 'Xóa 13 khỏi AVL 25(13(10,20(15,22)),40(30,N)) · CK231 Q45' } }
           ],
           checkpoint: {
             q: 'Cho cây AVL có PreOrder `50 40 30 10 45 60 55` (CK201 Q14). Sau khi xóa `50` (thay bằng Max-Left `45`), cây có cần xoay không và tổng mức L2 là bao nhiêu?',
@@ -1257,9 +1257,9 @@
             { tag: 'Dòng 8–11', text: 'Nếu bạn xoay `p` trước `g` trong Zig-Zig (chiến lược ngây thơ), cây xiên vẫn hoàn cây xiên và chi phí tụt về $O(n)$ mỗi bước! Xoay **`g` trước** mới là linh hồn của Splay Tree.' }
           ],
           simWatch: 'Chạy từng bước **CK201 Q10** (`7, 15, 6, 16, 9, 11, 4`) ở bên phải: quan sát mỗi khóa vừa chèn bay vèo lên gốc qua các phép `Zag`, `Zig-Zag`, `Zig-Zig` — cuối cùng chiều cao đúng **`H = 5`** (chuẩn 1-based HCMUT; `depth = 4` theo số cạnh)!',
-          simConfig: { mode: 'splay', ops: '7, 15, 6, 16, 9, 11, 4', stepIdx: 0, title: 'CK201 Q10 — Splay Tree chèn 7 khóa (H = 5, 1-based)' },
+          simConfig: { mode: 'splay', ops: '7, 15, 6, 16, 9, 11, 4', stepIdx: 0, title: 'Splay Tree chèn [7, 15, 6, 16, 9, 11, 4] (H=5, 1-based) · CK201 Q10' },
           altSimConfigs: [
-            { label: '🌀 Splay Insert (CK201)', cfg: { mode: 'splay', ops: '7, 15, 6, 16, 9, 11, 4', stepIdx: 0, title: 'CK201 Q10 — Splay Tree chèn 7 khóa' } },
+            { label: '🌀 Splay Insert (CK201)', cfg: { mode: 'splay', ops: '7, 15, 6, 16, 9, 11, 4', stepIdx: 0, title: 'Splay Tree chèn [7, 15, 6, 16, 9, 11, 4] · CK201 Q10' } },
             { label: '✂️ Top-Down Delete (Quiz)', cfg: { mode: 'splay', ops: '15,10,20,8,12,17,25,S:13', del: '15', splayMode: 'top-down', stepIdx: 0, title: 'Splay Search không thấy & Top-Down Delete' } }
           ],
           checkpoint: {
@@ -1305,7 +1305,7 @@
             { tag: 'Bất biến phân tách', text: 'Một nút có $t$ khóa sẽ đóng vai trò như $t$ vách ngăn chia không gian khóa thành đúng $t + 1$ khoảng con!' }
           ],
           simWatch: 'Nhìn cây B-Tree bậc **`m = 5`** (CK201 Q15) bên phải: chứa trọn **18 khóa** mà chiều cao chỉ vỏn vẹn **`h = 3`**, mọi nút lá nằm thẳng tắp trên cùng một đường ngang!',
-          simConfig: { mode: 'btree', order: 5, insert: '3,7,9,23,45,1,5,14,25,24,13,11,8,19,4,31,35,56', del: '', rMin: 10, rMax: 30, title: 'CK201 Q15 — B-Tree m=5 chứa 18 khóa chỉ cao h = 3' },
+          simConfig: { mode: 'btree', order: 5, insert: '3,7,9,23,45,1,5,14,25,24,13,11,8,19,4,31,35,56', del: '', rMin: 10, rMax: 30, title: 'B-Tree m=5, chèn 18 khóa [3, 7, 9, 23, 45, 1, ...] (h=3) · CK201 Q15' },
           checkpoint: {
             q: 'Một cây B-Tree bậc $m = 4$ có chiều cao $h = 4$ (1-based) có thể chứa tối đa bao nhiêu khóa (entries)?',
             a: 'Tối đa $m^h - 1 = 4^4 - 1 = 256 - 1 =$ **`255` khóa** (`CK221 Q24`)!'
@@ -1371,8 +1371,8 @@
           codeNotes: [
             { tag: 'Dòng 10–12', text: 'Nếu tách nút nội (không phải lá), đừng quên tách luôn mảng con trỏ `children` sang nút anh em bên phải tương ứng!' }
           ],
-          simWatch: 'Bấm từng bước mô phỏng **CK201 Q15 (`m = 5`)** bên phải: chú ý các bước có nhãn màu vàng **`SPLIT`** — thấy ngay nút tràn 5 khóa tách đôi đẩy khóa giữa lên gốc (`9`, rồi `24`, rồi `14` lên làm gốc tầng 0)!',
-          simConfig: { mode: 'btree', order: 5, insert: '3,7,9,23,45,1,5,14,25,24,13,11,8,19,4,31,35,56', del: '', rMin: 10, rMax: 30, stepIdx: 4, title: 'CK201 Q15 — Quan sát từng pha SPLIT trên B-Tree m=5' },
+          simWatch: 'Bấm từng bước chèn 18 khóa **`[3, 7, 9, 23, 45, 1, ...]` vào B-Tree `m = 5`** bên phải (CK201 Q15): chú ý các bước có nhãn màu vàng **`SPLIT`** — thấy ngay nút tràn 5 khóa tách đôi đẩy khóa giữa lên gốc (`9`, rồi `24`, rồi `14` lên làm gốc tầng 0)!',
+          simConfig: { mode: 'btree', order: 5, insert: '3,7,9,23,45,1,5,14,25,24,13,11,8,19,4,31,35,56', del: '', rMin: 10, rMax: 30, stepIdx: 4, title: 'B-Tree m=5, chèn 18 khóa [3, 7, 9, 23, 45, ...] — theo dõi SPLIT · CK201 Q15' },
           checkpoint: {
             q: 'Khi chèn vào B-Tree `m = 3` (tối đa 2 khóa/nút) đang có 1 nút gốc `[10, 20]`, ta chèn thêm `30`. Nút gốc mới và 2 lá mới là gì?',
             a: 'Tạm có `[10, 20, 30]` (tràn 3 khóa) ⇒ đẩy trung vị **`20`** lên làm gốc mới; lá trái là **`[10]`**, lá phải là **`[30]`**!'
@@ -1411,9 +1411,9 @@
             { tag: 'Tại sao qua Cha?', text: 'Nếu chuyển thẳng khóa từ anh em sang mà không đi qua khóa phân cách ở Cha, thứ tự bất biến `Left < Sep < Right` sẽ bị vi phạm ngay lập tức!' }
           ],
           simWatch: 'Chạy **Quiz B-Tree Q9 (`m = 3`, xóa `3` và `12`)** ở bên phải: bấm tới 2 bước cuối cùng để xem trực tiếp cơ chế **Borrow** và **Merge** tái cấu trúc tầng lá!',
-          simConfig: { mode: 'btree', order: 3, insert: '1,2,3,4,5,6,7,8,9,10,11,12', del: '3, 12', rMin: 5, rMax: 20, stepIdx: 11, title: 'Quiz B-Tree Q9 — Xóa 3 & 12 (Borrow / Merge)' },
+          simConfig: { mode: 'btree', order: 3, insert: '1,2,3,4,5,6,7,8,9,10,11,12', del: '3, 12', rMin: 5, rMax: 20, stepIdx: 11, title: 'B-Tree m=3 với khóa [1..12]: xóa 3 và 12 (Borrow/Merge) · Quiz Q9' },
           altSimConfigs: [
-            { label: '✂️ Xóa 3, 12 (Quiz Q9)', cfg: { mode: 'btree', order: 3, insert: '1,2,3,4,5,6,7,8,9,10,11,12', del: '3, 12', rMin: 5, rMax: 20, stepIdx: 11, title: 'Quiz B-Tree Q9 — Borrow & Merge' } },
+            { label: '✂️ Xóa 3, 12 (Quiz Q9)', cfg: { mode: 'btree', order: 3, insert: '1,2,3,4,5,6,7,8,9,10,11,12', del: '3, 12', rMin: 5, rMax: 20, stepIdx: 11, title: 'B-Tree m=3 [1..12]: xóa 3 và 12 (Borrow/Merge) · Quiz Q9' } },
             { label: '✂️ Xóa 62, 77, 79 (m=3)', cfg: { mode: 'btree', order: 3, insert: '50,62,70,77,79,85,90,40,30,65', del: '62, 77, 79', rMin: 50, rMax: 150, stepIdx: 9, title: 'Xóa chuỗi khóa gây Merge liên hoàn' } }
           ],
           checkpoint: {
@@ -1443,7 +1443,7 @@
             { tag: 'CK201 Q15', text: 'Nhớ cộng tổng các khóa trên **từng nút** (cả nút gốc, nút nội lẫn nút lá) rồi kiểm tra có nằm trong `[10, 30]` hay không!' }
           ],
           simWatch: 'Xem hộp tóm tắt bên dưới sơ đồ B-Tree **`m = 4`** bên phải: công cụ tự tính tổng từng nút, liệt kê khóa ở gốc, khóa tầng lá và kiểm chứng giới hạn $m^h - 1$.',
-          simConfig: { mode: 'btree', order: 4, insert: '10,20,30,40,50,60,70,80,90,100,15,25,35', del: '30, 60', rMin: 30, rMax: 100, title: 'B-Tree m=4 — Tổng hợp Insert Split & Delete' },
+          simConfig: { mode: 'btree', order: 4, insert: '10,20,30,40,50,60,70,80,90,100,15,25,35', del: '30, 60', rMin: 30, rMax: 100, title: 'B-Tree m=4 chèn [10..100, 15, 25, 35], xóa 30 & 60' },
           checkpoint: {
             q: 'Trong 4 loại cây (BST, AVL, Splay, B-Tree), loại cây nào có **mọi nút lá chắc chắn nằm trên cùng một mức**?',
             a: '**B-Tree**! (AVL chỉ đảm bảo chênh lệch chiều cao các cây con $\\le 1$, nên các lá có thể nằm ở nhiều mức khác nhau!)'
@@ -1489,7 +1489,7 @@
             { tag: 'Chỉ số mảng', text: 'Nhớ kỹ công thức `2i + 1` (0-indexed) khác với `2i` (1-indexed). Toàn bộ đề thi C++ HCMUT dùng mảng **0-indexed**!' }
           ],
           simWatch: 'Nhìn song song **Cây nhị phân** và **Dải mảng `[0]..[n-1]`** ở bên phải: mỗi nút trên cây gắn đúng chỉ số `[i]` của nó trong mảng — thấy rõ cha của `[5]` là `⌊4/2⌋ = [2]`!',
-          simConfig: { mode: 'heap', type: 'max', build: 'given', arr: '99,66,59,57,55,13', ops: '', title: 'Cây Max-Heap song song Mảng 0-indexed' },
+          simConfig: { mode: 'heap', type: 'max', build: 'given', arr: '99,66,59,57,55,13', ops: '', title: 'Max-Heap [99, 66, 59, 57, 55, 13] song song mảng [0..5]' },
           checkpoint: {
             q: 'Cho Min-Heap biểu diễn dưới dạng mảng `[x6, x4, x2, x3, x1, x5, x0]` (`CK231 Q3`). Quan hệ giữa `x4` và `x2` có bắt buộc `x4 < x2` không?',
             a: '**KHÔNG!** `x4` và `x2` chỉ là hai anh em (cùng con của `x6`), Heap không hề ràng buộc thứ tự giữa 2 anh em — chỉ bắt buộc `x6 < x4 < {x3, x1}` và `x6 < x2 < {x5, x0}`!'
@@ -1525,11 +1525,11 @@
           codeNotes: [
             { tag: 'Min-Heap', text: 'Muốn chuyển từ Max-Heap sang Min-Heap, chỉ cần đảo đúng 3 dấu `>` thành `<` trong 2 hàm trên!' }
           ],
-          simWatch: 'Chạy từng bước mô phỏng **Quiz Bảo Duy Q1** (`push 67` vào `[99, 66, 59, 57, 55, 13]`): xem `67` gắn vào cuối `[6]` rồi `ReHeapUp` đổi chỗ với `59`! Sau đó bấm nút thử **2 lần `pop` (CK202 DT Q6)** để xem `ReHeapDown`!',
-          simConfig: { mode: 'heap', type: 'max', build: 'given', arr: '99,66,59,57,55,13', ops: 'push 67', stepIdx: 0, title: 'ReHeapUp: Chèn 67 vào Max-Heap (Quiz Bảo Duy Q1)' },
+          simWatch: 'Chạy từng bước **`push 67` vào Max-Heap `[99, 66, 59, 57, 55, 13]`** (Quiz Bảo Duy Q1): xem `67` gắn vào cuối `[6]` rồi `ReHeapUp` đổi chỗ với `59`! Sau đó bấm nút thử **2 lần `pop` (CK202 DT Q6)** để xem `ReHeapDown`!',
+          simConfig: { mode: 'heap', type: 'max', build: 'given', arr: '99,66,59,57,55,13', ops: 'push 67', stepIdx: 0, title: 'Chèn 67 (ReHeapUp) vào Max-Heap [99, 66, 59, 57, 55, 13] · Quiz Q1' },
           altSimConfigs: [
             { label: '⬆️ ReHeapUp (push 67)', cfg: { mode: 'heap', type: 'max', build: 'given', arr: '99,66,59,57,55,13', ops: 'push 67', stepIdx: 0, title: 'ReHeapUp: Chèn 67' } },
-            { label: '⬇️ ReHeapDown (2× pop)', cfg: { mode: 'heap', type: 'max', build: 'given', arr: '25,14,16,13,10,8,12', ops: 'pop, pop', stepIdx: 0, title: 'CK202 DT Q6 — 2 lần Delete Max' } }
+            { label: '⬇️ ReHeapDown (2× pop)', cfg: { mode: 'heap', type: 'max', build: 'given', arr: '25,14,16,13,10,8,12', ops: 'pop, pop', stepIdx: 0, title: 'Max-Heap [25, 14, 16, 13, 10, 8, 12]: pop 2 lần · CK202 Q6' } }
           ],
           checkpoint: {
             q: 'Trên Max-Heap `[25, 14, 16, 13, 10, 8, 12]`, khi `pop()` xóa `25`, ta đưa `12` lên gốc `a[0]`. Nó sẽ đổi chỗ với `14` hay `16`?',
@@ -1557,12 +1557,12 @@
           codeNotes: [
             { tag: 'CK231 Q13', text: 'Mảng 11 phần tử `[1,3,5,4,6,11,10,8,7,13,15]` bắt đầu tại `i = ⌊11/2⌋ - 1 = 4` (`a[4]=6`), bước 2 tại `i = 3` (`a[3]=4`)!' }
           ],
-          simWatch: 'Chạy mô phỏng **CK231 Q13 (Floyd BuildHeap O(n))** bên phải, rồi bấm nút **So sánh Chèn tuần tự** ngay phía trên để tận mắt thấy cùng 1 mảng đầu vào nhưng **2 cách cho 2 mảng kết quả và số Swap hoàn toàn khác nhau**!',
-          simConfig: { mode: 'heap', type: 'max', build: 'floyd', arr: '1,3,5,4,6,11,10,8,7,13,15', ops: '', stepIdx: 0, title: 'CK231 Q13 — Floyd BuildHeap O(n)' },
+          simWatch: 'Chạy **Floyd Build Max-Heap O(n)** cho mảng **`[1, 3, 5, 4, 6, 11, 10, 8, 7, 13, 15]`** (CK231 Q13), rồi bấm nút **So sánh Chèn tuần tự** ngay phía trên để tận mắt thấy cùng 1 mảng đầu vào nhưng **2 cách cho 2 mảng kết quả và số Swap hoàn toàn khác nhau**!',
+          simConfig: { mode: 'heap', type: 'max', build: 'floyd', arr: '1,3,5,4,6,11,10,8,7,13,15', ops: '', stepIdx: 0, title: 'Floyd Build Max-Heap O(n) trên dãy [1, 3, 5, 4, 6, 11, 10, 8, 7, 13, 15] · CK231 Q13' },
           altSimConfigs: [
-            { label: '⚡ Floyd O(n) (CK231 Q13)', cfg: { mode: 'heap', type: 'max', build: 'floyd', arr: '1,3,5,4,6,11,10,8,7,13,15', ops: '', stepIdx: 0, title: 'Floyd BuildHeap O(n) — ít swap hơn!' } },
-            { label: '➕ Chèn tuần tự O(n log n)', cfg: { mode: 'heap', type: 'max', build: 'sequential', arr: '1,3,5,4,6,11,10,8,7,13,15', ops: '', stepIdx: 0, title: 'Chèn từng phần tử (ReHeapUp) — kết quả khác!' } },
-            { label: '📝 CK201 Q7–9 (Chèn + Pop)', cfg: { mode: 'heap', type: 'max', build: 'sequential', arr: '5,10,8,3,2,14,12,13', ops: 'pop', stepIdx: 0, title: 'CK201 Q7–9 — Chèn tuần tự rồi Pop' } }
+            { label: '⚡ Floyd O(n) (CK231 Q13)', cfg: { mode: 'heap', type: 'max', build: 'floyd', arr: '1,3,5,4,6,11,10,8,7,13,15', ops: '', stepIdx: 0, title: 'Floyd Build Max-Heap O(n) trên [1, 3, 5, 4, 6, 11, 10, 8, 7, 13, 15]' } },
+            { label: '➕ Chèn tuần tự O(n log n)', cfg: { mode: 'heap', type: 'max', build: 'sequential', arr: '1,3,5,4,6,11,10,8,7,13,15', ops: '', stepIdx: 0, title: 'Chèn tuần tự Max-Heap trên [1, 3, 5, 4, 6, 11, 10, 8, 7, 13, 15]' } },
+            { label: '📝 CK201 Q7–9 (Chèn + Pop)', cfg: { mode: 'heap', type: 'max', build: 'sequential', arr: '5,10,8,3,2,14,12,13', ops: 'pop', stepIdx: 0, title: 'Chèn tuần tự [5, 10, 8, 3, 2, 14, 12, 13] rồi pop×1 · CK201 Q7–9' } }
           ],
           checkpoint: {
             q: 'Với mảng 11 phần tử, thuật toán Floyd BuildHeap gọi `ReHeapDown(i)` bắt đầu từ chỉ số `i` bằng bao nhiêu?',
@@ -1600,12 +1600,12 @@
           codeNotes: [
             { tag: 'Dòng 7–8', text: 'So sánh giá trị mới `a[idx]` với `oldVal` (hoặc trực tiếp với cha `a[(idx-1)/2]`) quyết định tức thì chiều vá Heap!' }
           ],
-          simWatch: 'Xem mô phỏng **CK201 Q16** bên phải (Pop liên tiếp tối đa $m$ phần tử sao cho tổng $\\le 70$: lấy `29 + 20 + 18 = 67` ⇒ $m = 3$), rồi bấm nút thử **`delval 12`** và **`replace`**!',
-          simConfig: { mode: 'heap', type: 'max', build: 'given', arr: '29,20,10,15,18,9,5,13,2,4,15', ops: 'pop, pop, pop', stepIdx: 0, title: 'CK201 Q16 — Pop tối đa m phần tử tổng ≤ 70 (m = 3)' },
+          simWatch: 'Xem **Max-Heap `[29, 20, 10, 15, 18, 9, 5, 13, 2, 4, 15]`** (CK201 Q16: Pop liên tiếp tối đa $m$ phần tử sao cho tổng $\\le 70$: lấy `29 + 20 + 18 = 67` ⇒ $m = 3$), rồi bấm nút thử **`delval 12`** và **`replace`**!',
+          simConfig: { mode: 'heap', type: 'max', build: 'given', arr: '29,20,10,15,18,9,5,13,2,4,15', ops: 'pop, pop, pop', stepIdx: 0, title: 'Max-Heap [29, 20, 10, 15, 18, 9, 5, 13, 2, 4, 15]: pop 3 lần (tổng 67) · CK201 Q16' },
           altSimConfigs: [
-            { label: '🎯 CK201 Q16 (3× pop)', cfg: { mode: 'heap', type: 'max', build: 'given', arr: '29,20,10,15,18,9,5,13,2,4,15', ops: 'pop, pop, pop', stepIdx: 0, title: 'CK201 Q16 — Lấy 29, 20, 18 (tổng 67)' } },
-            { label: '✂️ Min-Heap delval 12', cfg: { mode: 'heap', type: 'min', build: 'floyd', arr: '36,12,20,5,18,25,8', ops: 'delval 12', stepIdx: 0, title: 'CK231 Q12 — Xóa giá trị 12 trong Min-Heap' } },
-            { label: '🔄 Replace key (CK182 D3)', cfg: { mode: 'heap', type: 'max', build: 'given', arr: '50,30,40,10,20,35,25', ops: 'replace 3 45, replace 1 5', stepIdx: 0, title: 'CK182 D3 — Replace ReHeapUp & ReHeapDown' } }
+            { label: '🎯 CK201 Q16 (3× pop)', cfg: { mode: 'heap', type: 'max', build: 'given', arr: '29,20,10,15,18,9,5,13,2,4,15', ops: 'pop, pop, pop', stepIdx: 0, title: 'Max-Heap [29, 20, 10, 15, 18, 9, 5, 13, 2, 4, 15]: pop×3 · CK201 Q16' } },
+            { label: '✂️ Min-Heap delval 12', cfg: { mode: 'heap', type: 'min', build: 'floyd', arr: '36,12,20,5,18,25,8', ops: 'delval 12', stepIdx: 0, title: 'Min-Heap (Floyd) [36, 12, 20, 5, 18, 25, 8]: delval 12 · CK231 Q12' } },
+            { label: '🔄 Replace key (CK182 D3)', cfg: { mode: 'heap', type: 'max', build: 'given', arr: '50,30,40,10,20,35,25', ops: 'replace 3 45, replace 1 5', stepIdx: 0, title: 'Max-Heap [50, 30, 40, 10, 20, 35, 25]: replace 3→45, 1→5 · CK182 D3' } }
           ],
           checkpoint: {
             q: 'Muốn dùng Heap Sort để sắp xếp mảng **tăng dần tại chỗ** (không dùng mảng phụ), bạn nên dựng **Max-Heap** hay **Min-Heap**?',
@@ -1636,7 +1636,7 @@
             { tag: 'Bẫy C++ STL', text: 'Rất nhiều sinh viên quên `greater<PII>` khiến `priority_queue` chạy thành Max-Heap và làm Dijkstra chọn nhầm đỉnh xa nhất!' }
           ],
           simWatch: 'Xem Min-Heap được dựng từ mảng cạnh trọng số bên phải: phần tử nhỏ nhất luôn nổi lên đỉnh `[0]` sẵn sàng cho bước tham lam kế tiếp của Prim/Dijkstra!',
-          simConfig: { mode: 'heap', type: 'min', build: 'floyd', arr: '6,5,4,3,2,2,2,1,1', ops: 'pop, pop', stepIdx: 0, title: 'Min-Heap rút liên tiếp các cạnh trọng số nhỏ nhất' },
+          simConfig: { mode: 'heap', type: 'min', build: 'floyd', arr: '6,5,4,3,2,2,2,1,1', ops: 'pop, pop', stepIdx: 0, title: 'Floyd Build Min-Heap từ [6, 5, 4, 3, 2, 2, 2, 1, 1] rồi pop×2' },
           checkpoint: {
             q: 'Với đồ thị bản đồ đường bộ có $V = 100{,}000$ giao lộ và $E = 250{,}000$ đoạn đường (đồ thị thưa), Dijkstra dùng mảng $O(V^2)$ hay Min-Heap $O((V+E)\\log V)$ nhanh hơn?',
             a: '**Min-Heap vượt trội tuyệt đối!** $V^2 = 10^{10}$ phép toán (treo máy), còn $(V+E)\\log_2 V \\approx 5.8 \\times 10^6$ phép toán (chạy dưới 0.05 giây)!'
@@ -1684,7 +1684,7 @@
             { tag: 'Quy ước HCMUT', text: 'Khi bài thi không nêu thứ tự duyệt các đỉnh kề, luôn duyệt theo **thứ tự Alphabet (`A → Z`) hoặc số tăng dần**!' }
           ],
           simWatch: 'Quan sát đồ thị 7 đỉnh `A..G` bên phải: mỗi đường nối là một cạnh vô hướng và các đỉnh kề được sắp theo thứ tự bảng chữ cái.',
-          simConfig: { mode: 'graph', algo: 'bfs', directed: false, start: 'A', edges: 'A B\nA C\nA D\nB E\nC E\nC F\nD F\nE G\nF G', stepIdx: 0, title: 'Đồ thị 7 đỉnh A..G (CK221 Q33)' },
+          simConfig: { mode: 'graph', algo: 'bfs', directed: false, start: 'A', edges: 'A B\nA C\nA D\nB E\nC E\nC F\nD F\nE G\nF G', stepIdx: 0, title: 'Đồ thị vô hướng 7 đỉnh A..G (9 cạnh) · CK221 Q33' },
           checkpoint: {
             q: 'Một đồ thị vô hướng đơn có $V = 10$ đỉnh có thể có tối đa bao nhiêu cạnh? Nếu là đồ thị có hướng (không khuyên) thì tối đa bao nhiêu cung?',
             a: '• Vô hướng: $\\frac{V(V-1)}{2} = \\frac{10 \\times 9}{2} =$ **`45` cạnh**.\n• Có hướng: $V(V-1) = 10 \\times 9 =$ **`90` cung**!'
@@ -1727,11 +1727,11 @@
             { tag: 'DFS 3 màu', text: 'Trên đồ thị có hướng, gặp đỉnh đã thăm (màu `2`, Cross-Edge) KHÔNG phải chu trình — chỉ gặp đỉnh màu `1` (đang là tổ tiên trực tiếp trên Stack) mới là chu trình!' }
           ],
           simWatch: 'Bấm `Sau ▶` trên **CK231 Q18 (BFS từ `A` đến `F`)**: theo dõi trực tiếp **Khay Hàng đợi FIFO Queue** ngay dưới đồ thị! Sau đó bấm **DFS Đệ quy** và **DFS Stack** để đối chiếu trực quan **Call Stack (LIFO)** với **Queue (FIFO)**!',
-          simConfig: { mode: 'graph', algo: 'bfs', directed: true, start: 'A', target: 'F', edges: 'A B\nA C\nB E\nC D\nC E\nD E\nD F\nE A\nE B', stepIdx: 0, title: 'CK231 Q18 — BFS tìm đường A → F (A B C E D F)' },
+          simConfig: { mode: 'graph', algo: 'bfs', directed: true, start: 'A', target: 'F', edges: 'A B\nA C\nB E\nC D\nC E\nD E\nD F\nE A\nE B', stepIdx: 0, title: 'BFS có hướng tìm đường A → F (6 đỉnh, 9 cạnh) · CK231 Q18' },
           altSimConfigs: [
-            { label: '🌊 BFS (CK231 Q18)', cfg: { mode: 'graph', algo: 'bfs', directed: true, start: 'A', target: 'F', edges: 'A B\nA C\nB E\nC D\nC E\nD E\nD F\nE A\nE B', stepIdx: 0, title: 'BFS Có hướng A → F' } },
-            { label: '🕳 DFS Đệ quy', cfg: { mode: 'graph', algo: 'dfs-rec', directed: false, start: 'A', edges: 'A B\nA C\nA D\nB E\nC E\nC F\nD F\nE G\nF G', stepIdx: 0, title: 'DFS Đệ quy trên đồ thị 7 đỉnh' } },
-            { label: '📚 DFS Stack', cfg: { mode: 'graph', algo: 'dfs-iter', directed: false, start: 'A', edges: 'A B\nA C\nA D\nB E\nC E\nC F\nD F\nE G\nF G', stepIdx: 0, title: 'DFS Stack (thứ tự khác DFS đệ quy!)' } }
+            { label: '🌊 BFS (CK231 Q18)', cfg: { mode: 'graph', algo: 'bfs', directed: true, start: 'A', target: 'F', edges: 'A B\nA C\nB E\nC D\nC E\nD E\nD F\nE A\nE B', stepIdx: 0, title: 'BFS có hướng A → F (6 đỉnh, 9 cạnh) · CK231 Q18' } },
+            { label: '🕳 DFS Đệ quy', cfg: { mode: 'graph', algo: 'dfs-rec', directed: false, start: 'A', edges: 'A B\nA C\nA D\nB E\nC E\nC F\nD F\nE G\nF G', stepIdx: 0, title: 'DFS Đệ quy từ A (đồ thị vô hướng 7 đỉnh A..G, 9 cạnh)' } },
+            { label: '📚 DFS Stack', cfg: { mode: 'graph', algo: 'dfs-iter', directed: false, start: 'A', edges: 'A B\nA C\nA D\nB E\nC E\nC F\nD F\nE G\nF G', stepIdx: 0, title: 'DFS Stack từ A (đồ thị vô hướng 7 đỉnh A..G, 9 cạnh)' } }
           ],
           checkpoint: {
             q: 'Trên đồ thị có hướng `A → B`, `A → C`, `B → C`. Khi chạy DFS từ `A`, cạnh `A → C` gặp `C` đã được thăm xong (`color[C] = 2`). Đồ thị này có chu trình không?',
@@ -1770,10 +1770,10 @@
             { tag: 'Không duy nhất', text: 'Một DAG có thể có **NHIỀU** thứ tự Topological Sort hợp lệ khác nhau (tùy chọn đỉnh nào trong số các đỉnh `inDeg == 0` trước).' }
           ],
           simWatch: 'Bấm `Sau ▶` trên **CK201 Q1 (Topo Kahn)**: theo dõi trực tiếp **Khay Queue (`in=0`)** + bảng **`in-deg`** giảm dần về `0` ngay dưới đồ thị! Bấm nút kế bên để so sánh với **DFS Finish Order (Stack đảo ngược)**!',
-          simConfig: { mode: 'graph', algo: 'topo-kahn', directed: true, start: 'O', edges: 'U P\nU H\nP B\nP H\nB J\nS B\nS T\nT J\nO H\nW', stepIdx: 0, title: 'CK201 Q1 — Topological Sort Kahn (O U P H W S B T J)' },
+          simConfig: { mode: 'graph', algo: 'topo-kahn', directed: true, start: 'O', edges: 'U P\nU H\nP B\nP H\nB J\nS B\nS T\nT J\nO H\nW', stepIdx: 0, title: 'Topological Sort Kahn trên DAG 10 đỉnh (O,U,P,H,W,S,B,T,J) · CK201 Q1' },
           altSimConfigs: [
-            { label: '📥 Kahn (Queue in-deg=0)', cfg: { mode: 'graph', algo: 'topo-kahn', directed: true, start: 'O', edges: 'U P\nU H\nP B\nP H\nB J\nS B\nS T\nT J\nO H\nW', stepIdx: 0, title: 'CK201 Q1 — Topo Sort Kahn (Queue)' } },
-            { label: '📚 DFS Finish (Stack đảo)', cfg: { mode: 'graph', algo: 'topo-dfs', directed: true, start: 'O', edges: 'U P\nU H\nP B\nP H\nB J\nS B\nS T\nT J\nO H\nW', stepIdx: 0, title: 'CK201 Q1 — Topo Sort DFS (Stack đảo)' } }
+            { label: '📥 Kahn (Queue in-deg=0)', cfg: { mode: 'graph', algo: 'topo-kahn', directed: true, start: 'O', edges: 'U P\nU H\nP B\nP H\nB J\nS B\nS T\nT J\nO H\nW', stepIdx: 0, title: 'Topo Sort Kahn trên DAG 10 đỉnh (O,U,P,H,W,S,B,T,J) · CK201 Q1' } },
+            { label: '📚 DFS Finish (Stack đảo)', cfg: { mode: 'graph', algo: 'topo-dfs', directed: true, start: 'O', edges: 'U P\nU H\nP B\nP H\nB J\nS B\nS T\nT J\nO H\nW', stepIdx: 0, title: 'Topo Sort DFS (Stack đảo) trên DAG 10 đỉnh · CK201 Q1' } }
           ],
           checkpoint: {
             q: 'Một đồ thị có hướng có 6 đỉnh. Chạy thuật toán Kahn xong, danh sách `order` chỉ chứa được 4 đỉnh thì Queue rỗng. Kết luận gì về đồ thị này?',
@@ -1815,12 +1815,12 @@
           codeNotes: [
             { tag: 'Khi nào chọn?', text: 'Đồ thị **thưa** ($E \\approx V$): Kruskal gọn và cực nhanh. Đồ thị **dày** ($E \\approx V^2$): Prim dùng mảng $O(V^2)$ không cần sort $E$ cạnh sẽ nhanh hơn!' }
           ],
-          simWatch: 'Bấm từng bước **CK201 Q4 (Kruskal)** bên phải: các cạnh nhẹ nhất lần lượt bật sáng màu xanh lá (`1 + 1 + 2 + 2 + 2 + 3 = 11`) và tự bỏ qua các cạnh gây chu trình! Thử bấm nút **Prim** để xem nó mọc lan từ đỉnh `A` nhưng ra đúng cùng tổng `11`!',
-          simConfig: { mode: 'graph', algo: 'kruskal', directed: false, start: 'A', edges: 'F B 1\nC E 1\nA F 2\nB E 2\nG C 2\nC D 3\nG F 4\nG A 5\nA D 5\nA B 6', stepIdx: 0, title: 'CK201 Q4 — MST Kruskal (6 cạnh, Tổng = 11)' },
+          simWatch: 'Bấm từng bước **Kruskal MST** trên đồ thị vô hướng 7 đỉnh `A..G`, 10 cạnh (CK201 Q4): các cạnh nhẹ nhất lần lượt bật sáng màu xanh lá (`1 + 1 + 2 + 2 + 2 + 3 = 11`) và tự bỏ qua các cạnh gây chu trình! Thử bấm nút **Prim** để xem nó mọc lan từ đỉnh `A` nhưng ra đúng cùng tổng `11`!',
+          simConfig: { mode: 'graph', algo: 'kruskal', directed: false, start: 'A', edges: 'F B 1\nC E 1\nA F 2\nB E 2\nG C 2\nC D 3\nG F 4\nG A 5\nA D 5\nA B 6', stepIdx: 0, title: 'Kruskal MST trên đồ thị vô hướng 7 đỉnh A..G, 10 cạnh (Tổng = 11) · CK201 Q4' },
           altSimConfigs: [
-            { label: '🌲 Kruskal (CK201 Q4)', cfg: { mode: 'graph', algo: 'kruskal', directed: false, start: 'A', edges: 'F B 1\nC E 1\nA F 2\nB E 2\nG C 2\nC D 3\nG F 4\nG A 5\nA D 5\nA B 6', stepIdx: 0, title: 'CK201 Q4 — Kruskal MST (Tổng = 11)' } },
-            { label: '🌱 Prim từ A (CK201 Q4)', cfg: { mode: 'graph', algo: 'prim', directed: false, start: 'A', edges: 'F B 1\nC E 1\nA F 2\nB E 2\nG C 2\nC D 3\nG F 4\nG A 5\nA D 5\nA B 6', stepIdx: 0, title: 'CK201 Q4 — Prim MST từ A (Tổng = 11)' } },
-            { label: '⚖️ Kruskal phá hòa (CK211)', cfg: { mode: 'graph', algo: 'kruskal', directed: false, start: '1', edges: '1 2 2\n1 3 4\n2 3 2\n2 4 5\n3 4 3\n3 5 4\n4 5 2', stepIdx: 0, title: 'CK211 Q22 — Kruskal phá hòa tổng 2 đỉnh' } }
+            { label: '🌲 Kruskal (CK201 Q4)', cfg: { mode: 'graph', algo: 'kruskal', directed: false, start: 'A', edges: 'F B 1\nC E 1\nA F 2\nB E 2\nG C 2\nC D 3\nG F 4\nG A 5\nA D 5\nA B 6', stepIdx: 0, title: 'Kruskal MST 7 đỉnh A..G, 10 cạnh (Tổng = 11) · CK201 Q4' } },
+            { label: '🌱 Prim từ A (CK201 Q4)', cfg: { mode: 'graph', algo: 'prim', directed: false, start: 'A', edges: 'F B 1\nC E 1\nA F 2\nB E 2\nG C 2\nC D 3\nG F 4\nG A 5\nA D 5\nA B 6', stepIdx: 0, title: 'Prim MST từ A (7 đỉnh A..G, 10 cạnh, Tổng = 11) · CK201 Q4' } },
+            { label: '⚖️ Kruskal phá hòa (CK211)', cfg: { mode: 'graph', algo: 'kruskal', directed: false, start: '1', edges: '1 2 2\n1 3 4\n2 3 2\n2 4 5\n3 4 3\n3 5 4\n4 5 2', stepIdx: 0, title: 'Kruskal phá hòa (5 đỉnh 1..5, 7 cạnh) · CK211 Q22' } }
           ],
           checkpoint: {
             q: 'Một cây khung nhỏ nhất (MST) của đồ thị liên thông 7 đỉnh luôn có bao nhiêu cạnh? Đường đi giữa 2 đỉnh `A` và `D` trên MST có chắc chắn là đường đi ngắn nhất giữa `A` và `D` không?',
@@ -1861,7 +1861,7 @@
             { tag: 'Dòng 10', text: 'Vì `priority_queue` C++ không hỗ trợ `decreaseKey` trực tiếp, ta cứ `push` bản mới tốt hơn vào Heap rồi dùng dòng `if (d > dist[u]) continue;` để bỏ qua bản cũ trong $O(1)$!' }
           ],
           simWatch: 'Chạy từng bước **Dijkstra từ `A` đến `F`** ở bên phải: quan sát nhãn **`d=...`** dưới mỗi đỉnh và bảng **`dist[]`** ở dưới cập nhật mỗi khi phép **Relaxation** tìm thấy đường vòng ngắn hơn!',
-          simConfig: { mode: 'graph', algo: 'dijkstra', directed: true, start: 'A', target: 'F', edges: 'A B 4\nA C 2\nB C 1\nB D 5\nC D 8\nC E 10\nD E 2\nD F 6\nE F 3', stepIdx: 0, title: 'Dijkstra — Thư giãn cạnh tìm đường ngắn nhất từ A → F' },
+          simConfig: { mode: 'graph', algo: 'dijkstra', directed: true, start: 'A', target: 'F', edges: 'A B 4\nA C 2\nB C 1\nB D 5\nC D 8\nC E 10\nD E 2\nD F 6\nE F 3', stepIdx: 0, title: 'Dijkstra có hướng từ A → F (6 đỉnh, 9 cạnh trọng số dương)' },
           checkpoint: {
             q: 'Tại sao dòng `if (d > dist[u]) continue;` lại quan trọng trong cài đặt Dijkstra dùng `std::priority_queue`?',
             a: 'Vì một đỉnh `v` có thể được `push` vào Heap nhiều lần với các khoảng cách giảm dần. Khi rút ra bản ghi cũ có `d > dist[u]`, bỏ qua ngay giúp tránh duyệt thừa toàn bộ danh sách kề của `u` (giữ đúng $O((V+E)\\log V)$)!'

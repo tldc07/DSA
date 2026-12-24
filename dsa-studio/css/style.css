@@ -5493,3 +5493,44 @@ body.rex-open {
   border: 1.5px dashed var(--border-strong);
   background: var(--bg-surface);
 }
+
+/* Explicit simulation input context bar inside Teaching Studio */
+.teach-sim-ctx-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--cyan) 45%, var(--border-strong));
+  border-left: 3.5px solid var(--cyan);
+  background: color-mix(in srgb, var(--cyan-dim) 28%, var(--bg-surface));
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.teach-sim-ctx-head {
+  font-weight: 800;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+.teach-sim-ctx-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  max-width: 100%;
+  word-break: break-word;
+}
+.teach-sim-ctx-chip code {
+  font-family: var(--font-mono);
+  font-size: 11.4px;
+  color: var(--text-primary);
+  background: transparent;
+  padding: 0;
+}

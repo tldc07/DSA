@@ -1189,12 +1189,147 @@
       renderSimulation();
     }
 
+    function buildSimContextChips(cfg) {
+      if (!cfg) return [];
+      const chips = [];
+      const push = (k, v) => { if (v !== undefined && v !== null && String(v).trim() !== '') chips.push({ k, v: String(v).trim() }); };
+      const listFmt = (s) => `[${String(s || '').split(/[,\s]+/).filter(Boolean).join(', ')}]`;
+      const m = cfg.mode;
+      if (m === 'complexity') {
+        if (cfg.modeSel === 'bigo-rank') {
+          push('Chế độ', 'So sánh tốc độ tăng Big-O');
+          push('Đầu vào', `N = ${cfg.n}`);
+        } else if (cfg.modeSel === 'loop') {
+          push('Chế độ', `Vòng lặp (${cfg.loopKey})`);
+          push('Đầu vào', `N = ${cfg.n}${cfg.k ? `, k = ${cfg.k}` : ''}`);
+        } else if (cfg.modeSel === 'master') {
+          push('Định lý Thợ', `T(n) = ${cfg.masterA}·T(n/${cfg.masterB}) + Θ(n^${cfg.masterD})`);
+        } else {
+          push('Hàm đệ quy', cfg.fn || '—');
+          push('Đầu vào', `n = ${cfg.n}`);
+        }
+      } else if (m === 'linear') {
+        if (cfg.linMode === 'circular-queue') {
+          const [cap, fr, rr, init] = String(cfg.param || '').split(';');
+          push('Cấu trúc', 'Circular Queue (mảng vòng)');
+          if (cap) push('Kích thước', `M = ${cap}, front = ${fr}, rear = ${rr}`);
+          if (init) push('Mảng ban đầu', listFmt(init));
+          push('Thao tác', cfg.input);
+        } else if (cfg.linMode === 'arraylist-resize') {
+          push('Cấu trúc', 'ArrayList (nhân đôi capacity)');
+          push('Thứ tự thêm', listFmt(cfg.input));
+        } else if (cfg.linMode === 'linked-list') {
+          push('Cấu trúc', 'Singly Linked List (con trỏ)');
+          push('Kịch bản', cfg.input);
+        } else if (cfg.linMode === 'infix-postfix') {
+          push('Chuyển đổi', 'Infix → Postfix (Shunting-Yard)');
+          push('Biểu thức', cfg.input);
+        } else if (cfg.linMode === 'prefix-eval') {
+          push('Tính giá trị', 'Prefix (phải → trái)');
+          push('Biểu thức', cfg.input);
+        } else if (cfg.linMode === 'postfix-eval') {
+          push('Tính giá trị', 'Postfix (trái → phải)');
+          push('Biểu thức', cfg.input);
+        } else if (cfg.linMode === 'brackets') {
+          push('Kiểm tra ngoặc', 'Stack LIFO');
+          push('Chuỗi ngoặc', cfg.input);
+        }
+      } else if (m === 'sort') {
+        const algoNames = {
+          insertion: 'Insertion Sort', selection: 'Selection Sort', bubble: 'Bubble Sort',
+          shell: 'Shell Sort', merge: 'Merge Sort', heap: 'Heap Sort',
+          'quick-mid': 'QuickSort Hoare (pivot a[N/2])',
+          'quick-first': 'QuickSort Hoare (pivot a[low])',
+          'quick-last': 'QuickSort Lomuto (pivot a[high])'
+        };
+        push('Thuật toán', algoNames[cfg.algo] || cfg.algo);
+        const arrItems = String(cfg.arr || '').split(/[,\s]+/).filter(Boolean);
+        push(`Mảng đầu vào (N = ${arrItems.length})`, `[${arrItems.join(', ')}]`);
+        if (cfg.gaps) push('Dãy gap', listFmt(cfg.gaps));
+      } else if (m === 'search') {
+        const algoNames = { binary: 'Binary Search (lo ≤ hi)', 'binary-bug': 'Binary Search lỗi (lo < hi)', jump: 'Jump Search', interpolation: 'Interpolation Search' };
+        const arrItems = String(cfg.arr || '').split(/[,\s]+/).filter(Boolean);
+        push('Thuật toán', algoNames[cfg.algo] || cfg.algo);
+        push(`Mảng đã sort (N = ${arrItems.length})`, `[${arrItems.join(', ')}]`);
+        push('Khóa cần tìm', `target = ${cfg.target}`);
+        if (cfg.algo === 'jump' && cfg.block) push('Bước nhảy', `m = ${cfg.block}`);
+      } else if (m === 'hash') {
+        const mNames = { chaining: 'Separate Chaining', linear: 'Linear Probing', quadratic: 'Quadratic Probing', double: 'Double Hashing' };
+        push('Xử lý va chạm', mNames[cfg.method] || cfg.method);
+        push('Kích thước bảng', `M = ${cfg.size}`);
+        if (cfg.method === 'double') push('Hàm bước nhảy', `h₁ = k mod ${cfg.size}, h₂ = ${cfg.h2Type === '1_plus_mod' ? `1 + (k mod ${cfg.r2})` : `${cfg.r2} - (k mod ${cfg.r2})`}`);
+        else if (cfg.method === 'quadratic') push('Công thức dò', `p(k,i) = (h(k) + ${cfg.b0 ? `${cfg.c1}i + ${cfg.b0}` : `${cfg.c1}i + ${cfg.c2}i²`}) mod ${cfg.size}`);
+        else push('Hàm băm', `h(k) = k mod ${cfg.size}`);
+        push('Dãy khóa chèn', listFmt(cfg.keys));
+        if (cfg.delKeys) push('Khóa xóa (DEL)', listFmt(cfg.delKeys));
+      } else if (m === 'bst' || m === 'bst-search' || m === 'bst-delete-trace' || m === 'tree-traversal') {
+        if (cfg.bracket) {
+          push('Cấu trúc', 'Cây nhị phân (ký pháp ngoặc)');
+          push('Cây đầu vào', cfg.bracket);
+        } else {
+          const src = cfg.tree || cfg.init || cfg.insert || '';
+          push('Thứ tự dựng cây', listFmt(src));
+        }
+        if (m === 'tree-traversal') push('Phép duyệt', String(cfg.algo || '').toUpperCase());
+        if (cfg.target !== undefined) push('Khóa thao tác', `target = ${cfg.target}`);
+      } else if (m === 'tree-reconstruct') {
+        const rMap = { 'pre-in': 'PreOrder + InOrder', 'in-post': 'InOrder + PostOrder', 'post-bst': 'Chỉ từ PostOrder (BST)' };
+        push('Khôi phục cây từ', rMap[cfg.rtype] || cfg.rtype);
+        push(cfg.rtype === 'in-post' ? 'InOrder' : (cfg.rtype === 'post-bst' ? 'PostOrder' : 'PreOrder'), listFmt(cfg.seq1));
+        if (cfg.seq2) push(cfg.rtype === 'in-post' ? 'PostOrder' : 'InOrder', listFmt(cfg.seq2));
+      } else if (m === 'avl' || m === 'splay') {
+        push('Loại cây', m === 'avl' ? 'AVL Tree' : 'Splay Tree');
+        if (cfg.init) push('Cây ban đầu', cfg.init.includes('(') ? cfg.init : listFmt(cfg.init));
+        if (cfg.ops) push('Thứ tự chèn / truy cập', listFmt(cfg.ops));
+        if (cfg.del) push('Khóa xóa', cfg.del);
+      } else if (m === 'btree') {
+        const insArr = String(cfg.insert || '').split(/[,\s]+/).filter(Boolean);
+        push('Cấu trúc', `B-Tree bậc m = ${cfg.order}`);
+        push(`Dãy chèn (${insArr.length} khóa)`, `[${insArr.join(', ')}]`);
+        if (cfg.del) push('Khóa xóa', listFmt(cfg.del));
+      } else if (m === 'heap') {
+        const bMap = { floyd: 'Floyd bottom-up O(n)', sequential: 'Chèn tuần tự ReHeapUp', given: 'Dùng nguyên mảng có sẵn' };
+        const arrItems = String(cfg.arr || '').split(/[,\s]+/).filter(Boolean);
+        push('Loại Heap', cfg.type === 'min' ? 'Min-Heap' : 'Max-Heap');
+        push('Cách dựng', bMap[cfg.build] || cfg.build);
+        push(`Mảng đầu vào (N = ${arrItems.length})`, `[${arrItems.join(', ')}]`);
+        if (cfg.ops) push('Thao tác tiếp theo', cfg.ops);
+      } else if (m === 'graph') {
+        const eLines = String(cfg.edges || '').split('\n').map(x => x.trim()).filter(Boolean);
+        push('Thuật toán', `${String(cfg.algo || '').toUpperCase()} (${cfg.directed ? 'Có hướng' : 'Vô hướng'})`);
+        push('Xuất phát / Đích', cfg.target ? `${cfg.start} → ${cfg.target}` : `Từ ${cfg.start}`);
+        push(`Các cạnh (${eLines.length})`, eLines.map(l => l.split(/\s+/).length >= 3 ? `${l.split(/\s+/)[0]}${cfg.directed ? '→' : '—'}${l.split(/\s+/)[1]}(${l.split(/\s+/)[2]})` : l.replace(/\s+/, cfg.directed ? '→' : '—')).join(', '));
+      }
+      return chips;
+    }
+
+    function renderSimContextBox(cfg) {
+      if (!simWatchEl || !simWatchEl.parentElement) return;
+      let box = $('teach-sim-ctx-box');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'teach-sim-ctx-box';
+        box.className = 'teach-sim-ctx-box';
+        simWatchEl.parentElement.insertBefore(box, simWatchEl);
+      }
+      const chips = buildSimContextChips(cfg);
+      if (!chips.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.style.display = 'flex';
+      box.innerHTML = `<span class="teach-sim-ctx-head">📋 Ngữ cảnh mô phỏng:</span>` +
+        chips.map(c => `<span class="teach-sim-ctx-chip"><strong>${esc(c.k)}:</strong> <code>${esc(c.v)}</code></span>`).join('');
+    }
+
     function renderSimulation() {
       if (!activeSimObj) return;
       const total = activeSimObj.totalSteps;
       simStepIdx = Math.max(0, Math.min(total - 1, simStepIdx));
       if (simTitleEl) simTitleEl.textContent = (activeSimCfg && activeSimCfg.title) || 'Mô phỏng Trực quan Từng bước';
       if (simStepBadge) simStepBadge.textContent = `Bước ${simStepIdx + 1} / ${total}`;
+      renderSimContextBox(activeSimCfg);
       if (simStageEl) activeSimObj.renderVisual(simStageEl, simStepIdx);
 
       if (simTraceEl && global.AppBridge) {
