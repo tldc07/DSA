@@ -3865,7 +3865,7 @@ body.teach-open .teach-ai-fab.hidden {
   line-height: 1.58;
 }
 
-/* Contextual Inline Tip Callout Banner inside Lesson Pane */
+/* Contextual Inline Tip Card inside Lesson Pane & Theory Drawer */
 .teach-inline-tip-banner {
   margin: 14px 0;
   padding: 11px 14px;
@@ -3880,6 +3880,71 @@ body.teach-open .teach-ai-fab.hidden {
   gap: 10px;
   font-size: 13px;
   line-height: 1.5;
+}
+.teach-inline-tip-card {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(245, 158, 11, 0.46);
+  border-left: 4px solid var(--amber);
+  background: color-mix(in srgb, var(--amber-dim) 45%, var(--bg-surface));
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.teach-inline-tip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.td-visual-strip {
+  margin: 12px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.td-visual-heading {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--cyan);
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.td-tip-box {
+  padding: 10px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.td-tip-title {
+  font-size: 12.6px;
+  font-weight: 800;
+  line-height: 1.38;
+  color: var(--text-primary);
+}
+.td-tip-box .dsa-svg-stage svg,
+.teach-inline-tip-card .dsa-svg-stage svg,
+.teach-tip-card .dsa-svg-stage svg {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.td-tip-box .teach-tip-mode-bar .btn-sm {
+  font-size: 11px;
+  padding: 3px 8px;
 }
 
 @media (max-width: 1040px) {

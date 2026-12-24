@@ -2851,6 +2851,51 @@
       });
     }
 
+    function buildTheoryVisualsHTML(modKey) {
+      const VT = window.DSAVisualTips;
+      if (!VT || typeof VT.getByModule !== 'function') return '';
+      const tips = VT.getByModule(modKey) || [];
+      if (!tips.length) return '';
+      return `
+        <section class="td-visual-strip" aria-label="Hình minh họa trực quan">
+          <div class="td-visual-heading">
+            <span>🖼 Hình minh họa trực quan (${tips.length} sơ đồ)</span>
+          </div>
+          ${tips.map(t => {
+            const hasInt = Array.isArray(t.interactiveModes) && typeof t.renderInteractiveSVG === 'function';
+            const modeBar = hasInt
+              ? `<div class="teach-tip-mode-bar" data-td-tip-modes="${esc(t.id)}">
+                  ${t.interactiveModes.map((mm, j) => `<button type="button" class="btn btn-sm ${j === 0 ? 'btn-primary' : ''}" data-td-tip-mode="${esc(mm.id)}" data-td-tip-id="${esc(t.id)}">${esc(mm.label)}</button>`).join('')}
+                 </div>`
+              : '';
+            const svgHtml = hasInt ? t.renderInteractiveSVG(t.interactiveModes[0].id) : (t.svg || '');
+            return `
+              <div class="td-tip-box">
+                <div class="td-tip-title">${esc(t.title).replace(/`([^`]+)`/g, '<code>$1</code>')}</div>
+                ${modeBar}
+                <div class="dsa-svg-stage" id="td-tip-svg-${esc(t.id)}">${svgHtml}</div>
+              </div>`;
+          }).join('')}
+        </section>`;
+    }
+
+    function wireTheoryVisualEvents() {
+      const VT = window.DSAVisualTips;
+      if (!VT) return;
+      bodyEl.querySelectorAll('[data-td-tip-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tipId = btn.dataset.tdTipId;
+          const modeId = btn.dataset.tdTipMode;
+          const tipObj = VT.getById(tipId);
+          if (!tipObj || typeof tipObj.renderInteractiveSVG !== 'function') return;
+          const bar = bodyEl.querySelector(`[data-td-tip-modes="${tipId}"]`);
+          if (bar) bar.querySelectorAll('button').forEach(b => b.classList.toggle('btn-primary', b === btn));
+          const svgBox = bodyEl.querySelector(`#td-tip-svg-${tipId}`);
+          if (svgBox) svgBox.innerHTML = tipObj.renderInteractiveSVG(modeId);
+        });
+      });
+    }
+
     function renderDrawerBody(force = false, preserveScroll = false) {
       const { key, sec } = getCurrentSection();
       const curMode = appBridge.activeMainTab === 'gemini' ? 'right' : 'left';
@@ -2861,7 +2906,12 @@
       renderedTab = activeTab;
       renderedMode = curMode;
       if (activeTab === 'theory') {
-        bodyEl.innerHTML = fmtMd(sec.theory);
+        const visualHtml = buildTheoryVisualsHTML(key);
+        const putTop = key === 'avl-splay' || key === 'bst' || key === 'btree';
+        bodyEl.innerHTML = putTop
+          ? (visualHtml + fmtMd(sec.theory))
+          : (fmtMd(sec.theory) + visualHtml);
+        wireTheoryVisualEvents();
         enhanceHeadingsForGeminiAsk();
       } else if (activeTab === 'formulas') {
         bodyEl.innerHTML = fmtMd(sec.formulas);

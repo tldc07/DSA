@@ -1163,14 +1163,31 @@
           </div>` : '';
 
         const stageTips = VT ? VT.getForStage(m.id, st.id) : [];
-        const inlineTipHtml = stageTips.length ? `
-          <div class="teach-inline-tip-banner">
-            <div style="flex:1;min-width:220px">
-              <strong>💡 Mẹo trực quan cho chặng này:</strong> ${esc(stageTips[0].title).replace(/`([^`]+)`/g, '<code>$1</code>')}
-              ${stageTips.length > 1 ? `<span class="text-muted"> (+${stageTips.length - 1} mẹo khác)</span>` : ''}
-            </div>
-            <button type="button" class="btn btn-amber btn-sm" id="teach-inline-open-tip-btn" data-tip-id="${esc(stageTips[0].id)}">👁 Xem hình minh họa →</button>
-          </div>` : '';
+        const inlineTipHtml = stageTips.length ? (() => {
+          const t0 = stageTips[0];
+          const hasInt = Array.isArray(t0.interactiveModes) && typeof t0.renderInteractiveSVG === 'function';
+          const defaultMode = hasInt
+            ? ((t0.stageDefaultMode && t0.stageDefaultMode[st.id]) || t0.interactiveModes[0].id)
+            : null;
+          const modeBar = hasInt
+            ? `<div class="teach-tip-mode-bar" id="teach-inline-tip-modes">
+                ${t0.interactiveModes.map(mm => `<button type="button" class="btn btn-sm ${mm.id === defaultMode ? 'btn-primary' : ''}" data-inline-tip-mode="${esc(mm.id)}" data-inline-tip-id="${esc(t0.id)}">${esc(mm.label)}</button>`).join('')}
+               </div>`
+            : '';
+          const svgBody = hasInt ? t0.renderInteractiveSVG(defaultMode) : (t0.svg || '');
+          return `
+            <div class="teach-inline-tip-card">
+              <div class="teach-inline-tip-head">
+                <div style="flex:1;min-width:220px">
+                  <strong>💡 Minh họa trực quan:</strong> ${esc(t0.title).replace(/`([^`]+)`/g, '<code>$1</code>')}
+                  ${stageTips.length > 1 ? `<span class="text-muted"> (+${stageTips.length - 1} mẹo khác)</span>` : ''}
+                </div>
+                <button type="button" class="btn btn-amber btn-sm" id="teach-inline-open-tip-btn" data-tip-id="${esc(t0.id)}">📖 Mở đủ bộ mẹo →</button>
+              </div>
+              ${modeBar}
+              <div class="dsa-svg-stage" id="teach-inline-tip-svg">${svgBody}</div>
+            </div>`;
+        })() : '';
 
         lessonScroll.innerHTML = `
           <div class="teach-stage-header">
@@ -1192,6 +1209,15 @@
 
         $('teach-inline-open-tip-btn')?.addEventListener('click', (e) => {
           setViewMode('tips', e.currentTarget.dataset.tipId);
+        });
+        lessonScroll.querySelectorAll('[data-inline-tip-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tipObj = VT ? VT.getById(btn.dataset.inlineTipId) : null;
+            if (!tipObj || typeof tipObj.renderInteractiveSVG !== 'function') return;
+            lessonScroll.querySelectorAll('[data-inline-tip-mode]').forEach(b => b.classList.toggle('btn-primary', b === btn));
+            const svgWrap = $('teach-inline-tip-svg');
+            if (svgWrap) svgWrap.innerHTML = tipObj.renderInteractiveSVG(btn.dataset.inlineTipMode);
+          });
         });
 
         $('teach-copy-code-btn')?.addEventListener('click', (e) => {
