@@ -161,16 +161,7 @@
           title: 'Cây gọi Đệ quy phân nhánh & Định lý Thợ (Master Theorem)',
           subtitle: 'Phân biệt đệ quy bùng nổ O(2ⁿ) với chia để trị O(n log n)',
           narrative:
-            'So sánh hai dạng đệ quy 2 nhánh kinh điển — nhìn bề ngoài rất giống nhau nhưng hiệu năng cách nhau **một trời một vực**:\n\n' +
-            '### 1. Giảm theo hiệu ($n - 1, n - 2$): Bùng nổ hàm mũ $O(2^n)$\n' +
-            'Trong `fibo(n) = fibo(n-1) + fibo(n-2)` hay Tháp Hà Nội $T(n) = 2T(n-1) + 1$, kích thước bài toán chỉ giảm đi 1 hoặc 2 nhưng số nhánh tăng gấp đôi sau mỗi tầng! Với `fibo(5)`, `fibo(3)` bị tính lại 2 lần, `fibo(2)` tính lại 3 lần ⇒ cây gọi phình to theo hàm mũ $O(2^n)$.\n\n' +
-            '### 2. Giảm theo tỉ số ($n / b$): Chia để trị & Định lý Thợ\n' +
-            'Ngược lại, khi ta chia bài toán thành $a$ bài toán con có kích thước giảm theo **tỉ số** $n/b$, cộng thêm công tách/gộp $O(n^d)$:\n' +
-            '$$T(n) = a \\cdot T\\left(\\frac{n}{b}\\right) + \\Theta(n^d)$$\n' +
-            'Cuộc chiến diễn ra giữa **tốc độ sinh lá** ($n^{\\log_b a}$) và **công ở gốc** ($n^d$):\n' +
-            '- **Case 1 ($d < \\log_b a$):** Lá áp đảo ⇒ $\\Theta(n^{\\log_b a})$.\n' +
-            '- **Case 2 ($d = \\log_b a$):** Mọi tầng tốn công ngang nhau (có $\\log_b n$ tầng) ⇒ $\\Theta(n^d \\log n)$ (Merge Sort: $a=2, b=2, d=1$).\n' +
-            '- **Case 3 ($d > \\log_b a$):** Gốc áp đảo ⇒ $\\Theta(n^d)$.',
+            "Khi một hàm đệ quy tự gọi chính nó **từ 2 lần trở lên** trong mỗi bước, nó tạo ra **cây gọi đệ quy phân nhánh**. Ta mô tả tổng thời gian chạy bằng **phương trình truy hồi (Recurrence Relation)** $T(n)$, rồi so sánh 2 dạng cực hay ra thi:\n\n### 1. Giảm theo hiệu ($n - 1, n - 2$): Bùng nổ hàm mũ $O(2^n)$\nTrong `fibo(n) = fibo(n-1) + fibo(n-2)` hay Tháp Hà Nội $T(n) = 2T(n-1) + 1$, kích thước bài toán chỉ giảm đi 1 hoặc 2 nhưng số nhánh tăng gấp đôi sau mỗi tầng! Với `fibo(5)`, `fibo(3)` bị tính lại 2 lần, `fibo(2)` tính lại 3 lần ⇒ cây gọi phình to theo hàm mũ $O(2^n)$.\n\n### 2. Giảm theo tỉ số ($n / b$): Chia để trị & Định lý Thợ (Master Theorem)\nNgược lại, khi ta chia bài toán thành **`a` bài toán con**, mỗi bài có kích thước **`n / b`**, cộng thêm công tách/gộp bên ngoài **`Θ(nᵈ)`**:\n$$T(n) = a \\cdot T\\left(\\frac{n}{b}\\right) + \\Theta(n^d)$$\nCuộc chiến diễn ra giữa **tốc độ sinh lá** ($n^{\\log_b a}$) và **công ở gốc** ($n^d$):\n- **Case 1 ($d < \\log_b a$):** Lá áp đảo ⇒ $\\Theta(n^{\\log_b a})$.\n- **Case 2 ($d = \\log_b a$):** Mọi tầng tốn công ngang nhau (có $\\log_b n$ tầng) ⇒ $\\Theta(n^d \\log n)$ (Merge Sort: $a=2, b=2, d=1$).\n- **Case 3 ($d > \\log_b a$):** Gốc áp đảo ⇒ $\\Theta(n^d)$.",
           codeTitle: 'recursion_branching.cpp — Bẫy O(2ⁿ) vs O(n)',
           codeComplexity: 'O(2ⁿ) vs O(n)',
           code:
@@ -305,14 +296,7 @@
           title: 'Singly, Doubly & Circular Linked List: Thứ tự vàng khi bẻ con trỏ',
           subtitle: 'Quy tắc "nối nút mới trước, cắt dây cũ sau" để không bao giờ đánh mất phần đuôi danh sách',
           narrative:
-            'Trong Linked List, mỗi nút `Node` sống tự do ở bất kỳ đâu trên Heap RAM và chứa ít nhất 1 con trỏ (`next`, và thêm `prev` nếu là Doubly Linked List).\n\n' +
-            '### 1. Bốn nguyên tắc sống còn khi thao tác con trỏ\n' +
-            '1. **Không bao giờ làm đứt liên kết duy nhất** dẫn tới phần còn lại của danh sách trước khi lưu nó vào biến tạm (`Node* nxt = cur->next`).\n' +
-            '2. **Chèn nút `q` trước nút `p` trong DLL:** Gán 2 con trỏ của nút mới `q` TRƯỚC (`q->next = p; q->prev = p->prev;`), rồi mới cập nhật 2 nút hàng xóm (`p->prev->next = q; p->prev = q;`).\n' +
-            '3. **Biên 1 phần tử:** Khi xóa nút cuối cùng còn lại, bắt buộc đặt lại cả **`head = tail = nullptr`**!\n' +
-            '4. **Mẹo Circular SLL:** Chỉ cần giữ **1 con trỏ `tail` duy nhất** là vừa thêm cuối (`tail`) vừa lấy/xóa đầu (`tail->next`) đều trong **$O(1)$**!\n\n' +
-            '### 2. Kỹ thuật 3 con trỏ kinh điển: Đảo ngược SLL tại chỗ ($O(n)$, $O(1)$ RAM)\n' +
-            'Dùng 3 con trỏ trượt `prev`, `cur`, `next`: tại mỗi nút, lưu `next = cur->next`, bẻ ngược `cur->next = prev`, rồi tịnh tiến `prev = cur; cur = next`.',
+            "### 1. Định nghĩa Linked List & 3 biến thể cơ bản\n**Linked List (Danh sách liên kết)** là tập hợp các nút **`Node`** nằm rải rác trên Heap RAM (không cần liên tiếp như mảng!), nối nhau bằng con trỏ:\n- **Singly Linked List (SLL):** Mỗi nút chứa `{ data, next }`. Quản lý bằng **`head`** (và thường thêm **`tail`** để chèn cuối $O(1)$).\n- **Doubly Linked List (DLL):** Mỗi nút chứa `{ data, prev, next }` — đi ngược lẫn đi xuôi đều được, xóa `tail` chỉ tốn **$O(1)$** (SLL tốn $O(n)$ vì phải tìm nút kế cuối!).\n- **Circular SLL:** Nút cuối `tail->next` trỏ vòng ngược về `head`. Chỉ cần giữ **1 con trỏ `tail` duy nhất** là cả `addTail` lẫn lấy/xóa đầu (`tail->next`) đều **$O(1)$**!\n\n### 2. Cách làm `reduceDuplicate()` (lọc phần tử trùng liền kề)\nDùng con trỏ `cur = head`, lặp chừng nào `cur && cur->next`:\n- Nếu `cur->val == cur->next->val`: lưu tạm `dup = cur->next`, **nối tắt `cur->next = dup->next`**, `delete dup;` (**không dịch `cur`** vì nút kế mới vẫn có thể trùng tiếp!).\n- Ngược lại: dịch `cur = cur->next`.\n\n### 3. Bốn nguyên tắc sống còn khi bẻ con trỏ\n1. **Nối nút mới TRƯỚC, bẻ dây cũ SAU** — không bao giờ làm mất địa chỉ phần đuôi!\n2. **Chèn `q` trước `p` trong DLL:** gán 2 tay của `q` (`q->next = p; q->prev = p->prev;`) **TRƯỚC**, rồi mới sửa `p->prev->next = q; p->prev = q;`.\n3. **Biên 1 phần tử:** Khi xóa nút cuối cùng còn lại, bắt buộc gán **`head = tail = nullptr`**.\n4. **Đảo ngược SLL tại chỗ (`reverseList` — $O(n)$, $O(1)$ RAM):** Dùng 3 con trỏ trượt **`prev = nullptr`, `cur = head`, `nxt`**: tại mỗi nút chạy đúng 4 lệnh: `nxt = cur->next;` → `cur->next = prev;` → `prev = cur;` → `cur = nxt;`, cuối cùng đặt **`head = prev;`**. *(Bấm qua từng bước ở mô phỏng bên phải để nhìn tận mắt cả 3 con trỏ!)*",
           codeTitle: 'linked_list_ops.cpp — Đảo ngược SLL & Xóa trùng liên tiếp (Lab HK203/241)',
           codeComplexity: 'Time O(n) · Extra Space O(1)',
           code:
@@ -534,10 +518,7 @@
           title: 'Bất biến của Selection Sort vs Insertion Sort & Tính ổn định (Stability)',
           subtitle: 'Tại sao Insertion Sort vượt trội Selection Sort trên mảng gần như đã sắp xếp?',
           narrative:
-            'Khi đánh giá một thuật toán sắp xếp, kỹ sư luôn soi **3 tiêu chí**: (1) Độ phức tạp Best / Avg / Worst, (2) Bộ nhớ phụ (In-place $O(1)$ hay cần mảng phụ $O(n)$), và (3) **Tính ổn định (Stable)** — hai phần tử có khóa bằng nhau có giữ nguyên thứ tự tương đối ban đầu không?\n\n' +
-            '### So sánh hai bất biến kinh điển:\n' +
-            '- **Selection Sort:** Sau pass thứ $i$, $i$ phần tử **nhỏ nhất toàn mảng** đã chốt vĩnh viễn ở đầu mảng. Nhược điểm: dù mảng đã tăng dần sẵn, nó vẫn mù quáng quét hết phần còn lại ⇒ **Best = Avg = Worst = $\\Theta(n^2)$** (và **KHÔNG ổn định** do hoán đổi nhảy cóc).\n' +
-            '- **Insertion Sort:** Giữ đoạn đầu `a[0..i-1]` luôn có thứ tự, rút `key = a[i]` rồi đẩy các phần tử lớn hơn sang phải để chèn đúng khe. Nhờ dừng ngay khi gặp phần tử $\\le key$, **Best-Case chỉ tốn $O(n)$** và **Ổn định tuyệt đối**!',
+            "### 0. Bài toán Sắp xếp & 3 tiêu chí đánh giá\nCho mảng `a[0..n-1]`, nhiệm vụ là sắp xếp lại các phần tử theo thứ tự **tăng dần** (hoặc giảm dần). Khi đánh giá một thuật toán sắp xếp, ta luôn soi **3 tiêu chí**:\n1. **Độ phức tạp thời gian** (Best / Average / Worst Case).\n2. **Bộ nhớ phụ:** **In-place** $O(1)$ (sắp ngay trên mảng gốc) hay tốn mảng phụ $O(n)$.\n3. **Tính ổn định (Stable):** Nếu 2 phần tử bằng khóa (VD: sinh viên `(An, 8)` đứng trước `(Bình, 8)`), sau khi sắp xếp **`(An, 8)` vẫn bắt buộc đứng trước `(Bình, 8)`**.\n\n### 1. Selection Sort — Sắp xếp Chọn trực tiếp\n- **Ý tưởng & cách làm từng bước:** Chia mảng thành phần **đã chốt** `[0..i-1]` và **chưa xét** `[i..n-1]`. Với mỗi `i = 0 .. n-2`:\n  1. Quét toàn bộ đoạn `[i..n-1]` để tìm vị trí `minIdx` chứa **phần tử nhỏ nhất**.\n  2. Hoán đổi **`swap(a[i], a[minIdx])`** (mỗi pass chỉ **tối đa 1 lần swap!**).\n- **Ví dụ truy vết tay `[29, 10, 14, 37, 13]`:**\n  - Pass 1 (`i=0`): min là `10` → đổi `29 ↔ 10` ⇒ **`[10 | 29, 14, 37, 13]`**.\n  - Pass 2 (`i=1`): min là `13` → đổi `29 ↔ 13` ⇒ **`[10, 13 | 14, 37, 29]`**.\n  - Pass 3 (`i=2`): min là `14` → giữ nguyên ⇒ **`[10, 13, 14 | 37, 29]`**.\n  - Pass 4 (`i=3`): min là `29` → đổi `37 ↔ 29` ⇒ **`[10, 13, 14, 29, 37]`**!\n- **Tính chất:** Dù mảng đã tăng dần sẵn vẫn quét hết phần còn lại ⇒ **Best = Avg = Worst = $\\Theta(n^2)$**, In-place $O(1)$, **KHÔNG ổn định** (đổi chỗ nhảy xa).\n\n### 2. Insertion Sort — Sắp xếp Chèn trực tiếp (như xếp bài trên tay)\n- **Ý tưởng & cách làm từng bước:** Coi `a[0]` đã sắp. Với mỗi `i = 1 .. n-1`:\n  1. Rút `key = a[i]` (lá bài mới cần chèn).\n  2. Dịch các phần tử lớn hơn `key` ở đoạn `[0..i-1]` **sang phải 1 ô** (`a[j+1] = a[j]`).\n  3. Đặt **`key`** vào đúng khe trống (`a[j+1] = key`).\n- **Ví dụ truy vết tay `[29, 10, 14, 37, 13]`:**\n  - Pass 1 (`key=10`): đẩy `29` sang phải, chèn `10` ⇒ **`[10, 29 | 14, 37, 13]`**.\n  - Pass 2 (`key=14`): đẩy `29` sang phải, chèn `14` ⇒ **`[10, 14, 29 | 37, 13]`**.\n  - Pass 3 (`key=37`): `29 <= 37` → **dừng ngay!** ⇒ **`[10, 14, 29, 37 | 13]`**.\n  - Pass 4 (`key=13`): đẩy `37, 29, 14` sang phải, chèn `13` ⇒ **`[10, 13, 14, 29, 37]`**!\n- **Tính chất:** Khi mảng gần tăng dần, vòng `while` dừng ngay ⇒ **Best = $O(n)$**, Avg/Worst = $O(n^2)$, In-place $O(1)$, **ỔN ĐỊNH tuyệt đối**.\n\n### 3. Bubble Sort — Sắp xếp Nổi bọt\n- **Cách làm:** Lặp qua từng cặp kề nhau `(a[j], a[j+1])`, nếu **`a[j] > a[j+1]`** thì đổi chỗ. Sau Pass 1, phần tử **LỚN NHẤT** trôi về cuối mảng (`a[n-1]`).\n  - VD `[29, 10, 14, 37, 13]` sau Pass 1 ⇒ **`[10, 14, 29, 13 | 37]`** (`37` chốt cuối!).\n- **Tính chất:** Thêm cờ `swapped` giúp **Best = $O(n)$** (dừng khi cả lượt không có swap nào), Avg/Worst = $O(n^2)$, In-place $O(1)$, **ỔN ĐỊNH** (chỉ đổi khi `>`, không đổi khi `==`).",
           codeTitle: 'insertion_vs_selection.cpp — Chèn trực tiếp (Stable, Adaptive O(n))',
           codeComplexity: 'Best O(n) · Worst O(n²) · Space O(1) · Stable',
           code:
@@ -576,13 +557,7 @@
           title: 'Shell Sort: Đưa phần tử đi xa bằng bước nhảy `gap` giảm dần',
           subtitle: 'Bản nâng cấp thiên tài của Insertion Sort — cực kỳ hay ra trắc nghiệm trạng thái sau từng pass',
           narrative:
-            'Nếu số nhỏ nhất `1` đang nằm tận cuối mảng `a[n-1]`, Insertion Sort phải dịch chuyển nó đi qua **từng ô một** mất $n - 1$ bước! Donald Shell đặt câu hỏi cực thông minh: *tại sao không cho phần tử nhảy sải chân dài trước?*\n\n' +
-            '### Nguyên lý Shell Sort\n' +
-            'Chọn một dãy bước nhảy giảm dần kết thúc bằng `1` (VD: `5 → 3 → 1` hoặc `n/2 → n/4 → ... → 1`):\n' +
-            '1. Với mỗi `gap`, chia mảng thành `gap` dãy con xen kẽ cách nhau đúng `gap` vị trí (`{0, gap, 2*gap...}`, `{1, 1+gap...}`).\n' +
-            '2. Chạy **Insertion Sort độc lập** trên từng dãy con đó (mảng trở thành *gap-sorted*).\n' +
-            '3. Ở vòng cuối **`gap = 1`**, thực chất là Insertion Sort chuẩn — nhưng lúc này mảng đã **gần như hoàn hảo** nên chạy cực nhanh!\n\n' +
-            '> **Lưu ý:** Vì nhảy qua đầu nhiều phần tử cùng khóa, Shell Sort **KHÔNG ổn định (Unstable)**, nhưng **In-place $O(1)$** và nhanh hơn hẳn $O(n^2)$ (khoảng $O(n^{1.25})$ đến $O(n^{1.5})$ tùy chuỗi `gap`).',
+            "### 1. Shell Sort là gì & tại sao cần ra đời?\nTrong **Insertion Sort**, nếu số nhỏ nhất `1` đang nằm tận cuối mảng `a[n-1]`, nó phải bò từng ô một sang trái mất `n - 1` bước. Donald Shell nâng cấp Insertion Sort bằng khái niệm **`gap`-sorted**: một mảng là **`gap`-sorted** khi mọi dãy con gồm các phần tử cách đều nhau `gap` chỉ số (`{0, gap, 2*gap...}`, `{1, 1+gap...}`) đều đã tăng dần.\n\n### 2. Cách làm từng bước của Shell Sort\nChọn một dãy bước nhảy `gap` giảm dần và **luôn kết thúc bằng `gap = 1`** (VD: `n/2 → n/4 → ... → 1`, hoặc `3 → 1`, hoặc dãy Knuth `1, 4, 13, 40...`):\n1. Với mỗi giá trị `gap`, tách logic mảng thành **`gap` nhóm con xen kẽ** cách nhau đúng `gap` ô.\n2. Chạy **Insertion Sort độc lập** trên từng nhóm con đó (các số nhỏ \"nhảy cóc\" rất xa về đầu mảng!).\n3. Giảm `gap` rồi lặp lại. Vòng cuối **`gap = 1`** chính là Insertion Sort bình thường — nhưng lúc này mảng đã **gần như có thứ tự** nên chạy cực nhanh!\n\n### 3. Ví dụ truy vết tay (CK231 Q20): `[23, 12, 1, 8, 34, 54, 2, 3]` với `gaps = 3, 1`\n- **Pass `gap = 3`** (chia 3 nhóm theo `i % 3`):\n  - Nhóm 0 (`i = 0, 3, 6`): `{23, 8, 2}` → sắp tăng ⇒ **`{2, 8, 23}`**.\n  - Nhóm 1 (`i = 1, 4, 7`): `{12, 34, 3}` → sắp tăng ⇒ **`{3, 12, 34}`**.\n  - Nhóm 2 (`i = 2, 5`): `{1, 54}` → giữ nguyên **`{1, 54}`**.\n  - Ghép lại sau `gap = 3`: **`[2, 3, 1, 8, 12, 54, 23, 34]`** (thấy `2, 3, 1` đã bay hẳn về đầu!).\n- **Pass `gap = 1`:** Chạy Insertion Sort nhẹ nhàng ⇒ **`[1, 2, 3, 8, 12, 23, 34, 54]`**!\n\n> **Tính chất:** In-place $O(1)$, **KHÔNG ổn định (Unstable)** vì đổi chỗ nhảy cách `gap` ô; độ phức tạp khoảng $O(n^{1.25})$ đến $O(n^{1.5})$ tùy dãy `gap` (Worst-Case với `n/2` là $O(n^2)$).",
           codeTitle: 'shell_sort.cpp — Insertion Sort tổng quát theo bước nhảy gap',
           codeComplexity: 'Avg ~O(n^1.3 – n^1.5) · Space O(1) · Unstable',
           code:
@@ -617,15 +592,7 @@
           title: 'Merge Sort: Chia đôi cân bằng & Trộn tuyến tính O(n)',
           subtitle: 'Độ phức tạp chắc chắn Θ(n log n) mọi trường hợp, ổn định và tối ưu cho Linked List',
           narrative:
-            'Merge Sort áp dụng **Chia để trị** theo cách thanh lịch nhất:\n' +
-            '1. **Divide (Chia):** Cắt mảng làm đôi tại `mid = lo + (hi - lo) / 2` ($O(1)$).\n' +
-            '2. **Conquer (Trị):** Gọi đệ quy sắp xếp nửa trái và nửa phải ($2T(n/2)$).\n' +
-            '3. **Combine (Trộn `merge`):** Hai nửa đã tăng dần sẵn! Dùng 2 con trỏ `i, j` đi từ đầu mỗi nửa, mỗi bước chọn phần tử nhỏ hơn đưa vào mảng tạm ⇒ chỉ tốn **$O(n)$**!\n\n' +
-            '### Phương trình truy hồi (Master Theorem Case 2):\n' +
-            '$$T(n) = 2T(n/2) + \\Theta(n) \\implies \\mathbf{\\Theta(n \\log n)} \\text{ (Best = Avg = Worst!)}$$\n\n' +
-            '### Hai siêu năng lực của Merge Sort:\n' +
-            '- **Ổn định tuyệt đối:** Khi `L[i] == R[j]`, ta ưu tiên lấy `L[i]` (dùng dấu **`<=`**) nên không bao giờ đảo thứ tự gốc.\n' +
-            '- **Vua sắp xếp Linked List:** Khi trộn 2 danh sách liên kết chỉ cần đổi con trỏ `next` mà **không cần mảng phụ $O(n)$**!',
+            "### 1. Merge Sort là gì? (Nguyên lý Chia để trị)\n**Merge Sort** là thuật toán sắp xếp theo chiến lược **Divide & Conquer (Chia để trị)** — không sắp trực tiếp trên mảng lớn mà **liên tục cắt đôi mảng** cho tới khi mỗi mảng con chỉ còn **1 phần tử** (hiển nhiên đã có thứ tự!), rồi **trộn dần các cặp mảng đã sắp lại** thành mảng lớn có thứ tự.\n\n### 2. Cách làm từng bước trên mảng `[38, 27, 43, 3]`\n1. **Pha Chia (Divide — cắt đôi tại `mid = lo + (hi - lo) / 2`):**\n   - `[38, 27, 43, 3]` → `[38, 27]` và `[43, 3]`.\n   - Cắt tiếp → **`[38]`, `[27]`, `[43]`, `[3]`** (mỗi mảng 1 phần tử ⇒ dừng đệ quy!).\n2. **Pha Trộn `merge(L, R)` (Combine — tuyến tính $O(n)$):** Dùng **2 con trỏ `i` (đầu `L`), `j` (đầu `R`)** và biến ghi **`k` (đầu mảng kết quả `out`)**:\n   - Chừng nào cả `i < L.size()` và `j < R.size()`: so sánh `L[i]` với `R[j]`; **nếu `L[i] <= R[j]`** thì ghi `L[i++]` vào `out[k++]`, ngược lại ghi `R[j++]`.\n   - Khi 1 bên hết trước: **vét toàn bộ phần tử còn dư** của bên kia chép nối vào cuối `out`!\n   - Ví dụ trộn `[27, 38]` và `[3, 43]`: `3 < 27` (ghi `3`) → `27 < 43` (ghi `27`) → `38 < 43` (ghi `38`) → vét dư `43` ⇒ **`[3, 27, 38, 43]`**!\n\n### 3. Phương trình truy hồi (Master Theorem Case 2):\n$$T(n) = 2T(n/2) + \\Theta(n) \\implies \\mathbf{\\Theta(n \\log n)} \\text{ (Best = Avg = Worst!)}$$\n\n### 4. Hai ưu điểm nổi bật & nhược điểm bộ nhớ\n- **Ổn định tuyệt đối:** Nhờ dấu **`<=`** khi `L[i] == R[j]`, phần tử bên trái luôn được lấy trước.\n- **Tối ưu cho Linked List:** Trộn 2 danh sách liên kết chỉ cần đổi con trỏ `next`, **không tốn mảng phụ $O(n)$** (nhược điểm khi chạy trên mảng là tốn **$O(n)$** bộ nhớ phụ!).",
           codeTitle: 'merge_sort.cpp — Trộn hai mảng đã sắp & giữ tính Ổn định',
           codeComplexity: 'Best/Avg/Worst Θ(n log n) · Space O(n) · Stable',
           code:
@@ -665,17 +632,7 @@
           title: 'QuickSort & Giải phẫu 2 kiểu Phân hoạch: Hoare vs Lomuto',
           subtitle: 'Bất biến phân hoạch, bẫy Worst-Case O(n²) và cách nhận diện ứng cử viên Pivot',
           narrative:
-            'QuickSort đảo ngược triết lý của Merge Sort: thay vì chia mù rồi trộn nặng, QuickSort chọn một phần tử **chốt (Pivot)** rồi **phân hoạch tại chỗ (Partition)** trong $O(n)$ sao cho:\n' +
-            '- Mọi phần tử bên trái Pivot đều $\\le \\text{pivot}$.\n' +
-            '- Mọi phần tử bên phải Pivot đều $\\ge \\text{pivot}$.\n\n' +
-            '### 1. Hai sơ đồ Partition xuất hiện trong đề thi HCMUT\n' +
-            '- **Hoare Partition (`a[N/2]` hoặc `a[low]`):** Hai con trỏ `i` (từ trái) và `j` (từ phải) tiến vào nhau; `i` dừng khi `a[i] >= pivot`, `j` dừng khi `a[j] <= pivot` → đổi chỗ `a[i] ↔ a[j]`. Ít phép hoán đổi hơn ~3 lần!\n' +
-            '- **Lomuto Partition (`a[high]`):** Duyệt `j` từ `lo` đến `hi-1`, cứ thấy `a[j] <= pivot` thì tăng `i` và đổi `a[i] ↔ a[j]`; cuối cùng đặt pivot vào `i + 1`.\n\n' +
-            '### 2. Bất biến nhận diện Pivot (Đề CK182 E1)\n' +
-            'Một phần tử `a[i]` có thể là Pivot sau 1 lượt phân hoạch **khi và chỉ khi**:\n' +
-            '$$\\max(a[0..i-1]) \\le a[i] \\le \\min(a[i+1..n-1])$$\n\n' +
-            '### 3. Khi nào QuickSort rơi vào Worst-Case $O(n^2)$?\n' +
-            'Khi Pivot luôn là phần tử nhỏ nhất hoặc lớn nhất (VD mảng đã sắp xếp sẵn mà chọn `pivot = a[low]`): $T(n) = T(n-1) + O(n) = O(n^2)$! Khắc phục bằng **Median-of-Three** hoặc **Random Pivot** (nếu tìm đúng Median trong $O(n)$, Worst-Case giảm về $O(n \\log n)$!).',
+            "### 1. QuickSort là gì? (Tổng quan 3 bước)\n**QuickSort** cũng dùng **Chia để trị** nhưng ngược lại với Merge Sort: thay vì chia mù rồi trộn nặng, QuickSort làm **phần việc chính ngay ở pha CHIA** nhờ hàm **`partition()`**:\n1. **Chọn 1 phần tử chốt (`pivot`).**\n2. **Phân hoạch (Partition) trong $O(n)$:** Sắp xếp lại mảng tại chỗ sao cho mọi phần tử **bên trái `<= pivot`**, mọi phần tử **bên phải `>= pivot`**.\n3. **Đệ quy:** Gọi QuickSort tiếp cho nửa trái và nửa phải (không cần bước trộn!).\n\n### 2. Hai cách cài đặt Partition hay thi ở HCMUT\n- **Lomuto Partition (`pivot = a[hi]` — quét 1 chiều):**\n  - Khởi tạo `i = lo - 1` (biên cuối vùng `<= pivot`).\n  - Duyệt `j` từ `lo` đến `hi - 1`: nếu **`a[j] <= pivot`** thì tăng `i++` rồi `swap(a[i], a[j])`.\n  - Cuối vòng lặp: `swap(a[i + 1], a[hi])` ⇒ `pivot` rơi vào **đúng vị trí cuối cùng `p = i + 1`**. Đệ quy **`[lo..p-1]`** và **`[p+1..hi]`**.\n  - *Ví dụ `[10, 80, 30, 90, 40, 70]` (`pivot=70`):* `10, 30, 40` được dồn trái → cuối pass đổi `80 ↔ 70` ⇒ **`[10, 30, 40, 70, 90, 80]`** (`70` chốt tại index 3!).\n- **Hoare Partition (`pivot = a[lo]` hoặc `a[mid]` — chuẩn HCMUT, 2 đầu chạy vào):**\n  - Đặt `i = lo - 1`, `j = hi + 1`. Lặp vô hạn: tăng `i` đến khi `a[i] >= pivot`; giảm `j` đến khi `a[j] <= pivot`; nếu `i >= j` thì **trả về `j`**; ngược lại `swap(a[i], a[j])`.\n  - **Bẫy cực hay sai:** Với Hoare, `pivot` **chưa chắc** nằm tại `j`! Phải đệ quy **`[lo..j]`** và **`[j+1..hi]`** (ít swap hơn Lomuto ~3×!).\n\n### 3. Mẹo nhận diện Pivot (Đề CK182 E1)\nMột phần tử `a[i]` có thể là Pivot sau 1 lượt phân hoạch **khi và chỉ khi**:\n$$\\max(a[0..i-1]) \\le a[i] \\le \\min(a[i+1..n-1])$$\n\n### 4. Độ phức tạp & 3 cách cải tiến chống Worst-Case $O(n^2)$\n- **Trung bình:** $O(n \\log n)$ (In-place, bộ nhớ Stack $O(\\log n)$, **KHÔNG ổn định**).\n- **Xấu nhất ($O(n^2)$):** Khi pivot luôn là Min hoặc Max (VD mảng tăng dần sẵn mà chọn `a[lo]`).\n- **Cải tiến (Đề CK182 E3):** ① Chọn **Random / Median-of-Three**, ② Hybrid **Insertion Sort** khi đoạn nhỏ (`< 16`), ③ **3-Way Partition** khi nhiều phần tử trùng ($M \\ll N$).",
           codeTitle: 'quicksort_hoare.cpp — Hoare Partition với Pivot = a[(lo + hi) / 2]',
           codeComplexity: 'Avg O(n log n) · Worst O(n²) · Space O(log n) · Unstable',
           code:
@@ -717,17 +674,7 @@
           title: 'Giới hạn lý thuyết Ω(n log n) & Bản đồ chọn Thuật toán Sắp xếp',
           subtitle: 'Không thuật toán sắp xếp dựa trên so sánh nào phá nổi ngưỡng Ω(n log n)',
           narrative:
-            '### Tại sao mọi thuật toán sắp xếp so sánh đều chạm trần $\\Omega(n \\log n)$?\n' +
-            'Một mảng $n$ phần tử phân biệt có $n!$ hoán vị khả dĩ. Mỗi phép so sánh `a < b` chỉ trả về Đúng/Sai (chia đôi không gian khả năng — 1 bit thông tin). Cây quyết định nhị phân phải có ít nhất $n!$ lá ⇒ chiều cao tối thiểu (số phép so sánh xấu nhất):\n' +
-            '$$\\log_2(n!) \\approx n \\log_2 n - 1.44n = \\mathbf{\\Omega(n \\log n)}$$\n\n' +
-            '| Thuật toán | Best | Avg | Worst | Space | Stable | Khi nào dùng? |\n' +
-            '|---|---|---|---|---|---|---|\n' +
-            '| **Insertion** | $O(n)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$ | Có | Mảng nhỏ ($n < 32$) hoặc gần tăng |\n' +
-            '| **Selection** | $O(n^2)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$ | Không | Khi chi phí **ghi/hoán đổi** cực đắt (tối đa $n-1$ swap) |\n' +
-            '| **Shell** | $O(n \\log n)$ | $O(n^{1.3})$ | $O(n^2)$ | $O(1)$ | Không | Nhúng/RAM hạn hẹp, code cực gọn |\n' +
-            '| **Merge** | $O(n \\log n)$ | $O(n \\log n)$ | $O(n \\log n)$ | $O(n)$ | **Có** | Cần **Stable**, sắp **Linked List**, External Sort |\n' +
-            '| **Quick** | $O(n \\log n)$ | $O(n \\log n)$ | $O(n^2)$ | $O(\\log n)$ | Không | Nhanh nhất thực tế trên mảng (Cache-friendly) |\n' +
-            '| **Heap** | $O(n \\log n)$ | $O(n \\log n)$ | $O(n \\log n)$ | **$O(1)$** | Không | Cần đảm bảo $O(n \\log n)$ + In-place tuyệt đối |',
+            "### 1. Heap Sort làm việc như thế nào? ($O(n \\log n)$, In-place $O(1)$)\n**Heap Sort** tận dụng cấu trúc **Max-Heap** (nút cha luôn `>=` 2 con, nên phần tử **lớn nhất luôn nằm ở gốc `a[0]`**):\n1. **Pha 1 — Build Max-Heap ($O(n)$):** Dùng Floyd (`for i = n/2 - 1` về `0`, gọi `reHeapDown(i)`) biến mảng bất kỳ thành Max-Heap.\n2. **Pha 2 — Rút dần Max ra cuối mảng ($O(n \\log n)$):** Lặp `end` từ `n - 1` về `1`:\n   - Đổi chỗ gốc **`swap(a[0], a[end])`** (chốt phần tử lớn nhất vào đúng vị trí cuối!).\n   - Giảm kích thước Heap còn `end`, rồi gọi **`reHeapDown(0)`** để đưa phần tử lớn nhất tiếp theo lên gốc `a[0]`.\n- *Tính chất:* Đảm bảo **$O(n \\log n)$ mọi trường hợp** + **In-place $O(1)$**, nhưng **KHÔNG ổn định**.\n\n### 2. Tại sao mọi thuật toán sắp xếp SO SÁNH đều chạm trần $\\Omega(n \\log n)$?\nMột mảng $n$ phần tử phân biệt có $n!$ hoán vị khả dĩ. Mỗi phép so sánh `a < b` chỉ trả về Đúng/Sai (chia đôi không gian khả năng — 1 bit). Cây quyết định nhị phân phải có ít nhất $n!$ lá ⇒ chiều cao tối thiểu (số so sánh xấu nhất):\n$$\\log_2(n!) \\approx n \\log_2 n - 1.44n = \\mathbf{\\Omega(n \\log n)}$$\n\n### 3. Làm sao phá trần $\\Omega(n \\log n)$? (Sắp xếp KHÔNG so sánh)\n- **Counting Sort ($O(n + k)$):** Khi khóa là số nguyên trong miền nhỏ `[0..k]`, **đếm tần suất** xuất hiện mỗi giá trị rồi cộng dồn vị trí (tốn RAM $O(k)$, **Ổn định**!).\n- **Radix Sort ($O(d \\cdot (n + b))$):** Sắp số có $d$ chữ số (cơ số $b=10$) **từ chữ số hàng đơn vị lên cao nhất (LSD)** bằng Counting Sort ở mỗi lượt (**Ổn định**!).\n\n### 4. Bản đồ tổng kết chọn Thuật toán Sắp xếp\n| Thuật toán | Best | Avg | Worst | Space | Stable | Khi nào dùng? |\n|---|---|---|---|---|---|---|\n| **Insertion** | $O(n)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$ | **Có** | Mảng nhỏ ($n < 32$) hoặc gần tăng |\n| **Selection** | $O(n^2)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$ | Không | Khi chi phí **hoán đổi** cực đắt (tối đa $n-1$ swap) |\n| **Bubble** | $O(n)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$ | **Có** | Học thuật / mảng gần tăng cực nhỏ |\n| **Shell** | $O(n \\log n)$ | $O(n^{1.3})$ | $O(n^2)$ | $O(1)$ | Không | Nhúng/RAM hạn hẹp, code cực gọn |\n| **Merge** | $O(n \\log n)$ | $O(n \\log n)$ | $O(n \\log n)$ | $O(n)$ | **Có** | Cần **Stable**, sắp **Linked List**, External Sort |\n| **Quick** | $O(n \\log n)$ | $O(n \\log n)$ | $O(n^2)$ | $O(\\log n)$ | Không | Nhanh nhất thực tế trên mảng (Cache-friendly) |\n| **Heap** | $O(n \\log n)$ | $O(n \\log n)$ | $O(n \\log n)$ | **$O(1)$** | Không | Đảm bảo $O(n \\log n)$ + In-place tuyệt đối |\n| **Counting/Radix** | $O(n+k)$ | $O(n+k)$ | $O(n+k)$ | $O(n+k)$ | **Có** | Số nguyên miền hẹp / cố định chữ số |",
           codeTitle: 'hybrid_sort_insight.cpp — Bí mật của std::sort (IntroSort)',
           codeComplexity: 'Worst O(n log n) · In-place · Siêu nhanh thực tế',
           code:
@@ -1266,16 +1213,7 @@
           title: 'Bất biến AVL |BF| ≤ 1 & Tại sao chiều cao luôn O(log n)?',
           subtitle: 'Khắc phục triệt để thảm họa Skew Tree bằng đúng 1 số nguyên `height` ở mỗi nút',
           narrative:
-            'Adelson-Velsky và Landis (1962) đặt ra điều kiện cân bằng đơn giản nhưng cực kỳ mạnh mẽ: tại **mọi nút $u$**, độ chênh lệch chiều cao hai cây con (**Balance Factor**) chỉ được phép nằm trong $\\{-1, 0, +1\\}$:\n' +
-            '$$\\text{BF}(u) = h(u.\\text{left}) - h(u.\\text{right}) \\in \\{-1, 0, +1\\}$$\n\n' +
-            '### Chứng minh chiều cao AVL luôn là $O(\\log n)$\n' +
-            'Gọi $N(h)$ là **số nút ÍT NHẤT** để xây được 1 cây AVL có chiều cao $h$ (1-based):\n' +
-            '- $N(0) = 0$, $N(1) = 1$, $N(2) = 2$.\n' +
-            '- Để cao $h$ mà ít nút nhất, 1 nhánh phải cao $h-1$ và nhánh kia chỉ cần cao $h-2$ (chênh đúng 1):\n' +
-            '  $$N(h) = 1 + N(h-1) + N(h-2) = F_{h+2} - 1$$\n' +
-            'Vì dãy Fibonacci tăng theo hàm mũ $\\phi^h \\approx 1.618^h$, đảo ngược lại ta chứng minh được:\n' +
-            '$$h < 1.44 \\log_2(n + 2) = \\mathbf{O(\\log n)}$$\n' +
-            'Với 1 triệu nút, cây AVL chỉ cao tối đa **~28 tầng** (so với 1 triệu tầng của BST xiên)!',
+            "### 1. Cây AVL là gì? (Định nghĩa Balance Factor)\n**Cây AVL** (Adelson-Velsky & Landis, 1962) là một **Cây Tìm kiếm Nhị phân (BST) tự cân bằng**: sau mọi thao tác chèn hoặc xóa, nó luôn giữ nguyên bất biến BST (`trái < nút < phải`) **và** đảm bảo tại **mọi nút $u$**, độ chênh lệch chiều cao hai cây con (**Balance Factor — BF**) chỉ nằm trong $\\{-1, 0, +1\\}$:\n$$\\text{BF}(u) = h(u.\\text{left}) - h(u.\\text{right}) \\in \\{-1, 0, +1\\}$$\n- `BF = +1`: nhánh trái cao hơn 1 · `BF = 0`: 2 nhánh cao bằng nhau · `BF = -1`: nhánh phải cao hơn 1.\n- Ngay khi **`BF = +2`** hoặc **`BF = -2`** ⇒ nút $u$ **mất cân bằng**, bắt buộc thực hiện phép **xoay cây (Rotation)** để khôi phục!\n\n### 2. Chứng minh chiều cao AVL luôn là $O(\\log n)$\nGọi $N(h)$ là **số nút ÍT NHẤT** để xây được 1 cây AVL có chiều cao $h$ (1-based):\n- $N(0) = 0$, $N(1) = 1$, $N(2) = 2$.\n- Để cao $h$ mà ít nút nhất, 1 nhánh phải cao $h-1$ và nhánh kia chỉ cần cao $h-2$ (chênh đúng 1):\n  $$N(h) = 1 + N(h-1) + N(h-2) = F_{h+2} - 1$$\nVì dãy Fibonacci tăng theo hàm mũ $\\phi^h \\approx 1.618^h$, đảo ngược lại ta chứng minh được:\n$$h < 1.44 \\log_2(n + 2) = \\mathbf{O(\\log n)}$$\nVới 1 triệu nút, cây AVL chỉ cao tối đa **~28 tầng** (so với 1 triệu tầng của BST xiên)!",
           codeTitle: 'avl_node.cpp — Cấu trúc Node AVL & Hàm tính Balance Factor',
           codeComplexity: 'getHeight / getBF: O(1) · Search: O(log n)',
           code:
@@ -1307,15 +1245,7 @@
           title: 'Phẫu thuật Con trỏ của `rotateRight` (LL) & `rotateLeft` (RR)',
           subtitle: 'Tại sao thứ tự InOrder (LNR) vẫn bất biến 100% sau phép xoay?',
           narrative:
-            'Xét trường hợp **RR (Lệch Phải-Phải)**: nút `x` có `BF = -2` và con phải `y` có `BF <= 0` (`T1 < x < T2 < y < T3`).\n' +
-            'Ta thực hiện **1 phép Xoay Trái tại `x` (`rotateLeft(x)`)**:\n' +
-            '1. Đưa `y` lên làm gốc mới thay `x`.\n' +
-            '2. Cho `x` tụt xuống làm **con trái** của `y`.\n' +
-            '3. **Chi tiết tinh tế nhất:** Con trái cũ của `y` là cây con `T2` (chứa các khóa nằm giữa `x` và `y`) chuyển nhà sang làm **con phải mới của `x`**!\n\n' +
-            'Kiểm tra thứ tự InOrder trước và sau xoay:\n' +
-            '- Trước xoay: `T1 — x — T2 — y — T3`\n' +
-            '- Sau xoay: `T1 — x — T2 — y — T3` ⇒ **GIỐNG HỆT NHAU!**\n\n' +
-            'Hoàn toàn đối xứng cho **LL (Lệch Trái-Trái)**: dùng **1 phép Xoay Phải tại `y` (`rotateRight(y)`)**! Cả hai phép xoay chỉ đổi đúng **2 con trỏ** và cập nhật `height` của 2 nút ⇒ chi phí **$O(1)$**!',
+            "Hai trường hợp mất cân bằng **thẳng hàng** chỉ cần đúng **1 phép xoay đơn** trong $O(1)$ (chỉ đổi 2–3 con trỏ và cập nhật lại `height` của 2 nút):\n\n### 1. Trường hợp LL (Nghiêng Trái-Trái `/` → `rotateRight(z)`)\nXảy ra khi nút `z` có **`BF = +2`** và con trái `y` có **`BF >= 0`** (`T1 < x < T2 < y < T3 < z < T4`). Ta thực hiện **1 phép Xoay Phải tại `z`**:\n1. Đưa con trái **`y`** lên làm gốc mới thay `z`.\n2. Cho **`z`** tụt xuống làm **con phải** của `y`.\n3. **Chi tiết tinh tế:** Cây con phải cũ của `y` là **`T3`** (chứa các khóa giữa `y` và `z`) chuyển sang làm **con trái mới của `z`**!\n\n### 2. Trường hợp RR (Nghiêng Phải-Phải `\\` → `rotateLeft(x)`)\nXảy ra khi nút `x` có **`BF = -2`** và con phải `y` có **`BF <= 0`** (`T1 < x < T2 < y < T3 < z < T4`). Ta thực hiện **1 phép Xoay Trái tại `x`**:\n1. Đưa con phải **`y`** lên làm gốc mới thay `x`.\n2. Cho **`x`** tụt xuống làm **con trái** của `y`.\n3. **Chi tiết tinh tế:** Cây con trái cũ của `y` là **`T2`** (chứa các khóa giữa `x` và `y`) chuyển sang làm **con phải mới của `x`**!\n\n### 3. Kiểm chứng thứ tự InOrder (bất biến 100%):\n- **Trước xoay:** `T1 — x — T2 — y — T3 — z — T4`\n- **Sau xoay:** `T1 — x — T2 — y — T3 — z — T4` ⇒ **GIỐNG HỆT NHAU!** *(Bấm sơ đồ `LL` / `RR` ngay bên dưới để nhìn trực quan `T2`/`T3` đổi chủ!)*",
           codeTitle: 'avl_single_rotations.cpp — Xoay Phải (LL) & Xoay Trái (RR) trong O(1)',
           codeComplexity: 'Time O(1) · Space O(1)',
           code:
@@ -1923,9 +1853,7 @@
           title: 'Priority Queue trong C++ STL & Vai trò "Động cơ" cho Prim / Dijkstra',
           subtitle: 'Hạ độ phức tạp thuật toán đồ thị từ O(V²) xuống O((V + E) log V)',
           narrative:
-            'Trong giải thuật tìm Cây khung nhỏ nhất **Prim** và Đường đi ngắn nhất **Dijkstra**, ở mỗi vòng lặp ta liên tục phải trả lời một câu hỏi: *"Trong tập các đỉnh chưa chốt, đỉnh nào đang có khoảng cách / trọng số NHỎ NHẤT?"*\n\n' +
-            '- Nếu quét bằng mảng thường: mất $O(V)$ mỗi lần chọn ⇒ tổng cả thuật toán là **$O(V^2)$**.\n' +
-            '- Nếu bỏ vào **Min-Heap (`priority_queue` với `greater<>`)**: lấy đỉnh nhỏ nhất chỉ mất **$O(\\log V)$** ⇒ tổng giảm xuống **$O((V + E) \\log V)$** — nhanh hơn hàng trăm lần trên đồ thị thưa (như bản đồ giao thông hàng triệu giao lộ)!',
+            "### 1. Định nghĩa & cú pháp `std::priority_queue` trong C++ STL\nC++ STL cài sẵn Binary Heap qua lớp **`std::priority_queue`** (thư viện `<queue>`), cung cấp 5 thao tác cốt lõi: `push(x)` ($O(\\log n)$), `pop()` ($O(\\log n)$), `top()` ($O(1)$), `empty()`, `size()`.\n- **Mặc định là Max-Heap** (phần tử lớn nhất ở `top()`):\n  ```cpp\n  priority_queue<int> maxPQ;\n  ```\n- **Muốn Min-Heap** (phần tử nhỏ nhất ở `top()` — dùng cho Prim & Dijkstra!), phải truyền đủ **3 tham số**:\n  ```cpp\n  priority_queue<int, vector<int>, greater<int>> minPQ;\n  ```\n\n### 2. Vai trò \"Động cơ tăng tốc\" cho Prim & Dijkstra\nTrong giải thuật tìm Cây khung nhỏ nhất **Prim** và Đường đi ngắn nhất **Dijkstra**, ở mỗi vòng lặp ta liên tục phải trả lời: *\"Trong tập các đỉnh chưa chốt, đỉnh nào đang có trọng số / khoảng cách NHỎ NHẤT?\"*\n- **Quét bằng mảng thường:** mất $O(V)$ mỗi lần chọn ⇒ tổng cả thuật toán là **$O(V^2)$**.\n- **Dùng Min-Heap (`priority_queue` với `greater<>`):** rút đỉnh nhỏ nhất chỉ mất **$O(\\log V)$** ⇒ tổng giảm xuống **$O((V + E) \\log V)$** — nhanh hơn hàng trăm lần trên đồ thị thưa (như bản đồ giao thông hàng triệu giao lộ)!",
           codeTitle: 'stl_min_heap.cpp — Cách khai báo Min-Heap chuẩn thi C++',
           codeComplexity: 'push / pop: O(log n) · top: O(1)',
           code:
@@ -2010,14 +1938,7 @@
           title: 'BFS (Queue — Lan từng lớp) vs DFS (Đệ quy / Stack — Đi sâu tận cùng)',
           subtitle: 'Cùng độ phức tạp O(V + E), nhưng phục vụ 2 nhóm bài toán hoàn toàn khác nhau',
           narrative:
-            '### 1. BFS — Breadth-First Search (Dùng **Queue**)\n' +
-            'Thăm hết mọi đỉnh cách nguồn 1 bước, rồi mới tới 2 bước, 3 bước... như gợn sóng lan trên mặt hồ!\n' +
-            '- **Tính chất vàng:** Trên đồ thị **không trọng số**, BFS **luôn tìm ra đường đi ít cạnh nhất** từ nguồn tới mọi đỉnh!\n' +
-            '- **Mẹo tránh trùng:** Luôn đánh dấu **`visited[v] = true` NGAY LÚC `push` vào Queue** (đừng đợi lúc `pop`, nếu không 1 đỉnh sẽ bị đẩy vào Queue nhiều lần!).\n\n' +
-            '### 2. DFS — Depth-First Search (Dùng **Đệ quy** hoặc **Stack**)\n' +
-            'Lao sâu xuống một nhánh cho đến ngõ cụt rồi mới quay lui (Backtracking).\n' +
-            '- **Siêu năng lực:** Phát hiện chu trình (DFS 3 màu: `0` chưa thăm, `1` đang trên stack đệ quy, `2` đã xong — gặp cạnh trỏ về đỉnh màu `1` là có chu trình!), tìm thành phần liên thông mạnh, Topological Sort.\n' +
-            '- **Lưu ý đi thi:** **DFS Đệ quy** đi vào hàng xóm đầu tiên (`A → B`), còn **DFS dùng Stack** đẩy `B, C` vào rồi `pop` đỉnh trên cùng nên đi vào hàng xóm cuối (`C`) trước (trừ khi push ngược)!',
+            "Hai thuật toán duyệt đồ thị nền tảng khác nhau duy nhất ở cấu trúc dữ liệu phụ trợ (`Queue` vs `Stack / Đệ quy`), dẫn tới thứ tự thăm hoàn toàn khác nhau:\n\n### 1. BFS — Breadth-First Search (Duyệt theo chiều rộng, dùng **Queue FIFO**)\n- **Cách làm từng bước:**\n  1. Đánh dấu `visited[src] = true` và đẩy `src` vào `Queue`.\n  2. Chừng nào `Queue` chưa rỗng: lấy đỉnh đầu **`u = q.front(); q.pop();`** và in/xử lý `u`.\n  3. Duyệt mọi đỉnh kề `v` của `u`: nếu **`!visited[v]`** thì đánh dấu **`visited[v] = true` NGAY LÚC NÀY** rồi `q.push(v)`!\n- **Tính chất vàng:** Thăm theo từng lớp như gợn sóng → trên đồ thị **không trọng số**, BFS **luôn tìm ra đường đi ít cạnh nhất** từ `src` tới mọi đỉnh! *(Phải đánh dấu `visited` lúc `push` để không đẩy trùng 1 đỉnh vào Queue nhiều lần!)*\n\n### 2. DFS — Depth-First Search (Duyệt theo chiều sâu, dùng **Đệ quy / Stack LIFO**)\n- **Cách làm từng bước:**\n  1. Bắt đầu ở `u`, đánh dấu `visited[u] = true` và xử lý `u`.\n  2. Xét hàng xóm chưa thăm **`v`** đầu tiên → **gọi đệ quy `dfs(v)` lao sâu ngay** cho tới khi gặp ngõ cụt mới quay lui (Backtracking) xét hàng xóm tiếp theo!\n- **Ứng dụng mạnh:** Phát hiện chu trình đồ thị có hướng (**DFS 3 màu**: `0` chưa thăm, `1` đang trên Stack đệ quy, `2` đã xong — gặp cạnh trỏ về đỉnh **màu `1`** là có chu trình!), tìm thành phần liên thông, Topological Sort.\n- **Lưu ý đi thi:** **DFS Đệ quy** rẽ vào hàng xóm đầu tiên (`A → B`), còn **DFS lặp bằng Stack** đẩy `B, C` vào rồi `pop` đỉnh trên nên đi `C` trước (trừ khi push ngược thứ tự!).",
           codeTitle: 'bfs_dfs.cpp — BFS chuẩn & DFS 3 màu phát hiện chu trình (Lab 241)',
           codeComplexity: 'Time O(V + E) · Space O(V)',
           code:
@@ -2168,12 +2089,7 @@
           title: 'Giải thuật Dijkstra: Kỹ thuật Thư giãn cạnh (Relaxation) & Giới hạn Cạnh âm',
           subtitle: 'Đỉnh cao kết nối Đồ thị + Min-Heap Priority Queue + Tư duy Tham lam',
           narrative:
-            'So với Prim, code của **Dijkstra** giống tới 90% nhưng khác ở **1 điểm cốt lõi duy nhất**:\n' +
-            '- **Prim** cập nhật bằng trọng số **1 cạnh đơn**: `if (w < key[v]) key[v] = w;`\n' +
-            '- **Dijkstra** cập nhật bằng **TỔNG đường đi tích lũy từ nguồn `src`** (**Edge Relaxation**):\n' +
-            '  $$\\text{if } (\\text{dist}[u] + w(u, v) < \\text{dist}[v]) \\implies \\text{dist}[v] = \\text{dist}[u] + w(u, v)$$\n\n' +
-            '### Tại sao Dijkstra đòi hỏi mọi trọng số cạnh phải **KHÔNG ÂM ($w \\ge 0$)**?\n' +
-            'Khi Dijkstra chọn đỉnh `u` chưa chốt có `dist[u]` nhỏ nhất và đánh dấu "đã chốt", nó tin rằng không có đường vòng nào đi qua đỉnh `x` khác (`dist[x] >= dist[u]`) có thể ngắn hơn `dist[u]` vì cộng thêm cạnh $\\ge 0$ chỉ làm đường dài thêm. Nếu tồn tại **cạnh trọng số âm**, đường vòng qua `x` có thể bị trừ âm và ngắn hơn `dist[u]` ⇒ phá vỡ tính đúng đắn của Dijkstra (khi có cạnh âm phải dùng **Bellman-Ford**)!',
+            "### 1. Bài toán & Cách làm từng bước của giải thuật Dijkstra\nCho đồ thị có trọng số **không âm ($w \\ge 0$)** và đỉnh nguồn `src`, **Dijkstra** tìm **đường đi ngắn nhất từ `src` tới MỌI đỉnh còn lại**:\n1. **Khởi tạo:** Đặt `dist[src] = 0`, mọi đỉnh khác `dist[v] = ∞`, `done[v] = false`.\n2. **Lặp chọn đỉnh tốt nhất:** Trong các đỉnh chưa chốt (`!done[u]`), lấy đỉnh **`u` có `dist[u]` nhỏ nhất** (dùng Min-Heap!) rồi chốt **`done[u] = true`**.\n3. **Thư giãn cạnh (Edge Relaxation):** Với mỗi cạnh `u → v` có trọng số `w`:\n   $$\\text{if } (\\text{dist}[u] + w(u, v) < \\text{dist}[v]) \\implies \\text{dist}[v] = \\text{dist}[u] + w(u, v)$$\n4. Lặp lại cho tới khi chốt hết các đỉnh (hoặc chốt được đỉnh đích `target`).\n- *Ví dụ nhanh:* Từ `A` đi `B` (`A→B: 4`, `A→C: 2`, `C→B: 1`): chốt `A(0)` → cập nhật `B=4, C=2`; chốt `C(2)` → thư giãn `C→B`: `2 + 1 = 3 < 4` ⇒ giảm **`dist[B] = 3`**!\n\n### 2. So sánh 1 dòng với Prim & Bẫy Cạnh Âm\n- **Prim** chỉ so **1 cạnh đơn**: `if (w < key[v]) key[v] = w;`\n- **Dijkstra** so **tổng tích lũy từ `src`**: `if (dist[u] + w < dist[v]) ...`\n- **Vì sao cấm cạnh âm ($w < 0$)?** Khi chốt cứng `u`, Dijkstra tin rằng không đường vòng nào đi qua đỉnh `x` khác (`dist[x] >= dist[u]`) có thể ngắn hơn — nhưng cạnh âm có thể kéo tụt tổng xuống! Khi có cạnh âm phải dùng **Bellman-Ford ($O(VE)$)**; cần đường ngắn nhất giữa **mọi cặp `(i, j)`** thì dùng **Floyd-Warshall ($O(V^3)$)**.",
           codeTitle: 'dijkstra_pq.cpp — Dijkstra dùng Min-Heap Priority Queue O((V+E) log V)',
           codeComplexity: 'Time O((V + E) log V) · Space O(V + E)',
           code:
