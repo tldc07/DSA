@@ -2034,6 +2034,7 @@
         $('teach-load-sol-btn')?.addEventListener('click', () => {
           if (codeEditorEl) {
             codeEditorEl.value = solCode;
+            if (global.DSACodeIDE) global.DSACodeIDE.refresh(codeEditorEl);
             saveCurrentDraft();
             lastRunResult = null;
             renderCodeTestResults(prob, null);
@@ -2055,6 +2056,10 @@
       }
       if (codeEditorEl) {
         codeEditorEl.value = getSavedOrStarterCode(prob, curCodeLang);
+        if (global.DSACodeIDE) {
+          global.DSACodeIDE.setLanguage(codeEditorEl, curCodeLang);
+          global.DSACodeIDE.refresh(codeEditorEl);
+        }
       }
 
       if (codeNextProbBtn) {
@@ -2443,6 +2448,7 @@
       delete codeDrafts[draftKey(prob, curCodeLang)];
       saveJsonObj(CODE_DRAFTS_KEY, codeDrafts);
       codeEditorEl.value = curCodeLang === 'cpp' ? (prob.starterCpp || '') : (prob.starterJs || '');
+      if (global.DSACodeIDE) global.DSACodeIDE.refresh(codeEditorEl);
       lastRunResult = null;
       renderCodeTestResults(prob, null);
       syncAiContextBar();
@@ -2465,25 +2471,34 @@
         aiInputEl.focus();
       }
     });
+    if (codeEditorEl && global.DSACodeIDE) {
+      global.DSACodeIDE.attach(codeEditorEl, {
+        lang: curCodeLang,
+        fillHeight: true,
+        onRun: runCurrentCode
+      });
+    }
     codeEditorEl?.addEventListener('input', () => {
       saveCurrentDraft();
     });
-    codeEditorEl?.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        runCurrentCode();
-        return;
-      }
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        const start = codeEditorEl.selectionStart;
-        const end = codeEditorEl.selectionEnd;
-        const val = codeEditorEl.value;
-        codeEditorEl.value = val.slice(0, start) + '  ' + val.slice(end);
-        codeEditorEl.selectionStart = codeEditorEl.selectionEnd = start + 2;
-        saveCurrentDraft();
-      }
-    });
+    if (!global.DSACodeIDE) {
+      codeEditorEl?.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          runCurrentCode();
+          return;
+        }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = codeEditorEl.selectionStart;
+          const end = codeEditorEl.selectionEnd;
+          const val = codeEditorEl.value;
+          codeEditorEl.value = val.slice(0, start) + '  ' + val.slice(end);
+          codeEditorEl.selectionStart = codeEditorEl.selectionEnd = start + 2;
+          saveCurrentDraft();
+        }
+      });
+    }
     prevStageBtn?.addEventListener('click', () => {
       if (curStepIdx > 0) { curStepIdx--; renderLesson(); }
       else if (curModIdx > 0) { curModIdx--; curStepIdx = getCurrentMod().steps.length - 1; renderLesson(); }

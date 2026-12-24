@@ -1720,7 +1720,7 @@
             <div class="exam-cr-editor-wrap">
               <div class="teach-editor-subbar">
                 <span id="exam-cr-filename">${esc(activeTask.fnName)}.${examCodeLang === 'cpp' ? 'cpp' : 'js'}</span>
-                <span>Tab: thụt lề · Ctrl/⌘ + Enter: Run &amp; Check</span>
+                <span>Tab / Shift+Tab: thụt lề · Ctrl/⌘+/: comment · Ctrl/⌘+Enter: Run</span>
               </div>
               <textarea id="exam-code-editor" class="teach-code-textarea exam-cr-textarea" spellcheck="false" autocomplete="off" autocapitalize="off">${esc(codeVal)}</textarea>
             </div>
@@ -1997,6 +1997,20 @@
         gemBtn?.addEventListener('click', runGeminiShortCheck);
       }
 
+      // Upgrade coding sketch textarea (without testcase runner) into C++ IDE
+      if (qt === 'coding' && !activeTask) {
+        const sketchEl = $('exam-short-input');
+        if (sketchEl && sketchEl.tagName === 'TEXTAREA') {
+          sketchEl.addEventListener('input', () => {
+            examShortDrafts[q.id] = sketchEl.value;
+            saveShortDrafts(examShortDrafts);
+          });
+          if (window.DSACodeIDE) {
+            window.DSACodeIDE.attach(sketchEl, { lang: 'cpp', resizable: true, compact: true });
+          }
+        }
+      }
+
       // Wire Tab-2 Exam Code Runner events (if coding question has automated testcases)
       if (qt === 'coding' && activeTask) {
         const editorEl = $('exam-code-editor');
@@ -2097,25 +2111,34 @@
           });
         });
 
+        if (editorEl && window.DSACodeIDE) {
+          window.DSACodeIDE.attach(editorEl, {
+            lang: examCodeLang,
+            resizable: true,
+            onRun: runCheckNow
+          });
+        }
         editorEl?.addEventListener('input', () => {
           syncDraftBoth(editorEl.value);
         });
 
-        editorEl?.addEventListener('keydown', (e) => {
-          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-            e.preventDefault();
-            runCheckNow();
-            return;
-          }
-          if (e.key === 'Tab') {
-            e.preventDefault();
-            const start = editorEl.selectionStart;
-            const end = editorEl.selectionEnd;
-            editorEl.value = editorEl.value.slice(0, start) + '  ' + editorEl.value.slice(end);
-            editorEl.selectionStart = editorEl.selectionEnd = start + 2;
-            syncDraftBoth(editorEl.value);
-          }
-        });
+        if (!window.DSACodeIDE) {
+          editorEl?.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+              e.preventDefault();
+              runCheckNow();
+              return;
+            }
+            if (e.key === 'Tab') {
+              e.preventDefault();
+              const start = editorEl.selectionStart;
+              const end = editorEl.selectionEnd;
+              editorEl.value = editorEl.value.slice(0, start) + '  ' + editorEl.value.slice(end);
+              editorEl.selectionStart = editorEl.selectionEnd = start + 2;
+              syncDraftBoth(editorEl.value);
+            }
+          });
+        }
 
         $('exam-cr-jump-teach')?.addEventListener('click', () => {
           if (editorEl) syncDraftBoth(editorEl.value);
@@ -2129,7 +2152,10 @@
 
         $('exam-cr-reset')?.addEventListener('click', () => {
           const starter = examCodeLang === 'cpp' ? activeTask.starterCpp : activeTask.starterJs;
-          if (editorEl) editorEl.value = starter;
+          if (editorEl) {
+            editorEl.value = starter;
+            if (window.DSACodeIDE) window.DSACodeIDE.refresh(editorEl);
+          }
           syncDraftBoth(starter);
           delete lastRunByTaskId[activeTask.id];
           if (resultsWrap) resultsWrap.innerHTML = renderExamRunResultHTML(activeTask, null, examTasks.every(t => examCodePassed.has(t.id)));
@@ -2138,7 +2164,10 @@
 
         $('exam-cr-load-sol')?.addEventListener('click', () => {
           const sol = examCodeLang === 'cpp' ? activeTask.solutionCpp : activeTask.solutionJs;
-          if (editorEl) editorEl.value = sol;
+          if (editorEl) {
+            editorEl.value = sol;
+            if (window.DSACodeIDE) window.DSACodeIDE.refresh(editorEl);
+          }
           syncDraftBoth(sol);
           delete lastRunByTaskId[activeTask.id];
           if (resultsWrap) resultsWrap.innerHTML = renderExamRunResultHTML(activeTask, null, examTasks.every(t => examCodePassed.has(t.id)));

@@ -773,12 +773,18 @@
         const dot = body.querySelector(`[data-rex-jump="${curIdx}"]`);
         if (dot) dot.classList.toggle('is-answered', e.target.value.trim().length > 0);
       });
-      $('rex-coding-input')?.addEventListener('input', (e) => {
-        session.answers[q.id] = e.target.value;
-        persistActive();
-        const dot = body.querySelector(`[data-rex-jump="${curIdx}"]`);
-        if (dot) dot.classList.toggle('is-answered', e.target.value.trim().length > 0);
-      });
+      const rexCodingEl = $('rex-coding-input');
+      if (rexCodingEl) {
+        if (global.DSACodeIDE) {
+          global.DSACodeIDE.attach(rexCodingEl, { lang: 'cpp', resizable: true });
+        }
+        rexCodingEl.addEventListener('input', (e) => {
+          session.answers[q.id] = e.target.value;
+          persistActive();
+          const dot = body.querySelector(`[data-rex-jump="${curIdx}"]`);
+          if (dot) dot.classList.toggle('is-answered', e.target.value.trim().length > 0);
+        });
+      }
       $('rex-flag-btn')?.addEventListener('click', () => {
         if (session.flags[q.id]) delete session.flags[q.id];
         else session.flags[q.id] = true;
