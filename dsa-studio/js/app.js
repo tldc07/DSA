@@ -1521,15 +1521,38 @@
         <div class="exam-cr-tc-list">${cardsHtml}</div>`;
     }
 
+    const EF = window.ExamFlags;
+    // Inject "🚩 Đã đánh dấu" filter pill right inside Tab 2's topic filter bar
+    let flaggedFilterBtn = document.querySelector('[data-exam-filter="__flagged__"]');
+    const firstTopicBtn = document.querySelector('[data-exam-filter="coding"]');
+    if (!flaggedFilterBtn && firstTopicBtn && firstTopicBtn.parentElement) {
+      flaggedFilterBtn = document.createElement('button');
+      flaggedFilterBtn.type = 'button';
+      flaggedFilterBtn.className = 'sub-tab-btn exam-flagged-filter-pill';
+      flaggedFilterBtn.dataset.examFilter = '__flagged__';
+      firstTopicBtn.parentElement.appendChild(flaggedFilterBtn);
+    }
+    function syncFlaggedFilterPill() {
+      if (!flaggedFilterBtn) return;
+      const cnt = EF ? EB.QUESTIONS.filter(x => EF.has(x.id)).length : 0;
+      flaggedFilterBtn.textContent = `🚩 Đã đánh dấu (${cnt})`;
+    }
+    syncFlaggedFilterPill();
+
     function getFiltered() {
       const q = searchQuery.trim().toLowerCase();
       return EB.QUESTIONS.filter(item => {
         if (activeSet !== 'all' && item.examSet !== activeSet) return false;
-        if (activeTopic !== 'all' && item.topic !== activeTopic) return false;
+        if (activeTopic === '__flagged__') {
+          if (!EF || !EF.has(item.id)) return false;
+        } else if (activeTopic !== 'all' && item.topic !== activeTopic) {
+          return false;
+        }
         const qt = item.qtype || 'mcq';
         if (activeQType !== 'all' && qt !== activeQType) return false;
         if (q) {
-          const hay = [item.title, item.source, item.prompt, item.shortAnswer || '', item.lo || '', item.topic].join(' ').toLowerCase();
+          const note = EF && EF.get(item.id) ? EF.get(item.id).note : '';
+          const hay = [item.title, item.source, item.prompt, item.shortAnswer || '', item.lo || '', item.topic, note].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1579,10 +1602,12 @@
         const typeTag = qt === 'coding' ? 'Code C++' : (qt === 'short' ? 'Điền số' : 'MCQ');
         const labelTxt = getListTitleLabel(item, idx);
         const titleVis = isTitleVisible(item.id);
+        const flagMark = EF && EF.has(item.id) ? '<span class="exam-list-flag" title="Đã đánh dấu lưu ý (Lưu trữ)">🚩</span>' : '';
         return `
           <button class="exam-list-item ${item.id === activeQId ? 'active' : ''}" data-qid="${esc(item.id)}">
             <span class="badge ${qt === 'coding' ? 'badge-violet' : (qt === 'short' ? 'badge-amber' : 'badge-cyan')}" style="flex-shrink:0">${typeTag}</span>
             <span class="exam-list-label ${titleVis ? '' : 'is-masked'}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(labelTxt)}</span>
+            ${flagMark}
             ${stMark}
           </button>`;
       }).join('');
@@ -1741,6 +1766,8 @@
       }
 
       const titleVis = isTitleVisible(q.id);
+      const flagEntry = EF ? EF.get(q.id) : null;
+      const isFlagged = !!flagEntry;
       cardEl.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div class="flex flex-wrap items-center gap-2">
@@ -1748,8 +1775,12 @@
             ${q.lo ? `<span class="badge badge-cyan">${esc(q.lo)}</span>` : ''}
             <span class="badge badge-violet">${esc(q.topic)}</span>
           </div>
-          <span class="text-sm text-muted">Câu ${idx + 1} / ${items.length}</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn btn-sm exam-flag-btn ${isFlagged ? 'is-flagged' : ''}" id="exam-flag-btn" title="${isFlagged ? 'Gỡ khỏi Kho lưu trữ câu cần lưu ý' : 'Đánh dấu và lưu vào Kho lưu trữ câu cần lưu ý'}">${isFlagged ? '🚩 Đã lưu (Lưu trữ)' : '⚐ Đánh dấu lưu ý'}</button>
+            <span class="text-sm text-muted">Câu ${idx + 1} / ${items.length}</span>
+          </div>
         </div>
+        ${isFlagged ? `<div class="exam-flag-note-wrap" style="margin-bottom:8px"><input type="text" class="exam-flag-note-input" id="exam-flag-note-input" value="${esc(flagEntry.note || '')}" placeholder="📝 Ghi chú lưu ý cho câu này (tự lưu vào Kho lưu trữ)..."></div>` : ''}
         <div class="exam-title-toggle-wrap">
           <button type="button" class="exam-title-toggle ${titleVis ? 'is-open' : ''}" id="exam-title-toggle-btn" aria-expanded="${titleVis ? 'true' : 'false'}" aria-controls="exam-title-panel">
             <span class="exam-title-caret" aria-hidden="true">${titleVis ? '▾' : '▸'}</span>
@@ -1775,6 +1806,21 @@
           </div>
         </div>
       `;
+
+      // Wire flag & archive note button in Tab 2
+      $('exam-flag-btn')?.addEventListener('click', () => {
+        if (!EF) return;
+        const prevListScroll = listEl.scrollTop;
+        EF.toggle(q, 'quiz');
+        syncFlaggedFilterPill();
+        renderList();
+        listEl.scrollTop = prevListScroll;
+        renderQuestion();
+      });
+      $('exam-flag-note-input')?.addEventListener('input', (e) => {
+        if (!EF) return;
+        EF.setNote(q.id, e.target.value);
+      });
 
       // Wire per-question title toggle in-place (preserves inputs, code draft & simulator step!)
       $('exam-title-toggle-btn')?.addEventListener('click', () => {
@@ -2152,6 +2198,48 @@
       if (srcBadge) srcBadge.textContent = getSafeSourceLabel(q, nowVis);
       if (vizTitleEl) vizTitleEl.textContent = getVizTitleForQuestion(q, idx);
     });
+
+    if (EF && typeof EF.onChanged === 'function') {
+      EF.onChanged(() => {
+        syncFlaggedFilterPill();
+        if (activeTopic === '__flagged__') {
+          const prevScroll = listEl.scrollTop;
+          renderList();
+          listEl.scrollTop = prevScroll;
+        } else {
+          listEl.querySelectorAll('[data-qid]').forEach(rowBtn => {
+            const rid = rowBtn.dataset.qid;
+            const has = EF.has(rid);
+            const oldFlag = rowBtn.querySelector('.exam-list-flag');
+            if (has && !oldFlag) {
+              const span = document.createElement('span');
+              span.className = 'exam-list-flag';
+              span.title = 'Đã đánh dấu lưu ý (Lưu trữ)';
+              span.textContent = '🚩';
+              const lbl = rowBtn.querySelector('.exam-list-label');
+              if (lbl && lbl.nextSibling) rowBtn.insertBefore(span, lbl.nextSibling);
+              else rowBtn.appendChild(span);
+            } else if (!has && oldFlag) {
+              oldFlag.remove();
+            }
+          });
+        }
+        // Keep active question card's flag button & note box in sync after Archive changes
+        const fBtn = $('exam-flag-btn');
+        if (fBtn && activeQId) {
+          const activeFlag = EF.get(activeQId);
+          const nowFlag = !!activeFlag;
+          fBtn.classList.toggle('is-flagged', nowFlag);
+          fBtn.textContent = nowFlag ? '🚩 Đã lưu (Lưu trữ)' : '⚐ Đánh dấu lưu ý';
+          fBtn.title = nowFlag ? 'Gỡ khỏi Kho lưu trữ câu cần lưu ý' : 'Đánh dấu và lưu vào Kho lưu trữ câu cần lưu ý';
+          const noteWrap = $('exam-flag-note-input')?.parentElement;
+          if (!nowFlag && noteWrap) noteWrap.remove();
+          else if (nowFlag && noteWrap && document.activeElement !== $('exam-flag-note-input')) {
+            $('exam-flag-note-input').value = activeFlag.note || '';
+          }
+        }
+      });
+    }
 
     setSel?.addEventListener('change', () => { activeSet = setSel.value; renderList(); renderQuestion(); });
     qtypeSel?.addEventListener('change', () => { activeQType = qtypeSel.value; renderList(); renderQuestion(); });

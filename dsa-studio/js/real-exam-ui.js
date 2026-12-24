@@ -13,7 +13,81 @@
 
   const ACTIVE_KEY = 'hcmut_dsa_sim_real_exam_active_v1';
   const HISTORY_KEY = 'hcmut_dsa_sim_real_exam_history_v1';
+  const FLAGS_KEY = 'hcmut_dsa_sim_flagged_archive_v1';
   const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  /* -------------------- SHARED PERSISTENT FLAG & ARCHIVE STORE -------------------- */
+  const flagListeners = [];
+  function readFlagsMap() {
+    const obj = readJson(FLAGS_KEY, {});
+    return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+  }
+  function writeFlagsMap(map) {
+    writeJson(FLAGS_KEY, map);
+    flagListeners.forEach(fn => { try { fn(map); } catch (_) {} });
+  }
+  const ExamFlags = {
+    STORAGE_KEY: FLAGS_KEY,
+    getAll: () => readFlagsMap(),
+    get: (qid) => readFlagsMap()[qid] || null,
+    has: (qid) => !!readFlagsMap()[qid],
+    count: () => Object.keys(readFlagsMap()).length,
+    toggle(q, origin = 'quiz') {
+      if (!q || !q.id) return false;
+      const map = readFlagsMap();
+      let nowFlagged = false;
+      if (map[q.id]) {
+        delete map[q.id];
+      } else {
+        map[q.id] = {
+          id: q.id,
+          note: '',
+          flaggedAt: new Date().toISOString(),
+          origin,
+          isGeminiMock: q.id.startsWith('m1-') || q.id.startsWith('m2-') || q.examSet === 'gemini_hk261'
+        };
+        nowFlagged = true;
+      }
+      writeFlagsMap(map);
+      return nowFlagged;
+    },
+    addMany(questions, origin = 'exam') {
+      const map = readFlagsMap();
+      let added = 0;
+      (questions || []).forEach(q => {
+        if (!q || !q.id || map[q.id]) return;
+        map[q.id] = {
+          id: q.id,
+          note: '',
+          flaggedAt: new Date().toISOString(),
+          origin,
+          isGeminiMock: q.id.startsWith('m1-') || q.id.startsWith('m2-') || q.examSet === 'gemini_hk261'
+        };
+        added++;
+      });
+      if (added > 0) writeFlagsMap(map);
+      return added;
+    },
+    setNote(qid, note) {
+      const map = readFlagsMap();
+      if (!map[qid]) return;
+      map[qid].note = String(note ?? '');
+      writeFlagsMap(map);
+    },
+    remove(qid) {
+      const map = readFlagsMap();
+      if (!map[qid]) return;
+      delete map[qid];
+      writeFlagsMap(map);
+    },
+    clear() {
+      writeFlagsMap({});
+    },
+    onChanged(fn) {
+      if (typeof fn === 'function') flagListeners.push(fn);
+    }
+  };
+  global.ExamFlags = ExamFlags;
 
   const TOPIC_LABELS = {
     complexity: 'Big-O & Đệ quy',
@@ -182,8 +256,8 @@
     return el;
   }
 
-  function injectLaunchButtons(openFn) {
-    // 1. Prominent button in Tab 2 toolbar
+  function injectLaunchButtons(openFn, openArchiveFn) {
+    // 1. Prominent buttons in Tab 2 toolbar (Real Exam + Archive)
     const scoreBadge = $('exam-score-badge');
     if (scoreBadge && scoreBadge.parentElement && !$('rex-open-tab2-btn')) {
       const btn = document.createElement('button');
@@ -194,6 +268,16 @@
       btn.title = 'Mở phòng thi CBT toàn màn hình (ẩn gợi ý, đồng hồ đếm ngược, nộp bài chấm điểm)';
       btn.addEventListener('click', () => openFn());
       scoreBadge.parentElement.insertBefore(btn, scoreBadge);
+    }
+    if (scoreBadge && scoreBadge.parentElement && !$('rex-open-archive-tab2-btn')) {
+      const abtn = document.createElement('button');
+      abtn.type = 'button';
+      abtn.id = 'rex-open-archive-tab2-btn';
+      abtn.className = 'btn btn-sm rex-archive-launch-btn';
+      abtn.textContent = `🗄 Lưu trữ (${ExamFlags.count()})`;
+      abtn.title = 'Mở Kho lưu trữ các câu đã đánh dấu lưu ý (gồm cả Quiz & Kết quả Thi thật)';
+      abtn.addEventListener('click', () => openArchiveFn());
+      scoreBadge.parentElement.insertBefore(abtn, scoreBadge);
     }
     // 2. Compact shortcut in global header (beside Progress Tree button)
     const ptBtn = $('pt-header-btn');
@@ -218,13 +302,27 @@
     const confirmMsg = $('rex-confirm-msg');
 
     let isOpen = false;
-    let view = 'lobby'; // 'lobby' | 'active' | 'review'
+    let view = 'lobby'; // 'lobby' | 'active' | 'review' | 'archive'
     let session = null; // { paperId, paperName, isGemini, qIds, idx, answers, flags, manualMarks, remainingSec, totalSec, paused, startedAt }
     let reviewResult = null;
-    let reviewFilter = 'all'; // 'all' | 'wrong' | 'blank' | 'flagged'
+    let reviewFilter = 'all'; // 'all' | 'wrong' | 'blank' | 'flagged' | 'archived'
+    let archiveSearch = '';
+    let archiveTopic = 'all';
+    let archiveSource = 'all'; // 'all' | 'official' | 'gemini'
+    let archiveBackView = 'lobby';
     let selectedDuration = 0; // 0 = default paper duration
     let shuffleEnabled = false;
     let timerId = null;
+
+    function syncArchiveCountButtons() {
+      const cnt = ExamFlags.count();
+      const t2 = $('rex-open-archive-tab2-btn');
+      if (t2) t2.textContent = `🗄 Lưu trữ (${cnt})`;
+      const lb = $('rex-lobby-archive-btn');
+      if (lb) lb.textContent = `🗄 Kho lưu trữ (${cnt})`;
+      const rv = $('rex-review-archive-btn');
+      if (rv) rv.textContent = `🗄 Kho lưu trữ (${cnt})`;
+    }
 
     function stopTimer() {
       if (timerId) { clearInterval(timerId); timerId = null; }
@@ -391,8 +489,23 @@
           <span class="text-sm text-secondary">Không tựa đề gợi ý · Không badge chủ đề · Không mô phỏng · Tự nộp khi hết giờ</span>
         </div>
         <div class="rex-top-right">
+          <button type="button" class="btn btn-sm rex-archive-launch-btn" id="rex-lobby-archive-btn">🗄 Kho lưu trữ (${ExamFlags.count()})</button>
           <button type="button" class="btn btn-rose btn-sm" id="rex-close-btn">✕ Thoát</button>
         </div>`;
+
+      const flagCnt = ExamFlags.count();
+      const archiveBannerHtml = flagCnt > 0
+        ? `<div class="rex-archive-banner">
+            <div>
+              <strong>🗄 Kho lưu trữ câu cần lưu ý: ${flagCnt} câu</strong>
+              <div class="text-sm text-secondary">Gồm tất cả câu bạn đã đánh dấu Flag ở Tab Đề thi/Quiz lẫn Kết quả Thi thật.</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm" id="rex-banner-open-archive">Mở Kho lưu trữ</button>
+              <button type="button" class="btn btn-amber btn-sm" id="rex-banner-exam-archive">▶ Thi lại riêng ${flagCnt} câu đã lưu</button>
+            </div>
+          </div>`
+        : '';
 
       const resumeHtml = savedActive && savedActive.paperId
         ? `<div class="rex-resume-banner">
@@ -434,6 +547,7 @@
       body.innerHTML = `
         <div class="rex-lobby-wrap">
           ${resumeHtml}
+          ${archiveBannerHtml}
           <div class="rex-opts-bar">
             <div class="flex flex-wrap items-center gap-2">
               <strong class="text-sm">⏱ Thời gian làm bài:</strong>
@@ -464,6 +578,9 @@
         </div>`;
 
       $('rex-close-btn')?.addEventListener('click', close);
+      $('rex-lobby-archive-btn')?.addEventListener('click', () => { archiveBackView = 'lobby'; renderArchive(); });
+      $('rex-banner-open-archive')?.addEventListener('click', () => { archiveBackView = 'lobby'; renderArchive(); });
+      $('rex-banner-exam-archive')?.addEventListener('click', startArchiveExam);
       $('rex-resume-btn')?.addEventListener('click', () => {
         session = savedActive;
         session.paused = false;
@@ -748,6 +865,7 @@
           ${r.isGemini ? '<span class="badge badge-amber">✨ Do Gemini tạo</span>' : '<span class="badge badge-cyan">📜 Đề HCMUT</span>'}
         </div>
         <div class="rex-top-right">
+          <button type="button" class="btn btn-sm rex-archive-launch-btn" id="rex-review-archive-btn">🗄 Kho lưu trữ (${ExamFlags.count()})</button>
           <button type="button" class="btn btn-sm" id="rex-back-lobby-btn">📋 Chọn đề khác</button>
           <button type="button" class="btn btn-emerald btn-sm" id="rex-retake-btn">🔁 Thi lại đề này</button>
           <button type="button" class="btn btn-rose btn-sm" id="rex-close-review-btn">✕ Thoát</button>
@@ -771,15 +889,22 @@
           </div>`;
       }).join('');
 
+      const archivedInRunCnt = r.items.filter(it => ExamFlags.has(it.q.id)).length;
+      const flaggedDuringCnt = r.items.filter(it => it.flagged).length;
+      const unsavedFlaggedDuring = r.items.filter(it => it.flagged && !ExamFlags.has(it.q.id));
+
       const filteredItems = r.items.filter(it => {
         if (reviewFilter === 'wrong') return it.status === 'wrong';
         if (reviewFilter === 'blank') return it.status === 'blank';
         if (reviewFilter === 'flagged') return it.flagged;
+        if (reviewFilter === 'archived') return ExamFlags.has(it.q.id);
         return true;
       });
 
       const cardsHtml = filteredItems.length ? filteredItems.map(it => {
         const q = it.q;
+        const flagEntry = ExamFlags.get(q.id);
+        const isArchived = !!flagEntry;
         const stBadge = it.status === 'correct'
           ? '<span class="badge badge-emerald">✓ Đúng</span>'
           : (it.status === 'wrong'
@@ -823,8 +948,12 @@
                 ${q.lo ? `<span class="badge badge-cyan">${esc(q.lo)}</span>` : ''}
                 ${r.isGemini ? '<span class="badge badge-amber">✨ Gemini tạo</span>' : ''}
               </div>
-              ${canOpenViz ? `<button type="button" class="btn btn-sm" data-rex-open-viz="${esc(q.id)}">🔬 Xem mô phỏng ở Tab 2</button>` : ''}
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" class="btn btn-sm exam-flag-btn ${isArchived ? 'is-flagged' : ''}" data-rex-archive-toggle="${esc(q.id)}" title="${isArchived ? 'Gỡ khỏi Kho lưu trữ câu cần lưu ý' : 'Đánh dấu và lưu vào Kho lưu trữ câu cần lưu ý'}">${isArchived ? '🚩 Đã lưu (Archive)' : '⚐ Lưu vào Lưu trữ'}</button>
+                ${canOpenViz ? `<button type="button" class="btn btn-sm" data-rex-open-viz="${esc(q.id)}">🔬 Xem mô phỏng ở Tab 2</button>` : ''}
+              </div>
             </div>
+            ${isArchived ? `<div class="exam-flag-note-wrap"><input type="text" class="exam-flag-note-input" data-rex-archive-note="${esc(q.id)}" value="${esc(flagEntry.note || '')}" placeholder="📝 Ghi chú lưu ý cho câu này (tự lưu vào Kho lưu trữ)..."></div>` : ''}
             <h4 class="rex-rev-title">${esc(q.title || '')}</h4>
             <div class="rex-q-prompt" style="margin-bottom:10px">${fmtMd(q.prompt)}</div>
             ${detailHtml}
@@ -866,18 +995,40 @@
             <button type="button" class="btn btn-sm ${reviewFilter === 'all' ? 'btn-primary' : ''}" data-rex-rfilt="all">Tất cả (${r.total})</button>
             <button type="button" class="btn btn-sm ${reviewFilter === 'wrong' ? 'btn-rose' : ''}" data-rex-rfilt="wrong">Chỉ câu sai (${r.wrong})</button>
             <button type="button" class="btn btn-sm ${reviewFilter === 'blank' ? 'btn-amber' : ''}" data-rex-rfilt="blank">Bỏ trống (${r.blank})</button>
-            <button type="button" class="btn btn-sm ${reviewFilter === 'flagged' ? 'btn-amber' : ''}" data-rex-rfilt="flagged">Đã cắm cờ (${r.items.filter(x => x.flagged).length})</button>
+            <button type="button" class="btn btn-sm ${reviewFilter === 'flagged' ? 'btn-amber' : ''}" data-rex-rfilt="flagged">Cắm cờ khi thi (${flaggedDuringCnt})</button>
+            <button type="button" class="btn btn-sm ${reviewFilter === 'archived' ? 'btn-rose' : ''}" data-rex-rfilt="archived">🗄 Đã lưu lưu ý (${archivedInRunCnt})</button>
+            ${unsavedFlaggedDuring.length > 0 ? `<button type="button" class="btn btn-sm btn-emerald" id="rex-bulk-archive-flagged-btn">📥 Lưu tất cả ${unsavedFlaggedDuring.length} câu cắm cờ vào Kho</button>` : ''}
           </div>
 
           <div class="rex-rev-list">${cardsHtml}</div>
         </div>`;
 
+      $('rex-review-archive-btn')?.addEventListener('click', () => { archiveBackView = 'review'; renderArchive(); });
       $('rex-back-lobby-btn')?.addEventListener('click', renderLobby);
       $('rex-retake-btn')?.addEventListener('click', () => {
         const p = getCatalog().find(x => x.id === r.paperId);
         if (p) startExam(p);
       });
       $('rex-close-review-btn')?.addEventListener('click', close);
+      $('rex-bulk-archive-flagged-btn')?.addEventListener('click', () => {
+        ExamFlags.addMany(unsavedFlaggedDuring.map(it => it.q), 'exam');
+        renderReview();
+      });
+      body.querySelectorAll('[data-rex-archive-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qObj = r.items.find(it => it.q.id === btn.dataset.rexArchiveToggle)?.q;
+          if (!qObj) return;
+          const prevScroll = body.scrollTop;
+          ExamFlags.toggle(qObj, 'exam');
+          renderReview();
+          body.scrollTop = prevScroll;
+        });
+      });
+      body.querySelectorAll('[data-rex-archive-note]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          ExamFlags.setNote(inp.dataset.rexArchiveNote, inp.value);
+        });
+      });
       body.querySelectorAll('[data-rex-rfilt]').forEach(btn => {
         btn.addEventListener('click', () => { reviewFilter = btn.dataset.rexRfilt; renderReview(); });
       });
@@ -906,6 +1057,176 @@
           }
         });
       });
+    }
+
+    function startArchiveExam() {
+      const qMap = findQuestionMap();
+      const map = ExamFlags.getAll();
+      const qs = Object.values(map)
+        .sort((a, b) => (b.flaggedAt || '').localeCompare(a.flaggedAt || ''))
+        .map(en => qMap[en.id])
+        .filter(Boolean);
+      if (!qs.length) return;
+      const durMin = selectedDuration > 0 ? selectedDuration : Math.max(15, Math.min(90, qs.length * 2));
+      startExam({
+        id: 'archive_custom',
+        name: `Ôn tập Kho lưu trữ (${qs.length} câu đã đánh dấu)`,
+        isGemini: qs.some(q => q.id.startsWith('m1-') || q.id.startsWith('m2-') || q.examSet === 'gemini_hk261'),
+        durationMin: durMin,
+        questions: qs
+      });
+    }
+
+    function renderArchive() {
+      stopTimer();
+      view = 'archive';
+      const qMap = findQuestionMap();
+      const allEntries = Object.values(ExamFlags.getAll())
+        .sort((a, b) => (b.flaggedAt || '').localeCompare(a.flaggedAt || ''))
+        .map(en => ({ entry: en, q: qMap[en.id] }))
+        .filter(x => !!x.q);
+
+      const kw = archiveSearch.trim().toLowerCase();
+      const filtered = allEntries.filter(({ entry, q }) => {
+        if (archiveTopic !== 'all' && q.topic !== archiveTopic) return false;
+        const isGem = q.id.startsWith('m1-') || q.id.startsWith('m2-') || q.examSet === 'gemini_hk261';
+        if (archiveSource === 'official' && isGem) return false;
+        if (archiveSource === 'gemini' && !isGem) return false;
+        if (kw) {
+          const hay = [q.title || '', q.prompt || '', q.source || '', entry.note || '', TOPIC_LABELS[q.topic] || ''].join(' ').toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      const backLabel = archiveBackView === 'review' && reviewResult ? '◀ Quay lại Kết quả thi' : '◀ Về sảnh Thi thật';
+
+      topbar.innerHTML = `
+        <div class="rex-top-left">
+          <span class="rex-brand-pill" style="border-color:var(--amber);background:var(--amber-dim);color:var(--amber)">🗄 Kho lưu trữ Câu cần lưu ý</span>
+          <span class="badge badge-cyan mono">${allEntries.length} câu đã lưu</span>
+        </div>
+        <div class="rex-top-right">
+          <button type="button" class="btn btn-sm" id="rex-arch-back-btn">${backLabel}</button>
+          ${allEntries.length > 0 ? `<button type="button" class="btn btn-emerald btn-sm" id="rex-arch-exam-btn">🎯 Thi lại bộ Lưu trữ</button>` : ''}
+          ${allEntries.length > 0 ? `<button type="button" class="btn btn-rose btn-sm" id="rex-arch-clear-btn">🗑 Xóa tất cả</button>` : ''}
+          <button type="button" class="btn btn-rose btn-sm" id="rex-arch-close-btn">✕ Thoát</button>
+        </div>`;
+
+      const topicOpts = Object.keys(TOPIC_LABELS).map(k =>
+        `<option value="${k}" ${archiveTopic === k ? 'selected' : ''}>${esc(TOPIC_LABELS[k])}</option>`
+      ).join('');
+
+      const listHtml = filtered.length
+        ? filtered.map(({ entry, q }, i) => {
+            const isGem = q.id.startsWith('m1-') || q.id.startsWith('m2-') || q.examSet === 'gemini_hk261';
+            const dt = entry.flaggedAt ? new Date(entry.flaggedAt).toLocaleDateString('vi-VN') : '';
+            const qt = q.qtype || 'mcq';
+            const canOpenViz = !q.id.startsWith('m1-') && !q.id.startsWith('m2-') && global.AppBridge && global.AppBridge.openExamQuestion;
+            const ansHtml = qt === 'mcq'
+              ? `<div><strong>Đáp án đúng:</strong> <span class="badge badge-emerald">${LETTERS[q.correct] || q.correct + 1}</span> ${fmtMd((q.choices || [])[q.correct] || '')}</div>`
+              : (q.shortAnswer ? `<div><strong>Đáp án chuẩn:</strong> <span class="mono">${esc(q.shortAnswer)}</span></div>` : '');
+            return `
+              <article class="rex-arch-card">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="mono fw-700">#${i + 1}</span>
+                    <span class="badge ${isGem ? 'badge-amber' : 'badge-cyan'}">${isGem ? '✨ Gemini tạo' : '📜 Đề chính thức'}</span>
+                    <span class="badge badge-violet">${esc(TOPIC_LABELS[q.topic] || q.topic)}</span>
+                    <span class="badge" style="background:var(--bg-elevated);border:1px solid var(--border);color:var(--text-secondary)">${entry.origin === 'exam' ? 'Lưu từ Kết quả thi' : 'Lưu từ Quiz Tab 2'}${dt ? ` · ${dt}` : ''}</span>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    ${canOpenViz ? `<button type="button" class="btn btn-sm" data-rex-arch-viz="${esc(q.id)}">🔬 Mở ở Tab 2</button>` : ''}
+                    <button type="button" class="btn btn-rose btn-sm" data-rex-arch-remove="${esc(q.id)}">✕ Gỡ lưu ý</button>
+                  </div>
+                </div>
+                <div class="rex-q-prompt" style="margin-bottom:10px">${fmtMd(q.prompt)}</div>
+                <div class="exam-flag-note-wrap" style="margin-bottom:10px">
+                  <input type="text" class="exam-flag-note-input" data-rex-arch-note="${esc(q.id)}" value="${esc(entry.note || '')}" placeholder="📝 Ghi chú cá nhân (VD: dễ quên bước nối lại T3, nhớ đọc kỹ đề...)...">
+                </div>
+                <details class="rex-arch-details">
+                  <summary>👁 Hiện tựa đề, đáp án &amp; giải thích chi tiết</summary>
+                  <div class="rex-arch-ans-body">
+                    ${q.title ? `<div class="fw-700 mb-2">${esc(q.title)}</div>` : ''}
+                    ${ansHtml}
+                    <div class="mt-2">${fmtMd(q.explanation || '')}</div>
+                  </div>
+                </details>
+              </article>`;
+          }).join('')
+        : `<div class="rex-arch-empty">
+            <div style="font-size:32px;margin-bottom:8px">🗄</div>
+            <strong>${allEntries.length === 0 ? 'Kho lưu trữ hiện đang trống.' : 'Không có câu nào khớp bộ lọc hiện tại.'}</strong>
+            <div class="text-sm text-secondary mt-1">${allEntries.length === 0 ? 'Hãy bấm nút <strong>⚐ Đánh dấu lưu ý</strong> ở Tab 2 (Đề thi & Quiz) hoặc ở màn hình <strong>Kết quả Thi thật</strong> để gom câu cần ôn về đây!' : 'Thử xóa từ khóa tìm kiếm hoặc chọn "Tất cả".'}</div>
+          </div>`;
+
+      body.innerHTML = `
+        <div class="rex-review-wrap">
+          <div class="rex-opts-bar">
+            <input type="text" id="rex-arch-search" class="rex-arch-search" value="${esc(archiveSearch)}" placeholder="🔍 Tìm trong kho lưu trữ (đề bài, ghi chú cá nhân, chủ đề)...">
+            <div class="flex flex-wrap gap-2">
+              <select id="rex-arch-topic">
+                <option value="all">Mọi chuyên đề</option>
+                ${topicOpts}
+              </select>
+              <select id="rex-arch-source">
+                <option value="all" ${archiveSource === 'all' ? 'selected' : ''}>Tất cả nguồn</option>
+                <option value="official" ${archiveSource === 'official' ? 'selected' : ''}>📜 Đề chính thức HCMUT</option>
+                <option value="gemini" ${archiveSource === 'gemini' ? 'selected' : ''}>✨ Do Gemini tạo</option>
+              </select>
+            </div>
+          </div>
+          <div class="rex-rev-list">${listHtml}</div>
+        </div>`;
+
+      $('rex-arch-back-btn')?.addEventListener('click', () => {
+        if (archiveBackView === 'review' && reviewResult) renderReview();
+        else renderLobby();
+      });
+      $('rex-arch-exam-btn')?.addEventListener('click', startArchiveExam);
+      $('rex-arch-clear-btn')?.addEventListener('click', () => {
+        if (!global.confirm || global.confirm(`Bạn có chắc muốn gỡ toàn bộ ${allEntries.length} câu khỏi Kho lưu trữ?`)) {
+          ExamFlags.clear();
+          renderArchive();
+        }
+      });
+      $('rex-arch-close-btn')?.addEventListener('click', close);
+      $('rex-arch-search')?.addEventListener('input', (e) => {
+        archiveSearch = e.target.value || '';
+        const pos = e.target.selectionStart;
+        renderArchive();
+        const s = $('rex-arch-search');
+        if (s) { s.focus(); try { s.setSelectionRange(pos, pos); } catch (_) {} }
+      });
+      $('rex-arch-topic')?.addEventListener('change', (e) => { archiveTopic = e.target.value; renderArchive(); });
+      $('rex-arch-source')?.addEventListener('change', (e) => { archiveSource = e.target.value; renderArchive(); });
+      body.querySelectorAll('[data-rex-arch-note]').forEach(inp => {
+        inp.addEventListener('input', () => { ExamFlags.setNote(inp.dataset.rexArchNote, inp.value); });
+      });
+      body.querySelectorAll('[data-rex-arch-remove]').forEach(btn => {
+        btn.addEventListener('click', () => { ExamFlags.remove(btn.dataset.rexArchRemove); renderArchive(); });
+      });
+      body.querySelectorAll('[data-rex-arch-viz]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.dataset.rexArchViz;
+          close();
+          if (global.AppBridge && global.AppBridge.openExamQuestion) global.AppBridge.openExamQuestion(qid);
+        });
+      });
+    }
+
+    function openArchive() {
+      if (global.AppBridge) {
+        if (global.AppBridge.closeAiDrawer) global.AppBridge.closeAiDrawer();
+        if (global.AppBridge.closeTheoryDrawer) global.AppBridge.closeTheoryDrawer();
+        if (global.AppBridge.closeDsaRefDrawer) global.AppBridge.closeDsaRefDrawer();
+        if (global.AppBridge.closeTeachingStudio) global.AppBridge.closeTeachingStudio();
+      }
+      isOpen = true;
+      archiveBackView = 'lobby';
+      overlay.classList.add('open');
+      document.body.classList.add('rex-open');
+      renderArchive();
     }
 
     function open(paperId) {
@@ -968,10 +1289,12 @@
       }
     });
 
-    injectLaunchButtons(open);
+    injectLaunchButtons(open, openArchive);
+    ExamFlags.onChanged(syncArchiveCountButtons);
     const bindBridge = () => {
       if (global.AppBridge) {
         global.AppBridge.openRealExam = open;
+        global.AppBridge.openExamArchive = openArchive;
         global.AppBridge.closeRealExam = close;
       }
     };
