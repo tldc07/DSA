@@ -730,7 +730,7 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
       contents,
       generationConfig: {
         temperature: 0.55,
-        maxOutputTokens: 2048
+        maxOutputTokens: 8192
       }
     };
 
