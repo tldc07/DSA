@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DSA Visual Studio — Cấu trúc Dữ liệu &amp; Giải thuật (HCMUT CO2003)</title>
-  <link rel="stylesheet" href="css/style.css?v=29">
-  <link rel="stylesheet" href="css/themes.css?v=29">
+  <link rel="stylesheet" href="css/style.css?v=30">
+  <link rel="stylesheet" href="css/themes.css?v=30">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Merriweather:wght@400;700&family=Patrick+Hand&display=swap">
@@ -860,6 +860,7 @@ A B 6</textarea>
       <button class="td-tab-btn active" data-td-tab="theory" role="tab">📚 Hệ thống Lý thuyết</button>
       <button class="td-tab-btn" data-td-tab="formulas" role="tab">📐 Công thức</button>
       <button class="td-tab-btn" data-td-tab="exercises" role="tab">📝 Dạng bài (<span id="td-ex-count">0</span>)</button>
+      <button class="td-tab-btn" data-td-tab="leetcode" role="tab">🔥 LeetCode (<span id="td-lc-count">0</span>)</button>
     </div>
 
     <div class="td-gemini-askbar" id="td-gemini-askbar">
@@ -987,6 +988,7 @@ A B 6</textarea>
         <button type="button" class="btn btn-emerald btn-sm" id="teach-progress-tree-btn" title="Mở Cây Tiến độ Học tập CO2003 (theo dõi tiến độ bài giảng, code, đề thi &amp; mẹo)">🌳 0%</button>
         <button type="button" class="btn btn-amber btn-sm" id="teach-mode-tips-btn" title="Xem các Mẹo đọc nhanh &amp; Sơ đồ minh họa trực quan cho bài học này">💡 Mẹo nhanh</button>
         <button type="button" class="btn btn-primary btn-sm" id="teach-mode-code-btn" title="Mở khu vực Thực hành Code C++/JS &amp; Run Check chấm tự động cho bài học này">💻 Thực hành Code</button>
+        <button type="button" class="btn btn-sm teach-lc-top-btn" id="teach-mode-lc-btn" title="Bài tập LeetCode nâng cao (tùy chọn — theo dõi riêng ở Tiến độ Nâng cao)">🔥 LeetCode</button>
         <button type="button" class="btn btn-emerald btn-sm" id="teach-goto-lab-btn" title="Mở đúng Phòng Lab của bài này để tự nhập dữ liệu thử nghiệm">🔬 Mở Phòng Lab</button>
         <button type="button" class="btn btn-sm" id="teach-goto-exam-btn" title="Luyện câu hỏi đề thi thật cho chuyên đề này">📝 Luyện đề</button>
         <button type="button" class="btn btn-sm" id="teach-fullscreen-btn" title="Phóng rộng toàn màn hình trình duyệt (Fullscreen)">⤢ Toàn màn hình</button>
@@ -1099,6 +1101,22 @@ A B 6</textarea>
       <div class="teach-tips-scroll" id="teach-tips-scroll"></div>
     </div>
 
+    <!-- OPTIONAL ADVANCED LEETCODE PRACTICE WORKSPACE (Strictly separate from CO2003 Essay/Code!) -->
+    <div class="teach-lc-workspace" id="teach-leetcode-workspace" aria-label="Bài tập LeetCode nâng cao (tùy chọn)">
+      <div class="teach-lc-header">
+        <div class="flex flex-wrap items-center gap-2">
+          <strong style="font-size:14px;color:var(--rose)" id="teach-lc-title">🔥 LeetCode Nâng cao (Tùy chọn)</strong>
+          <span class="badge badge-rose" id="teach-lc-count-badge">0 / 0</span>
+          <span class="badge" style="background:var(--bg-surface);border:1px solid var(--border-strong);color:var(--text-secondary)">Chỉ tính vào Tiến độ Nâng cao</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="btn btn-sm" id="teach-lc-back-lesson-btn">◀ Quay lại Bài giảng</button>
+          <button type="button" class="btn btn-sm btn-emerald" id="teach-lc-goto-code-btn">💻 Code CO2003 →</button>
+        </div>
+      </div>
+      <div class="teach-lc-scroll" id="teach-lc-scroll"></div>
+    </div>
+
     <!-- DEDICATED BOTTOM-RIGHT COLLAPSIBLE GEMINI DRAWER INSIDE TEACHING STUDIO -->
     <button type="button" class="teach-ai-fab" id="teach-ai-fab" title="Mở ngăn kéo Gemini ở góc dưới bên phải để hỏi ngay về bài giảng này">
       <span class="ai-fab-dot"></span>
@@ -1156,24 +1174,25 @@ A B 6</textarea>
   </div>
 
   <!-- Scripts in strict 4-layer dependency order (Zero-Build, 100% file:// safe!) -->
-  <script src="js/complexity-linear-engine.js?v=29"></script>
-  <script src="js/sorting-searching-engine.js?v=29"></script>
-  <script src="js/tree-engine.js?v=29"></script>
-  <script src="js/code-runner-engine.js?v=29"></script>
-  <script src="js/heap-graph-engine.js?v=29"></script>
-  <script src="js/visual-renderers.js?v=29"></script>
-  <script src="js/exam-bank.js?v=29"></script>
-  <script src="js/full-exams-data.js?v=29"></script>
-  <script src="js/theory-notes-data.js?v=29"></script>
-  <script src="js/dsa-reference-data.js?v=29"></script>
-  <script src="js/teaching-curriculum-data.js?v=29"></script>
-  <script src="js/coding-exercises-data.js?v=29"></script>
-  <script src="js/exam-coding-tests-data.js?v=29"></script>
-  <script src="js/visual-tips-data.js?v=29"></script>
-  <script src="js/gemini-tutor.js?v=29"></script>
-  <script src="js/extended-labs-ui.js?v=29"></script>
-  <script src="js/teaching-studio-ui.js?v=29"></script>
-  <script src="js/progress-tree-ui.js?v=29"></script>
-  <script src="js/app.js?v=29"></script>
+  <script src="js/complexity-linear-engine.js?v=30"></script>
+  <script src="js/sorting-searching-engine.js?v=30"></script>
+  <script src="js/tree-engine.js?v=30"></script>
+  <script src="js/code-runner-engine.js?v=30"></script>
+  <script src="js/heap-graph-engine.js?v=30"></script>
+  <script src="js/visual-renderers.js?v=30"></script>
+  <script src="js/exam-bank.js?v=30"></script>
+  <script src="js/full-exams-data.js?v=30"></script>
+  <script src="js/theory-notes-data.js?v=30"></script>
+  <script src="js/dsa-reference-data.js?v=30"></script>
+  <script src="js/teaching-curriculum-data.js?v=30"></script>
+  <script src="js/coding-exercises-data.js?v=30"></script>
+  <script src="js/exam-coding-tests-data.js?v=30"></script>
+  <script src="js/visual-tips-data.js?v=30"></script>
+  <script src="js/leetcode-data.js?v=30"></script>
+  <script src="js/gemini-tutor.js?v=30"></script>
+  <script src="js/extended-labs-ui.js?v=30"></script>
+  <script src="js/teaching-studio-ui.js?v=30"></script>
+  <script src="js/progress-tree-ui.js?v=30"></script>
+  <script src="js/app.js?v=30"></script>
 </body>
 </html>

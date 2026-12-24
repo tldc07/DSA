@@ -2672,6 +2672,7 @@
     const titleEl = $('td-header-title');
     const selEl = $('td-section-select');
     const exCountEl = $('td-ex-count');
+    const lcCountEl = $('td-lc-count');
     const barTitleEl = $('theory-bar-title');
     const barStatsEl = $('theory-bar-stats');
     const footerInfoEl = $('td-footer-info');
@@ -2726,12 +2727,18 @@
 
     appBridge.getTheoryDrawerState = () => {
       const { key, sec } = getCurrentSection();
-      const tabMap = { theory: 'Hệ thống Lý thuyết', formulas: 'Công thức', exercises: 'Dạng bài & Ví dụ' };
+      const LC = window.DSALeetCodeData;
+      const tabMap = { theory: 'Hệ thống Lý thuyết', formulas: 'Công thức', exercises: 'Dạng bài & Ví dụ', leetcode: 'LeetCode Nâng cao (Tùy chọn)' };
       let excerpt = '';
       if (isOpen && sec) {
         if (activeTab === 'theory') excerpt = (sec.theory || '').slice(0, 1600);
         else if (activeTab === 'formulas') excerpt = (sec.formulas || '').slice(0, 1600);
-        else {
+        else if (activeTab === 'leetcode' && LC) {
+          const solved = LC.getSolvedSet();
+          excerpt = LC.getByModule(key).map((p, i) =>
+            `${i + 1}. #${p.num} ${p.title} [${p.difficulty}] (${p.bigO}) ${solved.has(p.id) ? '[Đã xong]' : '[Chưa làm]'}`
+          ).join('\n').slice(0, 1600);
+        } else {
           excerpt = (sec.exerciseTypes || []).map((et, i) =>
             `${i + 1}. ${et.name}\n- Phương pháp: ${(et.method || '').slice(0, 220)}\n- Ví dụ: ${(et.example || '').slice(0, 180)}`
           ).join('\n').slice(0, 1800);
@@ -2777,12 +2784,15 @@
       const { key, sec } = getCurrentSection();
       const matchedQs = getMatchingExamQuestions(sec);
       const typesCount = (sec.exerciseTypes || []).length;
+      const LC = window.DSALeetCodeData;
+      const lcStat = LC ? LC.countForModule(key) : { done: 0, total: 0 };
       if (barTitleEl) barTitleEl.textContent = sec.shortLabel;
-      if (barStatsEl) barStatsEl.textContent = `• ${typesCount} dạng bài tập & ví dụ • ${matchedQs.length} câu thực chiến ở Tab Đề thi`;
+      if (barStatsEl) barStatsEl.textContent = `• ${typesCount} dạng bài tập & ví dụ • ${matchedQs.length} câu thực chiến ở Tab Đề thi${lcStat.total ? ` • ${lcStat.done}/${lcStat.total} LeetCode (NC)` : ''}`;
       if (titleEl) titleEl.textContent = '📖 ' + sec.shortLabel;
       if (selEl && selEl.value !== key) selEl.value = key;
       if (exCountEl) exCountEl.textContent = String(typesCount);
-      if (footerInfoEl) footerInfoEl.textContent = `${typesCount} dạng bài chuẩn thi • ${matchedQs.length} câu thực chiến ở Tab 2`;
+      if (lcCountEl) lcCountEl.textContent = lcStat.total ? `${lcStat.done}/${lcStat.total}` : '0';
+      if (footerInfoEl) footerInfoEl.textContent = `${typesCount} dạng bài chuẩn thi • ${matchedQs.length} câu ở Tab 2`;
     }
 
     function renderExerciseTypesHTML(sec) {
@@ -2919,6 +2929,74 @@
       });
     }
 
+    function renderLeetCodeDrawerHTML(modKey, sec) {
+      const LC = window.DSALeetCodeData;
+      if (!LC) return `<div class="text-muted" style="padding:14px;text-align:center">Chưa tải được dữ liệu LeetCode.</div>`;
+      const list = LC.getByModule(modKey);
+      if (!list.length) return `<div class="text-muted" style="padding:14px;text-align:center">Chủ đề này chưa có bài LeetCode gắn kèm.</div>`;
+      const solved = LC.getSolvedSet();
+      const done = list.filter(p => solved.has(p.id)).length;
+      const pct = Math.round((done / list.length) * 100);
+      return `
+        <div class="td-section-heading">
+          <span>🔥 LeetCode Nâng cao (${done}/${list.length})</span>
+          <button type="button" class="btn btn-sm btn-rose" id="td-open-lc-full-btn">⤢ Toàn màn hình</button>
+        </div>
+        <div class="td-lc-note">
+          Tùy chọn luyện thêm — <strong>tách riêng khỏi Tự luận / Code C++ CO2003</strong>. Chỉ tính vào <strong>Thanh Tiến độ Nâng cao</strong> (20%), không ảnh hưởng Thanh Cơ bản!
+          <div class="pt-bar-track" style="height:6px;margin-top:7px"><div class="pt-bar-fill" style="width:${pct}%;background:${pct >= 100 ? 'var(--emerald)' : 'var(--rose)'}"></div></div>
+        </div>
+        <div class="td-lc-list">
+          ${list.map(p => {
+            const isDone = solved.has(p.id);
+            const diffCls = `lc-diff-${(p.difficulty || 'medium').toLowerCase()}`;
+            const url = LC.getUrl(p);
+            return `
+              <article class="td-lc-card ${isDone ? 'is-done' : ''}">
+                <div class="td-lc-head">
+                  <label class="lc-check-wrap" title="Đánh dấu đã hoàn thành #${p.num}">
+                    <input type="checkbox" class="lc-checkbox" data-td-lc-toggle="${esc(p.id)}" ${isDone ? 'checked' : ''}>
+                    <span class="lc-num mono">#${p.num}</span>
+                  </label>
+                  <div class="flex flex-wrap items-center gap-1">
+                    <span class="badge ${diffCls}">${esc(p.difficulty)}</span>
+                    <span class="badge lc-bigo-badge mono">${esc(p.bigO)}</span>
+                  </div>
+                </div>
+                <div class="td-lc-title">
+                  <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="lc-title-link">${esc(p.title)}</a>
+                </div>
+                <div class="lc-tag-row"><span class="lc-tag-pill">🏷 ${esc(p.tag)}</span></div>
+                <div class="td-lc-hint">${esc(p.hint)}</div>
+                <div class="td-lc-actions">
+                  <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-rose">Mở LeetCode ↗</a>
+                  ${appBridge.activeMainTab === 'gemini' ? `<button type="button" class="btn btn-sm btn-primary" data-td-ask-lc="${esc(`Bài LeetCode #${p.num} ${p.title}`)}">✨ Hỏi Gemini</button>` : ''}
+                </div>
+              </article>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function wireLeetCodeDrawerEvents(modKey) {
+      const LC = window.DSALeetCodeData;
+      $('td-open-lc-full-btn')?.addEventListener('click', () => {
+        if (appBridge.openTeachingStudio) {
+          setOpen(false);
+          appBridge.openTeachingStudio(modKey, 0, 'leetcode');
+        }
+      });
+      bodyEl.querySelectorAll('[data-td-lc-toggle]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          if (!LC) return;
+          LC.toggleSolved(chk.dataset.tdLcToggle);
+          appBridge.notifyProgressChanged();
+        });
+      });
+      bodyEl.querySelectorAll('[data-td-ask-lc]').forEach(btn => {
+        btn.addEventListener('click', () => askGeminiAboutTopic(btn.dataset.tdAskLc));
+      });
+    }
+
     function renderDrawerBody(force = false, preserveScroll = false) {
       const { key, sec } = getCurrentSection();
       const curMode = appBridge.activeMainTab === 'gemini' ? 'right' : 'left';
@@ -2939,6 +3017,9 @@
       } else if (activeTab === 'formulas') {
         bodyEl.innerHTML = fmtMd(sec.formulas);
         enhanceHeadingsForGeminiAsk();
+      } else if (activeTab === 'leetcode') {
+        bodyEl.innerHTML = renderLeetCodeDrawerHTML(key, sec);
+        wireLeetCodeDrawerEvents(key);
       } else {
         bodyEl.innerHTML = renderExerciseTypesHTML(sec);
         wireExerciseEvents();
@@ -2976,6 +3057,10 @@
       updateVisibility();
       updateBannerAndHeader();
       if (isOpen) renderDrawerBody(false, true);
+    });
+    appBridge.onProgressChanged.push(() => {
+      updateBannerAndHeader();
+      if (isOpen && activeTab === 'leetcode') renderDrawerBody(true, true);
     });
 
     updateVisibility();

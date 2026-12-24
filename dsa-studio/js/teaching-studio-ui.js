@@ -936,6 +936,7 @@
     const CE = global.DSACodingExercises;
     const CR = global.DSACodeRunner;
     const VT = global.DSAVisualTips;
+    const LC = global.DSALeetCodeData;
     const overlay = $('teach-overlay');
     if (!TC || !overlay) return;
 
@@ -974,9 +975,13 @@
     const stageCodeCta = $('teach-stage-code-cta');
     const modeTipsBtn = $('teach-mode-tips-btn');
     const modeCodeBtn = $('teach-mode-code-btn');
+    const modeLcBtn = $('teach-mode-lc-btn');
     const tipsTitleEl = $('teach-tips-title');
     const tipsCountBadge = $('teach-tips-count-badge');
     const tipsScrollEl = $('teach-tips-scroll');
+    const lcTitleEl = $('teach-lc-title');
+    const lcCountBadge = $('teach-lc-count-badge');
+    const lcScrollEl = $('teach-lc-scroll');
     const simTitleEl = $('teach-sim-title');
     const simStepBadge = $('teach-sim-step-badge');
     const simAltBar = $('teach-alt-bar');
@@ -1010,7 +1015,8 @@
     let isOpen = false;
     let isAiOpen = false;
     let isAiBusy = false;
-    let activeViewMode = 'lesson'; // 'lesson' | 'code' | 'tips'
+    let activeViewMode = 'lesson'; // 'lesson' | 'code' | 'tips' | 'leetcode'
+    let lcFilter = 'all'; // 'all' | 'Easy' | 'Medium' | 'Hard' | 'todo' | 'done'
     let curModIdx = 0;
     let curStepIdx = 0;
     let curCodeProbIdx = 0;
@@ -1083,8 +1089,27 @@
       if (simPlayBtn) simPlayBtn.textContent = '▶ Tự chạy';
     }
 
+    function getModuleLeetCode(modId) {
+      const id = modId || getCurrentMod().id;
+      return LC ? LC.getByModule(id) : [];
+    }
     function buildTeachingContext() {
       const m = getCurrentMod();
+      if (activeViewMode === 'leetcode') {
+        const list = getModuleLeetCode(m.id);
+        const solvedSet = LC ? LC.getSolvedSet() : new Set();
+        const done = list.filter(p => solvedSet.has(p.id)).length;
+        return {
+          badge: `🔥 LeetCode (NC) · ${m.shortTitle} (${done}/${list.length})`,
+          summary:
+            `[PHÒNG GIẢNG DẠY TOÀN MÀN HÌNH — BÀI TẬP LEETCODE NÂNG CAO (TÙY CHỌN)]\n` +
+            `Chủ đề: ${m.title}\n` +
+            `Lưu ý: Mục này tách biệt hoàn toàn với Tự luận/Code CO2003, chỉ tính vào Tiến độ Nâng cao.\n` +
+            `Tiến độ LeetCode chủ đề này: ${done}/${list.length}\n` +
+            `Danh sách bài gắn với chủ đề:\n` +
+            list.map((p, i) => `${i + 1}. #${p.num} ${p.title} [${p.difficulty}] — ${p.tag} (${p.bigO}) ${solvedSet.has(p.id) ? '[ĐÃ XONG]' : '[CHƯA LÀM]'}`).join('\n')
+        };
+      }
       if (activeViewMode === 'tips') {
         const tips = getModuleTips(m.id);
         return {
@@ -1378,6 +1403,9 @@
       const m = getCurrentMod();
       const modStats = countSolvedInMod(m.id);
       const tips = getModuleTips(m.id);
+      const lcList = getModuleLeetCode(m.id);
+      const lcSolvedSet = LC ? LC.getSolvedSet() : new Set();
+      const lcDone = lcList.filter(p => lcSolvedSet.has(p.id)).length;
       if (modeTipsBtn) {
         if (!tips.length) {
           modeTipsBtn.style.display = 'none';
@@ -1402,6 +1430,21 @@
             modeCodeBtn.textContent = `💻 Thực hành Code (${modStats.solved}/${modStats.total}${doneMark})`;
             modeCodeBtn.classList.remove('btn-emerald');
             modeCodeBtn.classList.add('btn-primary');
+          }
+        }
+      }
+      if (modeLcBtn) {
+        if (!lcList.length) {
+          modeLcBtn.style.display = 'none';
+        } else {
+          modeLcBtn.style.display = 'inline-flex';
+          if (activeViewMode === 'leetcode') {
+            modeLcBtn.textContent = '📖 Quay lại Bài giảng';
+            modeLcBtn.classList.add('is-active');
+          } else {
+            const lcMark = lcDone === lcList.length ? ' ✓' : '';
+            modeLcBtn.textContent = `🔥 LeetCode (${lcDone}/${lcList.length}${lcMark})`;
+            modeLcBtn.classList.remove('is-active');
           }
         }
       }
@@ -1431,7 +1474,14 @@
              <span>Thực hành Code (${modStats.solved}/${modStats.total})</span>
            </button>`
         : '';
-      roadmapEl.innerHTML = stagePills + tipsPill + codePill;
+      const lcPill = lcList.length > 0
+        ? `${tips.length || modStats.total > 0 ? '' : '<span class="teach-roadmap-divider" aria-hidden="true"></span>'}
+           <button type="button" class="teach-step-pill lc-pill ${activeViewMode === 'leetcode' ? 'active' : ''}" id="teach-roadmap-lc-pill" title="Bài tập LeetCode nâng cao (tùy chọn — tách riêng khỏi Code CO2003)">
+             <span class="teach-step-num">${lcDone === lcList.length ? '✓' : '🔥'}</span>
+             <span>LeetCode (${lcDone}/${lcList.length})</span>
+           </button>`
+        : '';
+      roadmapEl.innerHTML = stagePills + tipsPill + codePill + lcPill;
       roadmapEl.querySelectorAll('[data-teach-step]').forEach(btn => {
         btn.addEventListener('click', () => {
           if (activeViewMode === 'code') saveCurrentDraft();
@@ -1445,6 +1495,134 @@
       $('teach-roadmap-code-pill')?.addEventListener('click', () => {
         setViewMode('code');
       });
+      $('teach-roadmap-lc-pill')?.addEventListener('click', () => {
+        setViewMode('leetcode');
+      });
+    }
+
+    function renderLeetCodeWorkspace(preserveScroll = false) {
+      const m = getCurrentMod();
+      const list = getModuleLeetCode(m.id);
+      const solvedSet = LC ? LC.getSolvedSet() : new Set();
+      const done = list.filter(p => solvedSet.has(p.id)).length;
+      const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+
+      if (moduleSel && moduleSel.value !== m.id) moduleSel.value = m.id;
+      renderRoadmapBar();
+
+      if (lcTitleEl) lcTitleEl.textContent = `🔥 LeetCode Nâng cao (Tùy chọn) — ${m.title}`;
+      if (lcCountBadge) lcCountBadge.textContent = `${done} / ${list.length} bài (${pct}%)`;
+      if (!lcScrollEl) return;
+
+      const prevScroll = preserveScroll ? lcScrollEl.scrollTop : 0;
+
+      if (!list.length) {
+        lcScrollEl.innerHTML = `<div class="callout">Chuyên đề này hiện chưa có bài LeetCode nâng cao gắn kèm.</div>`;
+        syncAiContextBar();
+        return;
+      }
+
+      const diffCounts = { Easy: 0, Medium: 0, Hard: 0 };
+      list.forEach(p => { if (diffCounts[p.difficulty] !== undefined) diffCounts[p.difficulty]++; });
+
+      const filtered = list.filter(p => {
+        if (lcFilter === 'all') return true;
+        if (lcFilter === 'done') return solvedSet.has(p.id);
+        if (lcFilter === 'todo') return !solvedSet.has(p.id);
+        return p.difficulty === lcFilter;
+      });
+
+      const filters = [
+        { id: 'all', label: `Tất cả (${list.length})` },
+        { id: 'todo', label: `Chưa làm (${list.length - done})` },
+        { id: 'done', label: `Đã xong (${done})` },
+        { id: 'Easy', label: `Easy (${diffCounts.Easy})` },
+        { id: 'Medium', label: `Medium (${diffCounts.Medium})` },
+        { id: 'Hard', label: `Hard (${diffCounts.Hard})` }
+      ];
+
+      const filterBar = `
+        <div class="teach-lc-filter-bar" role="group" aria-label="Lọc bài LeetCode">
+          ${filters.map(f => `<button type="button" class="btn btn-sm ${lcFilter === f.id ? 'btn-rose' : ''}" data-teach-lc-filter="${f.id}">${esc(f.label)}</button>`).join('')}
+        </div>`;
+
+      const progressBanner = `
+        <div class="teach-lc-banner">
+          <div class="teach-lc-banner-top">
+            <div>
+              <strong>🎯 Lộ trình luyện thêm nâng cao (tách riêng khỏi Tự luận / Code CO2003)</strong>
+              <div class="text-muted text-sm" style="margin-top:2px">Hoàn thành bài ở đây <strong>không ảnh hưởng Thanh Tiến độ Cơ bản</strong> thi cuối kỳ — chỉ cộng <strong>20% vào Thanh Tiến độ Nâng cao</strong>. Tự tích dấu khi bạn đã AC trên LeetCode!</div>
+            </div>
+            <div class="teach-lc-banner-stat mono">${done}/${list.length} (${pct}%)</div>
+          </div>
+          <div class="pt-bar-track" style="height:8px;margin-top:8px"><div class="pt-bar-fill" style="width:${pct}%;background:${pct >= 100 ? 'var(--emerald)' : 'var(--rose)'}"></div></div>
+        </div>`;
+
+      const cardsHtml = filtered.length
+        ? `<div class="teach-lc-grid">${filtered.map(p => {
+            const isDone = solvedSet.has(p.id);
+            const diffCls = `lc-diff-${(p.difficulty || 'medium').toLowerCase()}`;
+            const url = LC ? LC.getUrl(p) : '#';
+            return `
+              <article class="teach-lc-card ${isDone ? 'is-done' : ''}" data-teach-lc-card="${esc(p.id)}">
+                <div class="teach-lc-card-head">
+                  <label class="lc-check-wrap" title="Đánh dấu đã hoàn thành bài LeetCode #${p.num}">
+                    <input type="checkbox" class="lc-checkbox" data-teach-lc-toggle="${esc(p.id)}" ${isDone ? 'checked' : ''}>
+                    <span class="lc-check-label">${isDone ? 'Đã xong' : 'Đánh dấu AC'}</span>
+                  </label>
+                  <div class="flex flex-wrap items-center gap-1">
+                    <span class="badge ${diffCls}">${esc(p.difficulty)}</span>
+                    <span class="badge lc-bigo-badge mono">${esc(p.bigO)}</span>
+                  </div>
+                </div>
+                <div class="teach-lc-card-title">
+                  <span class="lc-num mono">#${p.num}</span>
+                  <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="lc-title-link">${esc(p.title)}</a>
+                </div>
+                <div class="lc-tag-row"><span class="lc-tag-pill">🏷 ${esc(p.tag)}</span></div>
+                <div class="lc-hint-box"><strong>Liên hệ CO2003:</strong> ${esc(p.hint)}</div>
+                <div class="teach-lc-card-actions">
+                  <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-rose">Mở LeetCode ↗</a>
+                  <button type="button" class="btn btn-sm" data-teach-lc-ask-ai="${esc(p.id)}">✨ Hỏi Gemini gợi ý</button>
+                </div>
+              </article>`;
+          }).join('')}</div>`
+        : `<div class="callout">Không có bài LeetCode nào khớp bộ lọc hiện tại.</div>`;
+
+      lcScrollEl.innerHTML = progressBanner + filterBar + cardsHtml;
+
+      lcScrollEl.querySelectorAll('[data-teach-lc-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          lcFilter = btn.dataset.teachLcFilter;
+          renderLeetCodeWorkspace(false);
+        });
+      });
+
+      lcScrollEl.querySelectorAll('[data-teach-lc-toggle]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          if (!LC) return;
+          LC.toggleSolved(chk.dataset.teachLcToggle);
+          if (global.AppBridge && global.AppBridge.notifyProgressChanged) {
+            global.AppBridge.notifyProgressChanged();
+          } else {
+            renderLeetCodeWorkspace(true);
+          }
+        });
+      });
+
+      lcScrollEl.querySelectorAll('[data-teach-lc-ask-ai]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prob = list.find(x => x.id === btn.dataset.teachLcAskAi);
+          setAiOpen(true);
+          if (aiInputEl && prob) {
+            aiInputEl.value = `Gợi ý từng bước (chưa lộ code full ngay) cho bài LeetCode #${prob.num} "${prob.title}" [${prob.difficulty}] liên hệ với chủ đề "${m.shortTitle}" (mục tiêu ${prob.bigO})!`;
+            aiInputEl.focus();
+          }
+        });
+      });
+
+      lcScrollEl.scrollTop = prevScroll;
+      syncAiContextBar();
     }
 
     function renderTipsWorkspace(focusTipId) {
@@ -1806,18 +1984,28 @@
         stopPlay();
         activeViewMode = 'code';
         overlay.classList.remove('tips-mode');
+        overlay.classList.remove('leetcode-mode');
         overlay.classList.add('code-mode');
         renderCodingWorkspace();
       } else if (mode === 'tips') {
         stopPlay();
         activeViewMode = 'tips';
         overlay.classList.remove('code-mode');
+        overlay.classList.remove('leetcode-mode');
         overlay.classList.add('tips-mode');
         renderTipsWorkspace(focusTipId);
+      } else if (mode === 'leetcode') {
+        stopPlay();
+        activeViewMode = 'leetcode';
+        overlay.classList.remove('code-mode');
+        overlay.classList.remove('tips-mode');
+        overlay.classList.add('leetcode-mode');
+        renderLeetCodeWorkspace(false);
       } else {
         activeViewMode = 'lesson';
         overlay.classList.remove('code-mode');
         overlay.classList.remove('tips-mode');
+        overlay.classList.remove('leetcode-mode');
         renderLesson();
       }
     }
@@ -1847,7 +2035,8 @@
       isOpen = true;
       overlay.classList.add('open');
       document.body.classList.add('teach-open');
-      setViewMode(startMode === 'code' ? 'code' : (startMode === 'tips' ? 'tips' : 'lesson'));
+      const resolvedMode = (startMode === 'code' || startMode === 'tips' || startMode === 'leetcode') ? startMode : 'lesson';
+      setViewMode(resolvedMode);
       syncAiKeyStatus();
     }
 
@@ -1937,6 +2126,12 @@
 
     function buildOfflineTeachingDemo(userMsg) {
       const m = getCurrentMod();
+      if (activeViewMode === 'leetcode') {
+        const list = getModuleLeetCode(m.id);
+        return `**[Chế độ Demo — Gợi ý LeetCode nâng cao cho ${m.shortTitle}]**\n\n` +
+          list.map((p, i) => `${i + 1}. **#${p.num} ${p.title}** (${p.difficulty} · \`${p.bigO}\`): ${p.hint}`).join('\n') +
+          `\n\n*(Dán Gemini API Key ở nút **🔑 Cài Key** phía trên để AI gợi ý từng bước không lộ code & review độ phức tạp giúp bạn!)*`;
+      }
       if (activeViewMode === 'tips') {
         const tips = getModuleTips(m.id);
         return `**[Chế độ Demo — Mẹo học & đọc nhanh cho ${m.shortTitle}]**\n\n` +
@@ -2040,14 +2235,25 @@
         curModIdx = idx;
         curStepIdx = 0;
         curCodeProbIdx = 0;
+        lcFilter = 'all';
         lastRunResult = null;
         if (activeViewMode === 'code') renderCodingWorkspace();
         else if (activeViewMode === 'tips') renderTipsWorkspace();
+        else if (activeViewMode === 'leetcode') renderLeetCodeWorkspace(false);
         else renderLesson();
       }
     });
     modeTipsBtn?.addEventListener('click', () => {
       setViewMode(activeViewMode === 'tips' ? 'lesson' : 'tips');
+    });
+    modeLcBtn?.addEventListener('click', () => {
+      setViewMode(activeViewMode === 'leetcode' ? 'lesson' : 'leetcode');
+    });
+    $('teach-lc-back-lesson-btn')?.addEventListener('click', () => {
+      setViewMode('lesson');
+    });
+    $('teach-lc-goto-code-btn')?.addEventListener('click', () => {
+      setViewMode('code');
     });
     $('teach-tips-back-lesson-btn')?.addEventListener('click', () => {
       setViewMode('lesson');
@@ -2299,6 +2505,13 @@
           }
         });
       }
+      if (Array.isArray(global.AppBridge.onProgressChanged)) {
+        global.AppBridge.onProgressChanged.push(() => {
+          if (!isOpen) return;
+          if (activeViewMode === 'leetcode') renderLeetCodeWorkspace(true);
+          else renderRoadmapBar();
+        });
+      }
       if (Array.isArray(global.AppBridge.onProgressReset)) {
         global.AppBridge.onProgressReset.push(() => {
           visitedStages.clear();
@@ -2307,6 +2520,7 @@
           if (isOpen) {
             if (activeViewMode === 'code') renderCodingWorkspace();
             else if (activeViewMode === 'tips') renderTipsWorkspace();
+            else if (activeViewMode === 'leetcode') renderLeetCodeWorkspace(false);
             else renderLesson();
           }
         });
