@@ -366,114 +366,170 @@
       });
     }
 
-    function rebalance(node, rotLog) {
+    function rebalance(node, rotLog, wrapRoot) {
       fixNode(node);
       const b = bfOf(node);
+      const snapFull = (curSub) => {
+        const full = wrapRoot ? wrapRoot(curSub) : curSub;
+        const c = cloneTree(full);
+        if (c) updateHeightsAndBF(c);
+        return c;
+      };
       if (b > 1) {
-        if (bfOf(node.left) >= 0) {
+        const childBF = bfOf(node.left);
+        if (childBF >= 0) {
           rotCounts.LL++;
-          rotLog.push({ type: 'LL', pivot: node.key, desc: `Mất cân bằng **LL** tại \`${node.key}\` (BF=+2, BF trái=${bfOf(node.left)}) ⇒ **Xoay đơn Phải** tại \`${node.key}\`.` });
-          return rotRight(node);
+          const before = snapFull(node);
+          const nextNode = rotRight(node);
+          const after = snapFull(nextNode);
+          rotLog.push({ type: 'LL', pivot: node.key, before, after, desc: `Mất cân bằng **LL** tại \`${node.key}\` (BF=+2, BF trái=${childBF}) ⇒ **Xoay đơn Phải** tại \`${node.key}\`.` });
+          return nextNode;
         } else {
           rotCounts.LR++;
           const childK = node.left.key;
-          rotLog.push({ type: 'LR', pivot: node.key, desc: `Mất cân bằng **LR** (Right-of-Left) tại \`${node.key}\` (BF=+2, BF trái=−1) ⇒ **Xoay kép LR**: Xoay Trái tại \`${childK}\`, rồi Xoay Phải tại \`${node.key}\`.` });
+          const before = snapFull(node);
           node.left = rotLeft(node.left);
-          return rotRight(node);
+          const mid = snapFull(node);
+          const nextNode = rotRight(node);
+          const after = snapFull(nextNode);
+          rotLog.push({ type: 'LR', pivot: node.key, childK, before, mid, after, desc: `Mất cân bằng **LR** (Right-of-Left) tại \`${node.key}\` (BF=+2, BF trái=−1) ⇒ **Xoay kép LR**: ① Xoay Trái tại \`${childK}\` (duỗi thành LL), ② Xoay Phải tại \`${node.key}\`.` });
+          return nextNode;
         }
       }
       if (b < -1) {
-        if (bfOf(node.right) <= 0) {
+        const childBF = bfOf(node.right);
+        if (childBF <= 0) {
           rotCounts.RR++;
-          rotLog.push({ type: 'RR', pivot: node.key, desc: `Mất cân bằng **RR** tại \`${node.key}\` (BF=−2, BF phải=${bfOf(node.right)}) ⇒ **Xoay đơn Trái** tại \`${node.key}\`.` });
-          return rotLeft(node);
+          const before = snapFull(node);
+          const nextNode = rotLeft(node);
+          const after = snapFull(nextNode);
+          rotLog.push({ type: 'RR', pivot: node.key, before, after, desc: `Mất cân bằng **RR** tại \`${node.key}\` (BF=−2, BF phải=${childBF}) ⇒ **Xoay đơn Trái** tại \`${node.key}\`.` });
+          return nextNode;
         } else {
           rotCounts.RL++;
           const childK = node.right.key;
-          rotLog.push({ type: 'RL', pivot: node.key, desc: `Mất cân bằng **RL** (Left-of-Right) tại \`${node.key}\` (BF=−2, BF phải=+1) ⇒ **Xoay kép RL**: Xoay Phải tại \`${childK}\`, rồi Xoay Trái tại \`${node.key}\`.` });
+          const before = snapFull(node);
           node.right = rotRight(node.right);
-          return rotLeft(node);
+          const mid = snapFull(node);
+          const nextNode = rotLeft(node);
+          const after = snapFull(nextNode);
+          rotLog.push({ type: 'RL', pivot: node.key, childK, before, mid, after, desc: `Mất cân bằng **RL** (Left-of-Right) tại \`${node.key}\` (BF=−2, BF phải=+1) ⇒ **Xoay kép RL**: ① Xoay Phải tại \`${childK}\` (duỗi thành RR), ② Xoay Trái tại \`${node.key}\`.` });
+          return nextNode;
         }
       }
       return node;
     }
 
-    function avlInsert(node, key, rotLog) {
+    function avlInsert(node, key, rotLog, wrapRoot) {
       if (!node) return { key, left: null, right: null, height: 1, bf: 0 };
       const c = compareKeys(key, node.key);
-      if (c < 0) node.left = avlInsert(node.left, key, rotLog);
-      else if (c > 0) node.right = avlInsert(node.right, key, rotLog);
-      else return node; // no duplicates
-      return rebalance(node, rotLog);
+      if (c < 0) node.left = avlInsert(node.left, key, rotLog, (s) => { node.left = s; return wrapRoot(node); });
+      else if (c > 0) node.right = avlInsert(node.right, key, rotLog, (s) => { node.right = s; return wrapRoot(node); });
+      else return node;
+      return rebalance(node, rotLog, wrapRoot);
     }
 
-    function avlDelete(node, key, rotLog, meta) {
+    function avlDelete(node, key, rotLog, meta, wrapRoot) {
       if (!node) return null;
       const c = compareKeys(key, node.key);
-      if (c < 0) node.left = avlDelete(node.left, key, rotLog, meta);
-      else if (c > 0) node.right = avlDelete(node.right, key, rotLog, meta);
+      if (c < 0) node.left = avlDelete(node.left, key, rotLog, meta, (s) => { node.left = s; return wrapRoot(node); });
+      else if (c > 0) node.right = avlDelete(node.right, key, rotLog, meta, (s) => { node.right = s; return wrapRoot(node); });
       else {
         meta.found = true;
         if (!node.left || !node.right) {
           return node.left || node.right;
         }
-        // HCMUT standard: Max of Left Subtree (Predecessor)
         let pred = node.left;
         while (pred.right) pred = pred.right;
         meta.replacedBy = pred.key;
         node.key = pred.key;
-        node.left = avlDelete(node.left, pred.key, rotLog, { found: false });
+        node.left = avlDelete(node.left, pred.key, rotLog, { found: false }, (s) => { node.left = s; return wrapRoot(node); });
       }
-      return rebalance(node, rotLog);
+      return rebalance(node, rotLog, wrapRoot);
+    }
+
+    function pushRotationSteps(opLabel, rotLog, baseDesc) {
+      rotLog.forEach((r, idx) => {
+        if (idx === 0) {
+          steps.push({
+            op: `${opLabel} (Lệch ${r.type}!)`,
+            tree: r.before,
+            highlight: [r.pivot],
+            rotation: null,
+            badge: `|BF| = 2 tại ${r.pivot}`,
+            tone: 'warn',
+            desc: `${baseDesc} Cây **bị mất cân bằng \`${r.type}\`** tại nút **\`${r.pivot}\`** (\`|BF| = 2\`) — bấm **Sau ▶** để xem phép xoay!`
+          });
+        }
+        if (r.mid) {
+          steps.push({
+            op: `① Duỗi ${r.type} tại ${r.childK}`,
+            tree: r.mid,
+            highlight: [r.pivot, r.childK],
+            rotation: r.type,
+            badge: `${r.type} ①/2`,
+            tone: 'warn',
+            desc: `**Bước ① của xoay kép \`${r.type}\`:** Xoay ${r.type === 'LR' ? 'Trái' : 'Phải'} tại con **\`${r.childK}\`** để duỗi thẳng góc gấp khúc thành dạng **\`${r.type === 'LR' ? 'LL' : 'RR'}\`**.`
+          });
+        }
+        const hasMore = idx + 1 < rotLog.length;
+        steps.push({
+          op: r.mid ? `② Xoay ${r.type} tại ${r.pivot}` : `Xoay ${r.type} tại ${r.pivot}`,
+          tree: r.after,
+          highlight: [r.pivot, ...(hasMore ? [rotLog[idx + 1].pivot] : [])],
+          rotation: r.type,
+          badge: hasMore ? `${r.type} → còn lệch!` : `${r.type} ✓`,
+          tone: hasMore ? 'warn' : 'ok',
+          desc: `${r.desc}${hasMore ? ` **Chú ý Cascade:** Nút tổ tiên **\`${rotLog[idx + 1].pivot}\`** phía trên vẫn bị mất cân bằng (\`|BF| = 2\`) → phải xoay tiếp!` : ' Cây đã cân bằng hoàn toàn (`|BF| ≤ 1`).'}`
+        });
+      });
     }
 
     // If initial tree itself is unbalanced (like Quiz AVL "Re-balance at the root") and ops are empty, rebalance root!
     const ops = parseOpsSequence(opsStr, extraDelStr);
     if (ops.length === 0 && root && !analyzeBinaryTree(root).isAVL) {
       const rotLog = [];
-      root = rebalance(root, rotLog);
+      root = rebalance(root, rotLog, (s) => s);
       updateHeightsAndBF(root);
-      steps.push({
-        op: 'REBALANCE',
-        tree: cloneTree(root),
-        highlight: rotLog.map(r => r.pivot),
-        rotation: rotLog[0]?.type || null,
-        badge: rotLog.map(r => r.type).join('+') || 'Cân bằng',
-        tone: 'warn',
-        desc: rotLog.map(r => r.desc).join(' ')
-      });
+      pushRotationSteps('REBALANCE', rotLog, 'Cây ban đầu chưa cân bằng.');
     }
 
     for (const op of ops) {
       const rotLog = [];
       if (op.type === 'insert') {
-        root = avlInsert(root, op.key, rotLog);
+        root = avlInsert(root, op.key, rotLog, (s) => s);
         updateHeightsAndBF(root);
-        const rotDesc = rotLog.length ? ' ' + rotLog.map(r => r.desc).join(' ') : ' Cây vẫn cân bằng (không cần xoay).';
-        steps.push({
-          op: `INSERT ${op.key}`,
-          tree: cloneTree(root),
-          highlight: [op.key, ...rotLog.map(r => r.pivot)],
-          rotation: rotLog.map(r => r.type).join('+') || null,
-          badge: rotLog.length ? `+${op.key} [${rotLog.map(r => r.type).join('+')}]` : `+ ${op.key}`,
-          tone: rotLog.length ? 'warn' : '',
-          desc: `Chèn \`${op.key}\` vào cây AVL.${rotDesc}`
-        });
+        if (rotLog.length) {
+          pushRotationSteps(`INSERT ${op.key}`, rotLog, `Sau khi chèn \`${op.key}\`:`);
+        } else {
+          steps.push({
+            op: `INSERT ${op.key}`,
+            tree: cloneTree(root),
+            highlight: [op.key],
+            rotation: null,
+            badge: `+ ${op.key}`,
+            tone: '',
+            desc: `Chèn \`${op.key}\` vào cây AVL. Cây vẫn cân bằng (không cần xoay).`
+          });
+        }
       } else if (op.type === 'delete') {
         const meta = { found: false, replacedBy: null };
-        root = avlDelete(root, op.key, rotLog, meta);
+        root = avlDelete(root, op.key, rotLog, meta, (s) => s);
         if (root) updateHeightsAndBF(root);
         const repMsg = meta.replacedBy !== null ? ` (thay bằng Max cây con trái = \`${meta.replacedBy}\`)` : '';
-        const rotDesc = rotLog.length ? ' ' + rotLog.map(r => r.desc).join(' ') : ' Cây vẫn cân bằng sau khi xóa.';
-        steps.push({
-          op: `DELETE ${op.key}`,
-          tree: cloneTree(root),
-          highlight: meta.replacedBy !== null ? [meta.replacedBy] : [],
-          rotation: rotLog.map(r => r.type).join('+') || null,
-          badge: rotLog.length ? `−${op.key} [${rotLog.map(r => r.type).join('+')}]` : `− ${op.key}`,
-          tone: rotLog.length ? 'warn' : '',
-          desc: meta.found ? `Xóa \`${op.key}\`${repMsg}.${rotDesc}` : `Không tìm thấy \`${op.key}\` trong cây.`
-        });
+        if (rotLog.length && meta.found) {
+          pushRotationSteps(`DELETE ${op.key}`, rotLog, `Sau khi xóa \`${op.key}\`${repMsg}:`);
+        } else {
+          steps.push({
+            op: `DELETE ${op.key}`,
+            tree: cloneTree(root),
+            highlight: meta.replacedBy !== null ? [meta.replacedBy] : [],
+            rotation: null,
+            badge: `− ${op.key}`,
+            tone: '',
+            desc: meta.found ? `Xóa \`${op.key}\`${repMsg}. Cây vẫn cân bằng sau khi xóa.` : `Không tìm thấy \`${op.key}\` trong cây.`
+          });
+        }
       }
     }
 
@@ -1324,6 +1380,130 @@
     return { root, info, target, found, comparisons: cmp, codeLines, steps };
   }
 
+  /* ==================== STEP-BY-STEP BST DELETE TRACE (MAX-LEFT PREDECESSOR) ==================== */
+  function simulateBSTDeleteTrace(initRaw, targetRaw) {
+    let root = null;
+    const vals = parseTokens(initRaw).map(x => (!Number.isNaN(Number(x)) ? Number(x) : x));
+    for (const v of vals) root = bstInsertRaw(root, v);
+    if (root) updateHeightsAndBF(root);
+    const target = !Number.isNaN(Number(targetRaw)) ? Number(targetRaw) : targetRaw;
+    const codeLines = [
+      'if (key < cur->key) cur = cur->left;',
+      'else if (key > cur->key) cur = cur->right;',
+      'else if (cur->left && cur->right) {',
+      '  Node* pred = cur->left;        // ① 1 bước TRÁI',
+      '  while (pred->right) pred = pred->right; // ② Hết PHẢI',
+      '  cur->key = pred->key;          // ③ Chép lên thay',
+      '  cur->left = delNode(cur->left, pred->key); // ④ Gỡ lá cũ',
+      '}'
+    ];
+    const steps = [{
+      op: `Cây ban đầu (xóa ${target})`,
+      badge: 'INIT',
+      tree: cloneTree(root),
+      active: [],
+      visited: [],
+      codeLine: 0,
+      desc: `Cây BST đã dựng sẵn gồm **${vals.length}** nút. Bấm **Sau ▶** để truy vết từng bước con trỏ tìm & xóa nút **\`${target}\`**!`
+    }];
+    let cur = root;
+    const searchPath = [];
+    while (cur && compareKeys(cur.key, target) !== 0) {
+      searchPath.push(cur.key);
+      const goLeft = compareKeys(target, cur.key) < 0;
+      steps.push({
+        op: `So sánh ${target} vs ${cur.key}`,
+        badge: goLeft ? 'Rẽ TRÁI' : 'Rẽ PHẢI',
+        tree: cloneTree(root),
+        active: [cur.key],
+        visited: [...searchPath],
+        codeLine: goLeft ? 0 : 1,
+        desc: `\`${target} ${goLeft ? '<' : '>'} ${cur.key}\` → đi sang con **${goLeft ? 'TRÁI' : 'PHẢI'}**.`
+      });
+      cur = goLeft ? cur.left : cur.right;
+    }
+    if (cur && cur.left && cur.right) {
+      searchPath.push(cur.key);
+      steps.push({
+        op: `Gặp ${cur.key} (Đủ 2 con!)`,
+        badge: '2 CON',
+        tone: 'warn',
+        tree: cloneTree(root),
+        active: [cur.key],
+        visited: [...searchPath],
+        codeLine: 2,
+        desc: `Tìm thấy nút **\`${cur.key}\`** có đủ cả 2 con trái (\`${cur.left.key}\`) và phải (\`${cur.right.key}\`) ⇒ chuẩn HCMUT: tìm **Max-Left Predecessor**!`
+      });
+      let pred = cur.left;
+      const predPath = [cur.key, pred.key];
+      steps.push({
+        op: `① 1 bước TRÁI → ${pred.key}`,
+        badge: 'TRÁI',
+        tree: cloneTree(root),
+        active: [pred.key],
+        visited: [...predPath],
+        codeLine: 3,
+        desc: `\`Node* pred = cur->left;\` — bước đúng **1 nhịp sang TRÁI** tới **\`${pred.key}\`**.`
+      });
+      while (pred.right) {
+        pred = pred.right;
+        predPath.push(pred.key);
+        steps.push({
+          op: `② Hết PHẢI → ${pred.key}`,
+          badge: 'PHẢI',
+          tree: cloneTree(root),
+          active: [pred.key],
+          visited: [...predPath],
+          codeLine: 4,
+          desc: `Vẫn còn con phải → tiếp tục trượt \`pred = pred->right\` tới **\`${pred.key}\`**.${!pred.right ? ' **`pred->right == NULL` ⇒ CHỐT!**' : ''}`
+        });
+      }
+      const predVal = pred.key;
+      const copiedTree = cloneTree(root);
+      (function setTargetKey(u) {
+        if (!u) return;
+        if (compareKeys(u.key, target) === 0) { u.key = predVal; return; }
+        setTargetKey(u.left); setTargetKey(u.right);
+      })(copiedTree);
+      steps.push({
+        op: `③ Chép ${predVal} thay lên ${target}`,
+        badge: `COPY ${predVal}`,
+        tone: 'warn',
+        tree: copiedTree,
+        active: [predVal],
+        visited: [predVal],
+        codeLine: 5,
+        desc: `Thực hiện \`cur->key = pred->key;\` — ghi đè **\`${predVal}\`** lên vị trí nút \`${target}\` cũ (tạm thời xuất hiện 2 nút \`${predVal}\`).`
+      });
+      const finalRes = bstDeleteRaw(cloneTree(root), target, 'pred');
+      if (finalRes.node) updateHeightsAndBF(finalRes.node);
+      steps.push({
+        op: `④ Gỡ nút ${predVal} cũ (xong!)`,
+        badge: 'DONE ✓',
+        tone: 'ok',
+        tree: finalRes.node,
+        active: [predVal],
+        visited: [predVal],
+        codeLine: 6,
+        desc: `Xóa nút \`${predVal}\` cũ (chắc chắn chỉ có 0 hoặc 1 con trái nên xóa cực gọn!). **Bất biến BST bảo toàn 100%!**`
+      });
+    } else if (cur) {
+      const finalRes = bstDeleteRaw(cloneTree(root), target, 'pred');
+      if (finalRes.node) updateHeightsAndBF(finalRes.node);
+      steps.push({
+        op: `Xóa ${target}`,
+        badge: 'DONE ✓',
+        tone: 'ok',
+        tree: finalRes.node,
+        active: [],
+        visited: [],
+        codeLine: 2,
+        desc: finalRes.note
+      });
+    }
+    return { target, codeLines, steps };
+  }
+
   global.DSATreeEngine = {
     parseTokens,
     compareKeys,
@@ -1334,6 +1514,7 @@
     reconstructBSTFromPost,
     buildBSTFromPreOrder,
     simulateBST,
+    simulateBSTDeleteTrace,
     simulateAVL,
     simulateSplay,
     simulateBTree,

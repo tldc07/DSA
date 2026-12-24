@@ -97,12 +97,55 @@
     }
     const list = st.list || [];
     const hl = new Set(st.hl || []);
-    return `
-      <div class="ll-row">
-        <span class="badge badge-cyan">HEAD</span><span>→</span>
-        ${list.map((v, i) => `<span class="ll-node ${hl.has(i) ? 'hl' : ''}"><span class="ll-data">${esc(v)}</span><span class="ll-ptr">next</span></span><span class="ll-arrow">→</span>`).join('')}
-        <span class="badge">NULL</span>
-      </div>`;
+    const ptrs = st.ptrs || {};
+    const revEnd = typeof st.reversedEnd === 'number' ? st.reversedEnd : -2;
+    const isRevPhase = st.phase === 'reverse' && revEnd >= -1;
+    const tagCls = (t) => {
+      const s = String(t).toLowerCase();
+      if (s.includes('dup')) return 'is-dup';
+      if (s.includes('prev')) return 'is-prev';
+      if (s.includes('nxt')) return 'is-nxt';
+      if (s.includes('cur')) return 'is-cur';
+      return 'is-head';
+    };
+    const renderTags = (idx) => {
+      const arr = ptrs[idx] || [];
+      if (!arr.length) return '<span class="ll-ptr-tags is-empty">&nbsp;</span>';
+      return `<span class="ll-ptr-tags">${arr.map(t => `<span class="ll-tag ${tagCls(t)}">${esc(t)}</span>`).join('')}</span>`;
+    };
+    const leftNull = isRevPhase
+      ? `<div class="ll-slot">${renderTags(-1)}<span class="badge">NULL</span></div><span class="ll-arrow ${revEnd >= 0 ? 'is-rev' : 'is-cut'}">${revEnd >= 0 ? '←' : ' '}</span>`
+      : `<div class="ll-slot"><span class="ll-ptr-tags is-empty">&nbsp;</span><span class="badge badge-cyan">HEAD</span></div><span class="ll-arrow">→</span>`;
+    const bodyNodes = list.map((v, i) => {
+      const isDel = st.deletedIdx === i;
+      const isRevNode = isRevPhase && i <= revEnd;
+      const cls = isDel ? 'is-del' : (isRevNode ? 'hl-warn' : (hl.has(i) ? 'hl' : ''));
+      const nodeBox = `<div class="ll-slot">${renderTags(i)}<span class="ll-node ${cls}"><span class="ll-data">${esc(v)}</span><span class="ll-ptr">${isRevNode ? '←prev' : (isDel ? 'del!' : 'next')}</span></span></div>`;
+      if (i === list.length - 1) return nodeBox;
+      let arrow = '<span class="ll-arrow">→</span>';
+      if (st.bypassAfter === i) arrow = '<span class="ll-arrow is-bypass" title="Nối tắt bỏ qua nút trùng">⤵</span>';
+      else if (st.brokenAfter === i) arrow = '<span class="ll-arrow is-cut" title="Liên kết cũ đã bị cắt — chỉ còn nxt giữ đuôi!">✂</span>';
+      else if (isRevPhase && i < revEnd) arrow = '<span class="ll-arrow is-rev" title="Mũi tên đã lật ngược sang trái">←</span>';
+      return nodeBox + arrow;
+    }).join('');
+    const rightNull = `<span class="ll-arrow">${isRevPhase && revEnd === list.length - 1 ? '✂' : '→'}</span><div class="ll-slot">${renderTags(list.length)}<span class="badge">NULL</span></div>`;
+    const legend = st.phase === 'reverse'
+      ? `<div class="teach-legend-row mb-1">
+          <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--violet)"></span><code>prev</code> (đã đảo ←)</span>
+          <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--amber)"></span><code>cur</code> (đang lật)</span>
+          <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--cyan)"></span><code>nxt</code> (giữ đuôi!)</span>
+          <span class="text-sm text-muted">✂ = dây cũ đã cắt</span>
+         </div>`
+      : (st.phase === 'dedup'
+        ? `<div class="teach-legend-row mb-1">
+            <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--amber)"></span><code>cur</code> (mốc so sánh)</span>
+            <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--rose)"></span><code>dup ✗</code> (nút trùng bị bỏ qua &amp; xóa)</span>
+           </div>`
+        : '');
+    const codeTracer = st.codeLines
+      ? `<div class="mt-2">${renderMiniCodeTracerHTML(st.codeLines, st.codeLine, st.phase === 'reverse' ? '💻 Dòng code reverseList() đang chạy' : '💻 Dòng code reduceDuplicate() đang chạy')}</div>`
+      : '';
+    return `${legend}<div class="ll-row ll-ptr-row">${leftNull}${bodyNodes}${rightNull}</div>${codeTracer}`;
   }
 
   /* ========================================================================
@@ -436,7 +479,7 @@
         renderVisual(el, idx) {
           const st = sim.steps[idx] || sim.steps[0] || {};
           el.innerHTML = renderLinearVisualCompact(lm, sim, idx) +
-            renderStepSpotlight(idx, Math.max(1, sim.steps.length), st.op || `Xử lý token "${st.token || st.ch || ''}"`, lm.toUpperCase(), st.action || '');
+            renderStepSpotlight(idx, Math.max(1, sim.steps.length), st.op || `Xử lý token "${st.token || st.ch || ''}"`, lm.toUpperCase(), st.action || '', st.tone || '');
         },
         getSummary: (idx) => {
           const st = sim.steps[idx];
@@ -624,6 +667,43 @@
         getSummary: (idx) => {
           const cur = sim.steps[idx] || sim.steps[0];
           return `BST Search target=${sim.target} (bước ${idx + 1}/${sim.steps.length}): ${cur.op} — ${cur.desc}`;
+        }
+      };
+    }
+
+    // 6B-2. Step-by-Step BST 2-Child Delete Trace (1 Left -> All Right -> Copy -> Delete!)
+    if (mode === 'bst-delete-trace') {
+      const sim = TE.simulateBSTDeleteTrace(cfg.init || '50,30,70,20,40,60,80,35,45', cfg.target ?? 50);
+      return {
+        totalSteps: Math.max(1, sim.steps.length),
+        stepsList: sim.steps.map((st, i) => ({
+          title: `${i + 1}. ${st.op}`,
+          badge: st.badge || '',
+          tone: st.tone || '',
+          body: st.desc
+        })),
+        renderVisual(el, idx) {
+          const cur = sim.steps[idx] || sim.steps[0];
+          el.innerHTML = `
+            <div class="flex flex-wrap gap-2 mb-2">
+              <span class="badge badge-rose">✂ Xóa nút ${esc(sim.target)} (Max-Left Predecessor)</span>
+              <span class="badge badge-cyan">Bước ${idx + 1}/${sim.steps.length}</span>
+            </div>
+            <div class="teach-legend-row">
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--amber)"></span>Con trỏ đang xét (<code>cur</code> / <code>pred</code>)</span>
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--emerald)"></span>Đường đi 1 Trái → Hết Phải</span>
+            </div>
+            <div class="dsa-svg-stage" id="teach-sim-svg"></div>
+            ${renderStepSpotlight(idx, sim.steps.length, cur.op, cur.badge, cur.desc, cur.tone || '')}
+            <div class="mt-2">${renderMiniCodeTracerHTML(sim.codeLines, cur.codeLine, '💻 Dòng code bstDelete(target) đang thực thi')}</div>`;
+          VR.renderBinaryTreeSVG($('teach-sim-svg'), cur.tree, {
+            active: cur.active || [],
+            visited: cur.visited || []
+          });
+        },
+        getSummary: (idx) => {
+          const cur = sim.steps[idx] || sim.steps[0];
+          return `BST Delete Trace (${sim.target}, bước ${idx + 1}/${sim.steps.length}): ${cur.op} — ${cur.desc}`;
         }
       };
     }

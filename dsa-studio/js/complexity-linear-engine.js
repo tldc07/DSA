@@ -697,19 +697,55 @@
 
   function simulateLinkedList(opsStr) {
     const list = [];
-    const steps = [{ op: 'INIT', list: [], hl: [], action: 'Danh sách liên kết rỗng (`head = NULL, tail = NULL`).' }];
     const tokens = String(opsStr || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+    const hasInitFirst = tokens.length > 0 && /^init\b/i.test(tokens[0]);
+    const steps = hasInitFirst
+      ? []
+      : [{ op: 'INIT', list: [], hl: [], action: 'Danh sách liên kết rỗng (`head = NULL, tail = NULL`).' }];
+
+    const DEDUP_CODE = [
+      'Node* cur = head;',
+      'while (cur != nullptr && cur->next != nullptr) {',
+      '  if (cur->val == cur->next->val) {',
+      '    Node* dup = cur->next;',
+      '    cur->next = dup->next; delete dup;',
+      '  } else {',
+      '    cur = cur->next;',
+      '  }',
+      '}'
+    ];
+    const REVERSE_CODE = [
+      'Node* prev = nullptr, *cur = head;',
+      'while (cur != nullptr) {',
+      '  Node* nxt = cur->next;  // ① Lưu đuôi trước!',
+      '  cur->next = prev;       // ② Lật mũi tên ←',
+      '  prev = cur;             // ③ Trượt prev tiến 1',
+      '  cur = nxt;              // ④ Trượt cur tiến 1',
+      '}',
+      'head = prev;              // ⑤ Gốc mới là prev!'
+    ];
 
     for (const tk of tokens) {
       const parts = tk.split(/\s+/);
       const cmd = parts[0].toLowerCase();
       const val = parts.slice(1).join(' ');
-      if (cmd === 'addhead' || cmd === 'head' || cmd === 'ih') {
+      if (cmd === 'init') {
+        list.length = 0;
+        parts.slice(1).filter(Boolean).forEach(x => list.push(x));
+        steps.push({
+          op: `INIT [${list.join('→')}]`,
+          list: [...list],
+          hl: [],
+          ptrs: list.length ? { 0: ['head'], [list.length - 1]: ['tail'] } : {},
+          phase: 'init',
+          action: `Danh sách ban đầu gồm **${list.length}** nút: \`${list.join(' → ')} → NULL\`. Bấm **Sau ▶** để xem từng con trỏ chạy qua từng dòng code!`
+        });
+      } else if (cmd === 'addhead' || cmd === 'head' || cmd === 'ih') {
         list.unshift(val);
-        steps.push({ op: `addHead(${val})`, list: [...list], hl: [0], action: `Chèn \`${val}\` vào ĐẦU danh sách (O(1)). Danh sách hiện có ${list.length} nút.` });
+        steps.push({ op: `addHead(${val})`, list: [...list], hl: [0], ptrs: { 0: ['head', 'new'] }, action: `Chèn \`${val}\` vào ĐẦU danh sách (O(1)). Danh sách hiện có ${list.length} nút.` });
       } else if (cmd === 'addtail' || cmd === 'tail' || cmd === 'it') {
         list.push(val);
-        steps.push({ op: `addTail(${val})`, list: [...list], hl: [list.length - 1], action: `Chèn \`${val}\` vào CUỐI danh sách (O(1) nếu có \`tail\`).` });
+        steps.push({ op: `addTail(${val})`, list: [...list], hl: [list.length - 1], ptrs: { [list.length - 1]: ['tail', 'new'] }, action: `Chèn \`${val}\` vào CUỐI danh sách (O(1) nếu có \`tail\`).` });
       } else if (cmd === 'delhead' || cmd === 'dh') {
         const r = list.shift();
         steps.push({ op: 'delHead()', list: [...list], hl: [], action: `Xóa nút đầu \`${r ?? 'NULL'}\` (O(1)). ${list.length === 0 ? '`head = NULL; tail = NULL;`' : ''}` });
@@ -719,21 +755,148 @@
       } else if (cmd === 'rearrange') {
         for (let i = 0; i + 1 < list.length; i += 2) {
           const tmp = list[i]; list[i] = list[i + 1]; list[i + 1] = tmp;
-          steps.push({ op: `swap(${i},${i + 1})`, list: [...list], hl: [i, i + 1], action: `Hàm \`rearrange\`: Hoán đổi giá trị cặp nút kề nhau vị trí \`${i}\` và \`${i + 1}\` (\`${list[i]}\` ↔ \`${list[i + 1]}\`).` });
+          steps.push({
+            op: `swap(${i},${i + 1})`,
+            list: [...list],
+            hl: [i, i + 1],
+            ptrs: { [i]: ['p'], [i + 1]: ['q'] },
+            action: `Hàm \`rearrange\`: Hoán đổi giá trị cặp nút kề nhau vị trí \`${i}\` và \`${i + 1}\` (\`${list[i]}\` ↔ \`${list[i + 1]}\`).`
+          });
         }
       } else if (cmd === 'dedup' || cmd === 'reducedup') {
+        steps.push({
+          op: 'dedup: cur = head',
+          list: [...list],
+          hl: list.length ? [0] : [],
+          ptrs: list.length ? { 0: ['cur'] } : {},
+          phase: 'dedup',
+          codeLines: DEDUP_CODE,
+          codeLine: 0,
+          action: `Bắt đầu **` + '`reduceDuplicate()`' + `**: đặt con trỏ \`cur = head\` (${list.length ? `nút \`${list[0]}\`` : '`NULL`'}). Lưu ý: chỉ lặp khi \`cur && cur->next\`.`
+        });
         let i = 0;
         while (i + 1 < list.length) {
           if (list[i] === list[i + 1]) {
-            const dup = list.splice(i + 1, 1)[0];
-            steps.push({ op: `removeDup(${dup})`, list: [...list], hl: [i], action: `Hàm \`reduceDuplicate\`: Phát hiện \`${dup}\` trùng liên tiếp sau vị trí ${i} → xóa nút trùng.` });
+            const dupVal = list[i + 1];
+            steps.push({
+              op: `dup = cur->next (${dupVal})`,
+              list: [...list],
+              hl: [i],
+              deletedIdx: i + 1,
+              bypassAfter: i,
+              ptrs: { [i]: ['cur'], [i + 1]: ['dup ✗'] },
+              phase: 'dedup',
+              tone: 'warn',
+              codeLines: DEDUP_CODE,
+              codeLine: 3,
+              action: `Phát hiện trùng: \`cur->val (${list[i]}) == cur->next->val (${dupVal})\`! Giữ tạm \`dup = cur->next\` để nối tắt trước khi \`delete\` (tránh mất đuôi danh sách!).`
+            });
+            list.splice(i + 1, 1);
+            steps.push({
+              op: `Nối tắt & delete dup(${dupVal})`,
+              list: [...list],
+              hl: [i],
+              ptrs: { [i]: ['cur'] },
+              phase: 'dedup',
+              tone: 'ok',
+              codeLines: DEDUP_CODE,
+              codeLine: 4,
+              action: `Thực hiện \`cur->next = dup->next; delete dup;\` → đã gỡ nút trùng \`${dupVal}\`. **KHÔNG dịch \`cur\`** vì nút kế mới (${i + 1 < list.length ? `\`${list[i + 1]}\`` : '`NULL`'}) vẫn có thể trùng tiếp với \`${list[i]}\`!`
+            });
           } else {
+            steps.push({
+              op: `${list[i]} ≠ ${list[i + 1]} → cur tiến`,
+              list: [...list],
+              hl: [i + 1],
+              ptrs: { [i + 1]: ['cur'] },
+              phase: 'dedup',
+              codeLines: DEDUP_CODE,
+              codeLine: 6,
+              action: `\`cur->val (${list[i]}) != cur->next->val (${list[i + 1]})\` → không trùng, trượt \`cur = cur->next\` sang nút **\`${list[i + 1]}\`**.`
+            });
             i++;
           }
         }
+        steps.push({
+          op: 'Xong reduceDuplicate()',
+          list: [...list],
+          hl: list.length ? [list.length - 1] : [],
+          ptrs: list.length ? { 0: ['head'], [list.length - 1]: ['cur'] } : {},
+          phase: 'dedup',
+          tone: 'ok',
+          codeLines: DEDUP_CODE,
+          codeLine: 8,
+          action: `\`cur->next == nullptr\` → kết thúc **\`reduceDuplicate()\`**! Danh sách sau lọc trùng: **\`${list.join(' → ') || 'NULL'}\`** (${list.length} nút).`
+        });
       } else if (cmd === 'reverse') {
-        list.reverse();
-        steps.push({ op: 'reverse()', list: [...list], hl: [], action: `Đảo ngược toàn bộ liên kết của danh sách (O(n) với 3 con trỏ \`prev, curr, next\`).` });
+        const n = list.length;
+        if (n === 0) {
+          steps.push({ op: 'reverse() rỗng', list: [], hl: [], phase: 'reverse', codeLines: REVERSE_CODE, codeLine: 0, action: 'Danh sách rỗng nên `reverse()` kết thúc ngay.' });
+        } else {
+          steps.push({
+            op: 'rev: prev=NULL, cur=head',
+            list: [...list],
+            hl: [0],
+            reversedEnd: -1,
+            ptrs: { [-1]: ['prev'], 0: ['cur'] },
+            phase: 'reverse',
+            codeLines: REVERSE_CODE,
+            codeLine: 0,
+            action: `Bắt đầu **\`reverseList()\`**: đặt \`prev = nullptr\` (đuôi mới) và \`cur = head\` (nút \`${list[0]}\`). Mũi tên đã đảo sẽ quay sang TRÁI \`←\`!`
+          });
+          for (let i = 0; i < n; i++) {
+            const nxtVal = i + 1 < n ? list[i + 1] : 'NULL';
+            const prevVal = i - 1 >= 0 ? list[i - 1] : 'NULL';
+            steps.push({
+              op: `① nxt = cur->next (${nxtVal})`,
+              list: [...list],
+              hl: [i],
+              reversedEnd: i - 1,
+              ptrs: { [i - 1]: ['prev'], [i]: ['cur'], [i + 1]: ['nxt'] },
+              phase: 'reverse',
+              codeLines: REVERSE_CODE,
+              codeLine: 2,
+              action: `**Lưu đuôi trước khi bẻ dây!** \`nxt = cur->next\` giữ nút **\`${nxtVal}\`** — nếu bỏ dòng này sẽ mất sạch phần còn lại sau \`${list[i]}\`!`
+            });
+            steps.push({
+              op: `② ${list[i]}->next = ${prevVal}`,
+              list: [...list],
+              hl: [i],
+              reversedEnd: i,
+              brokenAfter: i,
+              ptrs: { [i - 1]: ['prev'], [i]: ['cur'], [i + 1]: ['nxt'] },
+              phase: 'reverse',
+              tone: 'warn',
+              codeLines: REVERSE_CODE,
+              codeLine: 3,
+              action: `**Lật mũi tên!** \`cur->next = prev\` → nút **\`${list[i]}\`** quay đầu trỏ ngược \`←\` về **\`${prevVal}\`**! Liên kết cũ sang \`${nxtVal}\` đã bị cắt (\`✂\`), chỉ còn \`nxt\` giữ.`
+            });
+            steps.push({
+              op: `③④ prev=${list[i]}, cur=${nxtVal}`,
+              list: [...list],
+              hl: i + 1 < n ? [i + 1] : [i],
+              reversedEnd: i,
+              brokenAfter: i,
+              ptrs: { [i]: ['prev'], [i + 1]: ['cur'] },
+              phase: 'reverse',
+              codeLines: REVERSE_CODE,
+              codeLine: 4,
+              action: `Trượt cả cặp con trỏ sang phải 1 nhịp: \`prev = cur (${list[i]})\`, \`cur = nxt (${nxtVal})\`.`
+            });
+          }
+          list.reverse();
+          steps.push({
+            op: `⑤ head = prev (${list[0]})`,
+            list: [...list],
+            hl: [0],
+            ptrs: { 0: ['head', 'prev'], [list.length - 1]: ['tail'] },
+            phase: 'reverse',
+            tone: 'ok',
+            codeLines: REVERSE_CODE,
+            codeLine: 7,
+            action: `\`cur == nullptr\` → cập nhật **\`head = prev\`** (nút \`${list[0]}\`). Hoàn tất **\`reverseList()\`** tại chỗ \`O(n)\` thời gian, \`O(1)\` bộ nhớ: **\`${list.join(' → ')} → NULL\`**!`
+          });
+        }
       } else if (!isNaN(Number(cmd))) {
         list.push(cmd);
         steps.push({ op: `addTail(${cmd})`, list: [...list], hl: [list.length - 1], action: `Thêm \`${cmd}\` vào cuối danh sách.` });

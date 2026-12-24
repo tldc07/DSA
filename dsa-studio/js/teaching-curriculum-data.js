@@ -342,8 +342,8 @@
             { tag: 'reverseList', text: 'Nếu quên dòng `Node* nxt = cur->next`, lệnh `cur->next = prev` sẽ cắt đứt toàn bộ phần đuôi danh sách!' },
             { tag: 'reduceDuplicate', text: 'Nhánh `else cur = cur->next` cực kỳ tinh tế: nếu có `2 -> 2 -> 2`, sau khi xóa số `2` thứ hai ta phải đứng yên ở `cur` để kiểm tra tiếp số `2` thứ ba!' }
           ],
-          simWatch: 'Bấm `◀` / `▶` trên mô phỏng bên phải để xem chuỗi `1 → 2 → 2 → 3 → 4 → 4` bị lọc trùng (`dedup`) thành `1 → 2 → 3 → 4`, rồi đảo ngược (`reverse`) thành `4 → 3 → 2 → 1`!',
-          simConfig: { mode: 'linear', linMode: 'linked-list', input: 'addtail 1, addtail 2, addtail 2, addtail 3, addtail 4, addtail 4, dedup, reverse', title: 'Mô phỏng reduceDuplicate & reverseList' },
+          simWatch: 'Bấm `◀` / `▶` để theo dõi **từng con trỏ C++** (`cur`, `dup`, `prev`, `nxt`) chạy qua từng dòng code của **`reduceDuplicate()`** (nối tắt bỏ qua nút trùng rồi `delete dup`) và **`reverseList()`** (lưu `nxt`, lật mũi tên `←`, trượt `prev`/`cur`)!',
+          simConfig: { mode: 'linear', linMode: 'linked-list', input: 'init 1 2 2 3 4 4, dedup, reverse', stepIdx: 0, title: 'Con trỏ từng bước: reduceDuplicate & reverseList' },
           checkpoint: {
             q: 'Trong Singly Linked List có cả `head` và `tail`, thao tác **xóa phần tử cuối (`removeTail`)** tốn $O(1)$ hay $O(n)$? Tại sao?',
             a: '**Tốn $O(n)$**! Dù có con trỏ `tail`, để xóa `tail` ta cần gán `prev->next = nullptr`, nhưng SLL không có con trỏ `prev` nên buộc phải duyệt từ `head` đến nút đứng ngay trước `tail`! (Chỉ DLL mới làm `removeTail` trong $O(1)$.)'
@@ -1233,11 +1233,11 @@
           codeNotes: [
             { tag: 'Dòng 10–11', text: '`pred` là nút cực phải của cây con trái, nên chắc chắn `pred->right == nullptr` ⇒ đệ quy ở dòng 13 luôn rơi vào TH1/TH2!' }
           ],
-          simWatch: 'Xem mô phỏng **Xóa nút 50 (2 con)** trên BST ở bên phải: `50` được thay bằng `45` (Max-Left). Sau đó bấm nút **⚠️ Thảm họa Skew Tree** để tận mắt thấy chèn tăng dần làm cây đổ rạp thành đường thẳng!',
-          simConfig: { mode: 'bst', submode: 'build', insert: '50,30,70,20,40,60,80,35,45', del: '50', stepIdx: 8, title: 'Xóa nút 2 con 50 (thay bằng Max-Left 45)' },
+          simWatch: 'Xem từng bước con trỏ **Xóa nút 50 (2 con)**: tìm `50` → bước **1 nhịp TRÁI** (`30`) → đi **hết PHẢI** (`40 → 45`) → chép `45` thay lên gốc → gỡ lá `45` cũ. Sau đó bấm **⚠️ Thảm họa Skew Tree**!',
+          simConfig: { mode: 'bst-delete-trace', init: '50,30,70,20,40,60,80,35,45', target: 50, stepIdx: 0, title: 'Xóa nút 2 con 50: 1 Trái → Hết Phải → Thay 45!' },
           altSimConfigs: [
-            { label: '✂️ Xóa nút 2 con 50', cfg: { mode: 'bst', submode: 'build', insert: '50,30,70,20,40,60,80,35,45', del: '50', stepIdx: 8, title: 'Xóa nút 50 trên BST (Predecessor = 45)' } },
-            { label: '⚠️ Thảm họa Skew Tree', cfg: { mode: 'bst', submode: 'build', insert: '10,20,30,40,50,60', del: '', stepIdx: 5, title: 'BST suy biến thành đường thẳng H = N = 6!' } }
+            { label: '✂️ Xóa nút 2 con 50', cfg: { mode: 'bst-delete-trace', init: '50,30,70,20,40,60,80,35,45', target: 50, stepIdx: 0, title: 'Xóa nút 50 trên BST (Predecessor = 45)' } },
+            { label: '⚠️ Thảm họa Skew Tree', cfg: { mode: 'bst', submode: 'build', insert: '10,20,30,40,50,60', del: '', stepIdx: 0, title: 'BST suy biến thành đường thẳng H = N = 6!' } }
           ],
           checkpoint: {
             q: 'Tại sao nút Predecessor (lớn nhất cây con trái) chắc chắn KHÔNG THỂ có đủ 2 con?',
