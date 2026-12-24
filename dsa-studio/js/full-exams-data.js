@@ -1211,6 +1211,240 @@
       shortAnswer: 'Kahn BFS: tính indeg[a]++, đưa mọi đỉnh indeg=0 vào Queue; đếm số đỉnh lấy ra == numCourses',
       explanation: '```cpp\nbool canFinish(int numCourses, vector<vector<int>> prereq) {\n  vector<vector<int>> adj(numCourses);\n  vector<int> indeg(numCourses, 0);\n  for (int i = 0; i < prereq.size(); i++) {\n    int a = prereq[i][0], b = prereq[i][1];\n    adj[b].push_back(a);\n    indeg[a]++;\n  }\n  queue<int> q;\n  for (int i = 0; i < numCourses; i++)\n    if (indeg[i] == 0) q.push(i);\n  int done = 0;\n  while (!q.empty()) {\n    int u = q.front(); q.pop();\n    done++;\n    for (int j = 0; j < adj[u].size(); j++) {\n      int v = adj[u][j];\n      indeg[v]--;\n      if (indeg[v] == 0) q.push(v);\n    }\n  }\n  return done == numCourses;\n}\n```',
       simConfig: { mode: 'graph', algo: 'topo-kahn', directed: true, start: 'A', edges: 'B A\nC B\nD C' }
+    },
+
+    /* ======================================================================
+       SET 10: ✨ ĐỀ ÔN DO GEMINI TẠO (BỔ SUNG CÁC PHẦN THIẾU/MỎNG ĐỀ CƯƠNG HK261)
+       Lưu ý: 16 câu này KHÔNG phải đề thi thật HCMUT — do Gemini tự biên soạn
+       để phủ kín 100% các buổi 1, 2, 3, 5, 8, 9, 10 trong DCMH.CO2003.14.1.
+       ====================================================================== */
+    {
+      id: 'gem-hk261-01', examSet: 'gemini_hk261', topic: 'complexity', qtype: 'mcq', lo: 'L.O.2.1',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 1: ADT)',
+      title: '[Gemini] Phân biệt Abstract Data Type (ADT) và Data Structure',
+      prompt: 'Phát biểu nào mô tả **CHÍNH XÁC** nhất sự khác nhau giữa **ADT (Kiểu dữ liệu trừu tượng)** và **Data Structure (Cấu trúc dữ liệu)**?',
+      choices: [
+        'ADT mô tả *hành vi & giao diện các phép toán* (what), còn Data Structure là *cách tổ chức bộ nhớ & hiện thực cụ thể* (how).',
+        'ADT bắt buộc cài bằng con trỏ C++, còn Data Structure luôn cài bằng mảng tĩnh.',
+        'ADT chỉ áp dụng cho kiểu nguyên thủy (`int`, `float`), còn Data Structure chỉ dùng cho lớp OOP.',
+        'ADT nhanh hơn Data Structure vì không tốn bộ nhớ khi chạy.'
+      ],
+      correct: 0,
+      explanation: 'Ví dụ: **Stack** là ADT với giao diện `push / pop / top / empty`; bạn có thể hiện thực ADT Stack đó bằng **Data Structure** mảng động hoặc Linked List.\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 1 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'linear', linMode: 'brackets', input: '({[]})' }
+    },
+    {
+      id: 'gem-hk261-02', examSet: 'gemini_hk261', topic: 'complexity', qtype: 'mcq', lo: 'L.O.2.2',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 1: C++ Template & Exception)',
+      title: '[Gemini] Lợi ích của template<typename T> và try/catch/throw khi cài DSA',
+      prompt: 'Khi hiện thực lớp `Stack<T>` tổng quát trong C++, vì sao người ta thường kết hợp **`template<typename T>`** với **`throw std::underflow_error(...)`** khi gọi `pop()` trên Stack rỗng?',
+      choices: [
+        '`template` giúp tái sử dụng code cho nhiều kiểu dữ liệu `T`; `throw` tách biệt rõ lỗi biên khỏi giá trị trả về hợp lệ (như `-1`).',
+        '`template` tự chuyển mọi thuật toán $O(n^2)$ về $O(n \\log n)$ khi biên dịch.',
+        '`throw` tự động giải phóng bộ nhớ rò rỉ trong Linked List mà không cần `delete`.',
+        'C++ cấm trả về giá trị số nguyên âm nên bắt buộc phải dùng `try/catch`.'
+      ],
+      correct: 0,
+      explanation: 'Nếu `pop()` trả `-1` để báo rỗng thì khi Stack đang chứa số `-1` thật sẽ gây nhầm lẫn nghiêm trọng! `throw` xử lý lỗi tách biệt, còn `template<typename T>` tránh phải viết lặp `IntStack`, `DoubleStack`, `StringStack`.\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 1 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'linear', linMode: 'brackets', input: '((()))' }
+    },
+    {
+      id: 'gem-hk261-03', examSet: 'gemini_hk261', topic: 'complexity', qtype: 'mcq', lo: 'L.O.1.1',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 2: P và NP)',
+      title: '[Gemini] Phân biệt lớp bài toán P và NP',
+      prompt: 'Phát biểu nào sau đây **ĐÚNG** về mối quan hệ giữa lớp bài toán **P** và **NP**?',
+      choices: [
+        'Mọi bài toán thuộc **P** đều thuộc **NP**, vì nếu giải được trong thời gian đa thức thì chắc chắn kiểm chứng được trong thời gian đa thức.',
+        'Lớp **NP** có nghĩa là các bài toán "Non-Polynomial" (chắc chắn không có thuật toán nào dưới $O(2^n)$).',
+        'Các nhà khoa học đã chứng minh $P = NP$ đối với mọi bài toán đồ thị.',
+        'Sắp xếp mảng (`Sorting`) thuộc **NP-Hard** nhưng không thuộc **P**.'
+      ],
+      correct: 0,
+      explanation: '`NP` viết tắt của **Nondeterministic Polynomial time** (kiểm chứng được lời giải ứng viên trong thời gian đa thức), KHÔNG phải "Non-Polynomial"! Vì vậy $P \\subseteq NP$ luôn đúng, còn câu hỏi $P = NP?$ vẫn chưa có lời giải.\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 2 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'complexity', cxMode: 'recursion', n: 5, k: 2 }
+    },
+    {
+      id: 'gem-hk261-04', examSet: 'gemini_hk261', topic: 'complexity', qtype: 'mcq', lo: 'L.O.1.1',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 2: NP-Complete)',
+      title: '[Gemini] Nhận diện bài toán thuộc lớp P so với NP-Complete',
+      prompt: 'Trong các bài toán sau, bài toán nào **KHÔNG** phải là ví dụ kinh điển của lớp **NP-Complete** (vì đã có thuật toán giải trong thời gian đa thức)?',
+      choices: [
+        'Tìm đường đi ngắn nhất giữa 2 đỉnh trên đồ thị trọng số không âm (Dijkstra).',
+        'Bài toán thỏa mãn công thức logic (`SAT` / `3-SAT`).',
+        'Bài toán kiểm tra tồn tại chu trình Hamilton (`Hamiltonian Cycle`).',
+        'Bài toán người bán hàng phiên bản quyết định (`TSP` có tổng độ dài $\\le K$).'
+      ],
+      correct: 0,
+      explanation: 'Dijkstra chạy $O((V+E)\\log V) \\in \\mathbf{P}$! Ngược lại `SAT`, `3-SAT`, `Hamiltonian Cycle`, `TSP` (quyết định) đều là các bài toán NP-Complete kinh điển.\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 2 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'graph', algo: 'dijkstra', directed: false, start: 'A', edges: 'A B 2\nB C 3\nA C 4' }
+    },
+    {
+      id: 'gem-hk261-05', examSet: 'gemini_hk261', topic: 'linear', qtype: 'mcq', lo: 'L.O.2.1',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 3: Circular Linked List)',
+      title: '[Gemini] Điều kiện dừng & đặc điểm của Circular Singly Linked List',
+      prompt: 'Một **Circular Singly Linked List** không rỗng chỉ giữ duy nhất con trỏ **`tail`** (`tail->next` trỏ tới nút đầu `head`). Muốn duyệt qua toàn bộ danh sách đúng 1 lần mà không bị lặp vô hạn, cách viết nào đúng?',
+      choices: [
+        'Bắt đầu `cur = tail->next;`, dùng vòng **`do { ... cur = cur->next; } while (cur != tail->next);`**',
+        'Dùng vòng `while (cur != nullptr) { ... cur = cur->next; }`',
+        'Không thể truy cập `head` trong $O(1)$ nếu thiếu con trỏ `head`.',
+        'Dùng vòng `while (cur != tail) { ... }` là đủ in cả nút `tail`.'
+      ],
+      correct: 0,
+      explanation: 'Trong DSLK vòng không có nút nào mang `next == nullptr`! Nên `while (cur != nullptr)` sẽ lặp vô hạn, còn `while (cur != tail)` sẽ bỏ sót nút `tail`. Dùng `do ... while (cur != tail->next)` đảm bảo đi đủ đúng 1 vòng kể cả khi chỉ có 1 nút!\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 3 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'linear', linMode: 'brackets', input: '()()()' }
+    },
+    {
+      id: 'gem-hk261-06', examSet: 'gemini_hk261', topic: 'linear', qtype: 'mcq', lo: 'L.O.2.3',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 3: Sentinel / Dummy Head)',
+      title: '[Gemini] Tác dụng của nút giả (Dummy / Sentinel Head Node)',
+      prompt: 'Mục đích chính của việc dùng **Dummy / Sentinel Head Node** (một nút rỗng đặt cố định trước nút dữ liệu đầu tiên) trong Linked List là gì?',
+      choices: [
+        'Đơn giản hóa mã chèn/xóa ở đầu danh sách (mọi nút thật đều có nút đứng trước `prev`, tránh nhiều nhánh `if (head == nullptr)`).',
+        'Giảm độ phức tạp tìm kiếm theo chỉ số `get(i)` từ $O(n)$ xuống $O(1)$.',
+        'Cho phép tự động sắp xếp danh sách tăng dần mà không tốn thời gian.',
+        'Giảm một nửa dung lượng RAM của mỗi nút trong danh sách.'
+      ],
+      correct: 0,
+      explanation: 'Sentinel/Dummy Head chỉ tốn thêm đúng 1 nút phụ ($O(1)$ RAM), đổi lại việc chèn/xóa đầu hoàn toàn đồng nhất với chèn/xóa giữa — giảm lỗi con trỏ `nullptr` khi thi code C++!\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 3 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'linear', linMode: 'brackets', input: '[()]' }
+    },
+    {
+      id: 'gem-hk261-07', examSet: 'gemini_hk261', topic: 'bst', qtype: 'mcq', lo: 'L.O.2.2',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 5: Expression Tree)',
+      title: '[Gemini] Dựng Cây Biểu thức từ Postfix 3 4 + 5 2 - *',
+      prompt: 'Khi dựng **Cây Biểu thức (Expression Tree)** từ hậu tố **`3 4 + 5 2 - *`** bằng 1 Stack, phát biểu nào sau đây **ĐÚNG**?',
+      choices: [
+        'Gốc là `*`; con trái là `+ (3, 4)`; con phải là `- (5, 2)`; **PreOrder** là `* + 3 4 - 5 2`.',
+        'Gốc là `+`; con trái là `3`; con phải là `4 * (5 - 2)`.',
+        'Khi gặp toán tử `-`, pop nút đầu làm con **trái** (`2`), pop nút sau làm con **phải** (`5`).',
+        'Giá trị biểu thức là `14`.'
+      ],
+      correct: 0,
+      explanation: 'Dựng bằng Stack:\n• Push `3`, push `4`; gặp `+` → pop phải `4`, trái `3`, push `+(3,4)`.\n• Push `5`, push `2`; gặp `-` → pop phải `2`, trái `5`, push `-(5,2)`.\n• Gặp `*` → pop phải `-(5,2)`, trái `+(3,4)`, push `*(+(3,4), -(5,2))`.\n• Duyệt `NLR` = `* + 3 4 - 5 2`; giá trị = `(3+4)*(5-2) = 21`!\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 5 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'bst', ops: '20,10,30,5,15,25,35' }
+    },
+    {
+      id: 'gem-hk261-08', examSet: 'gemini_hk261', topic: 'bst', qtype: 'short', lo: 'L.O.2.1',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 5: Expression Tree)',
+      title: '[Gemini] Tính nhanh số nút lá (toán hạng) trên Expression Tree có 9 toán tử 2 ngôi',
+      prompt: 'Một **Expression Tree** chỉ gồm các toán tử **2 ngôi** (`+, -, *, /`). Biết cây có đúng **9 nút trong** (9 toán tử). Hỏi cây có bao nhiêu **nút lá** (toán hạng)?',
+      shortAnswer: '10',
+      explanation: 'Mọi Expression Tree toàn toán tử 2 ngôi đều là **Full Binary Tree** (mỗi nút có `0` hoặc `2` con), nên luôn thỏa $n_0 = n_2 + 1 = 9 + 1 = \\mathbf{10}$ nút lá!\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 5 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'bst', ops: '20,10,30,5,15' }
+    },
+    {
+      id: 'gem-hk261-09', examSet: 'gemini_hk261', topic: 'sorting', qtype: 'mcq', lo: 'L.O.3.3',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 8: External Sorting)',
+      title: '[Gemini] Cấu trúc dữ liệu & số lượt trộn đĩa trong External Sorting k-way Merge',
+      prompt: 'Một file có `1000` bản ghi trên đĩa, nhưng RAM chỉ giữ tối đa `100` bản ghi. Ở pha **External Sorting**, sau khi tạo các *run* ban đầu, ta nên dùng cấu trúc nào để trộn hiệu quả **`k = 10` run** trong RAM?',
+      choices: [
+        '**Min-Heap kích thước `10`** — mỗi bước lấy phần tử nhỏ nhất trong $O(\\log 10)$, trộn xong cả 10 run trong **1 lượt quét đĩa**.',
+        'Selection Sort trên toàn bộ `1000` bản ghi ngay trong RAM.',
+        'Queue vòng kích thước `1000`.',
+        'Singly Linked List chưa sắp xếp rồi dò tuyến tính `1000` lần.'
+      ],
+      correct: 0,
+      explanation: 'Chia `1000 / 100 = 10` run đã sort. Dùng **Min-Heap kích thước `k = 10`** chứa 1 phần tử đầu của mỗi run: liên tục pop min ghi ra file đích rồi nạp phần tử kế từ đúng run đó. Số lượt trộn = $\\lceil \\log_{10}(10) \\rceil = 1$ pass!\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 8 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'sort', algo: 'merge', arr: '38,27,43,3,9,82,10' }
+    },
+    {
+      id: 'gem-hk261-10', examSet: 'gemini_hk261', topic: 'sorting', qtype: 'mcq', lo: 'L.O.3.1',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 8: Non-Comparison Sort)',
+      title: '[Gemini] Vì sao Counting Sort / Radix Sort nhanh hơn Ω(n log n)?',
+      prompt: 'Định lý cận dưới chứng minh mọi giải thuật sắp xếp phải tốn ít nhất $\\Omega(n \\log n)$ phép so sánh trong trường hợp xấu nhất. Vì sao **Counting Sort** ($O(n + k)$) và **Radix Sort** ($O(d(n + k))$) **không** vi phạm định lý này?',
+      choices: [
+        'Vì chúng **không dựa trên so sánh cặp phần tử**, mà lợi dụng trực tiếp cấu trúc giá trị/chữ số của khóa.',
+        'Vì chúng dùng đệ quy đuôi nên trình biên dịch tự bỏ bớt phép so sánh.',
+        'Vì định lý $\\Omega(n \\log n)$ chỉ đúng cho số nguyên âm.',
+        'Vì Counting Sort và Radix Sort thực chất luôn tốn $O(n^2)$ khi $n$ lớn.'
+      ],
+      correct: 0,
+      explanation: 'Cận dưới $\\Omega(n \\log n)$ được suy ra từ mô hình **Decision Tree** (chỉ dùng phép so sánh `< / <=`). Counting/Radix/Bucket Sort dùng khóa làm chỉ số mảng/xô nên thoát khỏi ràng buộc đó — bù lại tốn thêm bộ nhớ phụ và phụ thuộc miền giá trị $k$ hoặc số chữ số $d$.\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 8 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'sort', algo: 'insertion', arr: '5,2,4,6,1,3' }
+    },
+    {
+      id: 'gem-hk261-11', examSet: 'gemini_hk261', topic: 'sorting', qtype: 'mcq', lo: 'L.O.3.3',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 8: Bucket Sort & Chọn thuật toán)',
+      title: '[Gemini] Trường hợp xấu nhất của Bucket Sort là gì?',
+      prompt: 'Khi dùng **Bucket Sort** (với Insertion Sort sắp từng xô) trên `n` số thực, khi nào nó suy biến về **$O(n^2)$**?',
+      choices: [
+        'Khi dữ liệu phân bố quá lệch khiến gần như **toàn bộ `n` phần tử rơi vào chung 1 xô**.',
+        'Khi dữ liệu đã phân bố đều trong `[0, 1)`.',
+        'Khi mảng đầu vào đã được sắp xếp tăng dần sẵn.',
+        'Bucket Sort luôn đảm bảo $O(n)$ trong mọi trường hợp.'
+      ],
+      correct: 0,
+      explanation: 'Nếu cả `n` phần tử dồn hết vào 1 xô duy nhất, việc chạy Insertion Sort trên xô đó có worst-case $O(n^2)$! (Nếu muốn chắc chắn $O(n\\log n)$ worst-case cho xô, có thể đổi sang Merge/Heap Sort.)\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 8 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'sort', algo: 'merge', arr: '4,2,7,1,3,6,5' }
+    },
+    {
+      id: 'gem-hk261-12', examSet: 'gemini_hk261', topic: 'hashing', qtype: 'mcq', lo: 'L.O.3.1',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 9: Self-Organizing List — MTF)',
+      title: '[Gemini] Truy vết Self-Organizing List theo chiến lược Move-to-Front (MTF)',
+      prompt: 'Cho **danh sách tự tổ chức** ban đầu **`[A, B, C, D, E]`** áp dụng chiến lược **Move-to-Front (MTF)**. Sau khi tìm kiếm lần lượt **`D, B, D`**, thứ tự danh sách là:',
+      choices: [
+        '`[D, B, A, C, E]`',
+        '`[B, D, A, C, E]`',
+        '`[D, A, B, C, E]`',
+        '`[A, D, B, C, E]`'
+      ],
+      correct: 0,
+      explanation: 'Truy vết từng lần tìm:\n• Tìm `D`: đưa `D` lên đầu → `[D, A, B, C, E]`\n• Tìm `B`: đưa `B` lên đầu → `[B, D, A, C, E]`\n• Tìm `D`: đưa `D` lên đầu → **`[D, B, A, C, E]`**!\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 9 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'search', algo: 'binary', arr: '1,3,5,7,9,11,13', target: 7 }
+    },
+    {
+      id: 'gem-hk261-13', examSet: 'gemini_hk261', topic: 'hashing', qtype: 'mcq', lo: 'L.O.3.1',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 9: Self-Organizing List — Transpose)',
+      title: '[Gemini] Truy vết Self-Organizing List theo chiến lược Transpose',
+      prompt: 'Cho **danh sách tự tổ chức** ban đầu **`[A, B, C, D, E]`** áp dụng chiến lược **Transpose** (đổi chỗ phần tử tìm thấy với phần tử **đứng ngay trước nó**). Sau chuỗi tìm **`D, B, D`**, thứ tự danh sách là:',
+      choices: [
+        '`[B, D, A, C, E]`',
+        '`[D, B, A, C, E]`',
+        '`[A, D, B, C, E]`',
+        '`[B, A, C, D, E]`'
+      ],
+      correct: 0,
+      explanation: 'Truy vết từng bước:\n• Tìm `D`: đổi `D ↔ C` → `[A, B, D, C, E]`\n• Tìm `B`: đổi `B ↔ A` → `[B, A, D, C, E]`\n• Tìm `D`: đổi `D ↔ A` → **`[B, D, A, C, E]`**!\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 9 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'search', algo: 'binary', arr: '1,3,5,7,9,11,13', target: 7 }
+    },
+    {
+      id: 'gem-hk261-14', examSet: 'gemini_hk261', topic: 'hashing', qtype: 'mcq', lo: 'L.O.3.1',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 9: Self-Organizing List — Frequency Count)',
+      title: '[Gemini] Truy vết Self-Organizing List theo Frequency Count',
+      prompt: 'Cho danh sách **`[A(0), B(0), C(0), D(0)]`** dùng chiến lược **Frequency Count** (mỗi lần tìm thấy tăng đếm `+1`, đẩy lên trước mọi phần tử có đếm nhỏ hơn nhưng giữ sau phần tử bằng đếm nếu có). Sau chuỗi tìm **`C, D, D, A, C, C`**, thứ tự mới là:',
+      choices: [
+        '`[C(3), D(2), A(1), B(0)]`',
+        '`[D(2), C(3), A(1), B(0)]`',
+        '`[C(3), A(1), D(2), B(0)]`',
+        '`[A(1), C(3), D(2), B(0)]`'
+      ],
+      correct: 0,
+      explanation: 'Số lần tìm từng khóa: `C = 3`, `D = 2`, `A = 1`, `B = 0`. Sắp giảm dần theo bộ đếm (từng bước: `[C(1),A,B,D]` → `[C(1),D(1),A,B]` → `[D(2),C(1),A,B]` → `[D(2),C(1),A(1),B]` → `[D(2),C(2),A(1),B]` → **`[C(3), D(2), A(1), B(0)]`**)!\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 9 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'search', algo: 'binary', arr: '1,3,5,7,9,11,13', target: 7 }
+    },
+    {
+      id: 'gem-hk261-15', examSet: 'gemini_hk261', topic: 'hashing', qtype: 'short', lo: 'L.O.3.1',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 10: Hàm băm Mid-Square)',
+      title: '[Gemini] Tính hàm băm Mid-Square cho khóa k = 56, bảng M = 100',
+      prompt: 'Với phương pháp hàm băm **Mid-Square (Bình phương giữa)**: tính $k^2$, sau đó lấy **2 chữ số ở giữa** của kết quả (dạng 4 chữ số). Giá trị băm $h(56)$ bằng bao nhiêu?',
+      shortAnswer: '13',
+      explanation: '$56^2 = 3\\mathbf{13}6$ → 2 chữ số ở giữa là **`13`**! Mid-Square có ưu điểm là mọi chữ số của khóa gốc đều góp phần tạo nên chỉ số băm.\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 10 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'hash', size: 100, hashFn: 'mod', method: 'chaining', keys: '56' }
+    },
+    {
+      id: 'gem-hk261-16', examSet: 'gemini_hk261', topic: 'hashing', qtype: 'mcq', lo: 'L.O.3.1',
+      source: '✨ Đề ôn do Gemini tạo — Đề cương HK261 (Buổi 10: Hàm băm Shift vs Boundary Folding)',
+      title: '[Gemini] So sánh Shift Folding và Boundary Folding trên k = 123456',
+      prompt: 'Cho khóa `k = 123456` chia thành 3 đoạn 2 chữ số (`12 | 34 | 56`), bảng băm `M = 100`. Giá trị băm theo **Shift Folding** và **Boundary Folding** (đảo ngược đoạn giữa `34 → 43`) lần lượt là:',
+      choices: [
+        '**`2`** và **`11`**',
+        '**`11`** và **`2`**',
+        '**`2`** và **`2`**',
+        '**`12`** và **`43`**'
+      ],
+      correct: 0,
+      explanation: '• **Shift Folding:** `(12 + 34 + 56) % 100 = 102 % 100 =` **`2`**.\n• **Boundary Folding:** `(12 + 43 + 56) % 100 = 111 % 100 =` **`11`**!\n\n*(Câu hỏi luyện tập do Gemini tạo để bổ sung Buổi 10 đề cương HK261 — không phải đề thi thật HCMUT.)*',
+      simConfig: { mode: 'hash', size: 100, hashFn: 'mod', method: 'chaining', keys: '123456' }
     }
   ];
 

@@ -507,6 +507,78 @@
       desc: 'Quy hoạch động 3 vòng lặp (k từ 0..V−1, rồi i, j) cập nhật d[i][j] = min(d[i][j], d[i][k] + d[k][j]) để tìm đường đi ngắn nhất giữa MỌI cặp đỉnh (xử lý được cạnh âm nếu không có chu trình âm).',
       note: 'Kiểm tra chu trình âm nhanh: tồn tại đỉnh i sao cho d[i][i] < 0.',
       simTab: 'graph'
+    },
+    {
+      name: 'Bucket Sort (Sắp xếp theo xô)',
+      category: 'sorting',
+      badge: 'NON-CMP',
+      best: 'O(n + k)',
+      avg: 'O(n + k)',
+      worst: 'O(n²)',
+      space: 'O(n + k)',
+      desc: 'Phân phối dữ liệu (thường đều trong [0, 1)) vào k xô (bucket), sắp xếp nội bộ từng xô (Insertion Sort) rồi nối kết quả lại.',
+      note: 'Bổ sung đề cương HK261 Buổi 8: rơi về O(n²) nếu dữ liệu phân bố lệch dồn hết vào 1 xô.',
+      simTab: 'sorting'
+    },
+    {
+      name: 'External Sorting (k-Way / Polyphase Merge)',
+      category: 'sorting',
+      badge: 'DISK',
+      best: 'O(N log k)*',
+      avg: 'O(N log k)*',
+      worst: 'O(N log k)*',
+      space: 'O(M) RAM',
+      desc: 'Sắp xếp file lớn hơn RAM: (1) Chia thành R run đã sort (Replacement Selection kéo dài run TB ~2M), (2) Trộn k run cùng lúc bằng Min-Heap kích thước k qua ⌈log_k R⌉ lượt đọc/ghi đĩa.',
+      note: 'Bổ sung đề cương HK261 Buổi 8: chi phí chính là Disk I/O, không phải phép so sánh trong RAM.',
+      simTab: 'sorting'
+    },
+    {
+      name: 'Self-Organizing List (MTF / Transpose / Count)',
+      category: 'search-hash',
+      badge: 'SEARCH',
+      best: 'O(1)',
+      avg: 'Tối ưu dữ liệu lệch',
+      worst: 'O(n)',
+      space: 'O(1) / O(n)†',
+      desc: 'Tự dịch phần tử vừa tìm thấy lên trước để tăng tốc truy vấn lặp: Move-to-Front (lên đầu ngay), Transpose (đổi với nút liền trước), Frequency Count (giữ thứ tự giảm dần số lần tìm — tốn thêm biến count†).',
+      note: 'Bổ sung đề cương HK261 Buổi 9 (Danh sách tự tổ chức).',
+      simTab: 'hashing'
+    },
+    {
+      name: 'Hash Functions (Division / Mult / Mid-Square / Folding)',
+      category: 'search-hash',
+      badge: 'HASH',
+      best: 'O(1)',
+      avg: 'O(1)',
+      worst: 'O(1)',
+      space: 'O(1)',
+      desc: 'Division (k mod M, M nguyên tố), Multiplication (⌊M·(k·A mod 1)⌋), Mid-Square (lấy chữ số giữa của k²), Folding (Shift giữ chiều / Boundary đảo đoạn chẵn rồi cộng mod M), Radix Transformation.',
+      note: 'Bổ sung đề cương HK261 Buổi 10 (Thiết kế hàm băm tốt & đều).',
+      simTab: 'hashing'
+    },
+    {
+      name: 'Expression Tree (Cây biểu thức)',
+      category: 'trees',
+      badge: 'TREE',
+      best: 'Dựng O(n)',
+      avg: 'Duyệt/Tính O(n)',
+      worst: 'O(n)',
+      space: 'O(n)',
+      desc: 'Cây nhị phân có lá là toán hạng và nút trong là toán tử (nếu toán tử 2 ngôi: lá = toán tử + 1). Duyệt NLR → Prefix, LNR (thêm ngoặc) → Infix, LRN → Postfix. Dựng từ Postfix bằng 1 Stack (pop phải trước, trái sau!).',
+      note: 'Bổ sung đề cương HK261 Buổi 5.',
+      simTab: 'bst'
+    },
+    {
+      name: 'ADT, C++ Templates & Exception Handling',
+      category: 'linear',
+      badge: 'CPP/ADT',
+      best: '—',
+      avg: '—',
+      worst: '—',
+      space: '—',
+      desc: 'ADT mô tả giao diện phép toán (độc lập cài đặt); Data Structure là hiện thực cụ thể. template<typename T> viết mã tổng quát dùng lại nhiều kiểu; try/throw/catch bắt lỗi biên (pop rỗng, chia 0, sai index) tách khỏi giá trị trả về.',
+      note: 'Bổ sung đề cương HK261 Buổi 1 (ôn tập nền tảng từ CO1027).',
+      simTab: 'complexity'
     }
   ];
 

@@ -30,7 +30,18 @@ $$O(1) < O(\\log \\log n) < O(\\log n) < O(\\sqrt{n}) < O(n) < O(n \\log n) < O(
 > ⚠ **Bẫy hay gặp khi đi thi:**
 > - Hai vòng lặp **nối tiếp** chạy đến \`n\` và \`m\`: độ phức tạp là **$O(n + m)$** (KHÔNG phải $O(n \\cdot m)$!).
 > - Vòng lặp lồng nhau \`for(i=n; i>0; i/=2) for(j=0; j<i; j++)\`: tổng số bước là $n + n/2 + n/4 + \\dots \\le 2n \\implies$ **$O(n)$** (KHÔNG phải $O(n \\log n)$!).
-> - Vòng lặp có \`break\` ngay trong vòng trong ⇒ vòng trong chỉ chạy 1 lần ⇒ $O(n)$!`,
+> - Vòng lặp có \`break\` ngay trong vòng trong ⇒ vòng trong chỉ chạy 1 lần ⇒ $O(n)$!
+
+### 4. Ôn tập C++ Nền tảng Buổi 1 (Đề cương HK261: ADT · OOP · Templates · Exceptions)
+- **ADT (Abstract Data Type — Kiểu dữ liệu trừu tượng):** Định nghĩa *cái gì* cần làm (tập dữ liệu + giao diện các phép toán như \`push/pop\`, \`enqueue/dequeue\`), **chưa quan tâm** cài bên dưới bằng mảng hay Linked List. **Data Structure** mới là cách *hiện thực cụ thể* ADT đó trong bộ nhớ.
+- **Generic Programming (\`template <typename T>\`):** Cho phép viết 1 lớp/hàm dùng chung cho mọi kiểu dữ liệu (\`int\`, \`string\`, \`Student\`...) thay vì lặp code nhiều lần. Lưu ý kiểu \`T\` cần hỗ trợ toán tử dùng bên trong (như \`<\`, \`==\`).
+- **Exception Handling (\`try / throw / catch\`):** Dùng để bắt và xử lý tình huống bất thường (pop Stack rỗng, chia 0, truy cập chỉ số \`index < 0 || index >= size\`) mà không làm crash đột ngột hay trộn mã lỗi \`-1\` với dữ liệu hợp lệ.
+
+### 5. Giới thiệu lớp bài toán P & NP (Buổi 2 HK261)
+- **Lớp P (Polynomial time):** Các bài toán **giải được** trong thời gian đa thức $O(n^k)$ trên máy tất định (VD: Sorting $O(n\\log n)$, Binary Search, Dijkstra/Prim/Kruskal).
+- **Lớp NP (Nondeterministic Polynomial time):** Các bài toán mà nếu ai đó cho trước 1 lời giải ứng viên (*certificate*), ta có thể **kiểm chứng** nó đúng/sai trong thời gian đa thức (lưu ý: $P \\subseteq NP$; câu hỏi $P = NP?$ vẫn chưa có lời giải!).
+- **NP-Complete:** Các bài toán *khó nhất trong NP* (mọi bài toán NP đều quy về được nó trong thời gian đa thức), VD: \`SAT\`, \`3-SAT\`, \`Hamiltonian Cycle\`, \`Vertex Cover\`, quyết định \`TSP\`.
+- **NP-Hard:** Khó ít nhất bằng mọi bài trong NP (có thể **không** thuộc NP nếu không kiểm chứng nhanh được, VD: bài toán tối ưu TSP tổng quát, Halting Problem).`,
       formulas: `### Công thức Tổng thường gặp khi Đếm Vòng lặp
 - $\\sum_{i=1}^{n} 1 = n$, $\\quad \\sum_{i=1}^{n} i = \\frac{n(n+1)}{2} = \\Theta(n^2)$, $\\quad \\sum_{i=1}^{n} i^2 = \\frac{n(n+1)(2n+1)}{6} = \\Theta(n^3)$
 - Cấp số nhân giảm: $\\sum_{k=0}^{\\log_2 n} \\frac{n}{2^k} < 2n = \\Theta(n)$
@@ -116,7 +127,11 @@ $$p = \\log_k m = \\frac{\\log m}{\\log k}$$
 
 > ⚠ **Bẫy hay gặp khi đi thi:**
 > - Toán tử lũy thừa \`^\` là **liên kết PHẢI (right-associative)**: \`d ^ e ^ f\` phải hiểu là \`d ^ (e ^ f)\` ⇒ hậu tố \`def^^\` (Đề 202-DT Q12)!
-> - Trong **Circular Singly Linked List**, chỉ cần giữ **1 con trỏ \`tail\`** là thao tác được cả thêm cuối (\`tail\`) lẫn xóa đầu (\`tail->next\`) trong $O(1)$ (Đề HK232 Q17)!`,
+> - Trong **Circular Singly Linked List**, chỉ cần giữ **1 con trỏ \`tail\`** là thao tác được cả thêm cuối (\`tail\`) lẫn xóa đầu (\`tail->next\`) trong $O(1)$ (Đề HK232 Q17)!
+
+### 4. Các biến thể Danh sách khác (Buổi 3 HK261)
+- **Circular Linked List (DSLK vòng):** \`tail->next == head\` (đơn) hoặc thêm \`head->prev == tail\` (kép). Tiện cho duyệt xoay vòng Round-Robin; chú ý điều kiện dừng là \`cur != start\` (dùng \`do ... while\`) thay vì \`cur != nullptr\` để tránh lặp vô hạn!
+- **Sentinel / Dummy Head Node (Nút giả đầu/cuối):** Đặt 1 nút không chứa dữ liệu thật ở đầu (và có thể ở cuối) giúp **loại bỏ gần hết các câu \`if (head == nullptr)\`** khi chèn/xóa đầu — code sạch, ít lỗi con trỏ.`,
       formulas: `### Quy tắc Độ ưu tiên & Chuyển đổi Biểu thức
 1. **Độ ưu tiên toán tử:** \`^ \` (cao nhất, liên kết phải) \`>\` \`*, /\` (liên kết trái) \`>\` \`+, -\` (thấp nhất, liên kết trái).
 2. **Đọc Tiền tố (Prefix):** Duyệt **từ PHẢI sang TRÁI**; gặp toán tử pop \`a\` trước, \`b\` sau → tính \`a op b\`.
@@ -194,10 +209,13 @@ $$\\text{count} = (\\text{rear} - \\text{front} + m) \\bmod m + 1$$
 > - **HeapSort Best-case là $O(n\\log n)$** (KHÔNG phải $O(n)$ — Đề 221 Q34)!
 > - QuickSort trên khóa phân bố đều trong $[1, M]$ (Đề 181 Q27, 191 Q5): khi **$M \\ll N$** có rất nhiều phần tử trùng khóa → phân hoạch 2 chiều truyền thống dễ lệch thành $O(n^2)$ (cần 3-way partition); khi $M \\sim N$ hoặc $M \\gg N$ thì khóa ít trùng → chạy hiệu quả $O(n \\log n)$!
 
-### 4. Sắp xếp KHÔNG dựa trên so sánh (Non-Comparison Sorting) & External Sorting
-- **Counting Sort:** Đếm tần suất khóa nguyên trong đoạn $[0, k]$ → **$O(n + k)$**, ổn định, tốn $O(n + k)$ RAM.
+### 4. Sắp xếp KHÔNG dựa trên so sánh (Non-Comparison Sorting) & External Sorting (Buổi 8 HK261)
+- **Counting Sort:** Đếm tần suất khóa nguyên trong đoạn $[0, k]$, tính tổng tiền tố rồi đặt ngược từ cuối mảng → **$O(n + k)$**, **ổn định**, tốn $O(n + k)$ RAM. Chỉ hợp khi $k$ không quá lớn so với $n$.
 - **Radix Sort (LSD):** Sắp xếp từng chữ số từ hàng đơn vị lên bằng Queue/Counting Sort ổn định → **$O(d(n + k))$** với $d$ chữ số (phá vỡ cận dưới $\\Omega(n\\log n)$ của comparison sort!).
-- **External Sorting (K-way Merge):** Dùng khi dữ liệu **quá lớn không nằm vừa RAM** (chia file thành các run đã sort trên đĩa rồi trộn!).`,
+- **Bucket Sort:** Chia dữ liệu (thường phân bố đều trong $[0, 1)$) vào $n$ xô (buckets), sort từng xô rồi nối lại → **$O(n)$ trung bình**, **$O(n^2)$ xấu nhất** nếu mọi phần tử dồn hết vào 1 xô.
+- **External Sorting (Sắp xếp ngoài):** Dùng khi dữ liệu **quá lớn không nằm vừa RAM** (lưu trên đĩa cứng):
+  1. **Tạo Run (Run Generation):** Đọc từng khối vừa RAM (size $M$), sort nội bộ (hoặc dùng *Replacement Selection* tạo run dài trung bình $2M$) rồi ghi thành các file *run* đã sắp xếp.
+  2. **Trộn nhiều đường ($k$-Way Merge):** Mở đồng thời $k$ run, dùng **Min-Heap kích thước $k$** để chọn phần tử nhỏ nhất ghi ra đĩa — chỉ cần $\\lceil \\log_k R \\rceil$ lượt quét đĩa cho $R$ run! (*Polyphase Merge* tối ưu phân bố run theo số Fibonacci khi số file/băng từ hạn chế.)`,
       formulas: `### Công thức Số phép So sánh & Cận dưới Sắp xếp
 - **Cận dưới mọi giải thuật sắp xếp dựa trên so sánh (Comparison Sort):**
 $$\\Omega(n \\log_2 n) \\quad (\\text{vì cây quyết định có } n! \\text{ lá} \\implies h \\ge \\log_2(n!) = \\Theta(n\\log n))$$
@@ -246,16 +264,26 @@ $$\\max_{0 \\le k < i} a[k] \\le a[i] \\le \\min_{i < k < n} a[k]$$`,
       title: '4. Tìm kiếm & Bảng Băm (Searching & Hashing · L.O.3/4)',
       shortLabel: 'Tìm kiếm & Bảng Băm',
       examTopics: ['hashing'],
-      theory: `### 1. Các Giải thuật Tìm kiếm trên Mảng
+      theory: `### 1. Các Giải thuật Tìm kiếm & Danh sách Tự tổ chức (Buổi 9 HK261)
 - **Linear Search ($O(n)$):** Mảng bất kỳ.
 - **Binary Search ($O(\\log n)$):** Mảng đã sắp xếp. Kiểm tra \`mid = low + (high - low) / 2\`.
 - **Jump Search ($O(\\sqrt{n})$):** Nhảy bước \`m = √n\`, chỉ nhảy tiến (phù hợp hệ thống lùi tốn kém), sau đó dò tuyến tính trong khối chứa \`x\`.
+- **Exponential Search ($O(\\log i)$):** Nhảy nhân đôi \`1, 2, 4, 8, ...\` tìm khoảng chứa \`x\` rồi Binary Search — tối ưu khi \`x\` ở gần đầu hoặc mảng vô hạn.
 - **Interpolation Search ($O(\\log \\log n)$ đều, $O(n)$ xấu nhất):** Nội suy tuyến tính vị trí \`pos\` theo giá trị khóa \`x\`.
+- **Fibonacci Search ($O(\\log n)$):** Chia khoảng theo dãy số Fibonacci (chỉ dùng phép cộng/trừ, không chia 2).
+- **Danh sách Tự tổ chức (Self-Organizing Lists):** Sắp lại thứ tự danh sách sau mỗi lần tìm thấy khóa \`x\` để phần tử hay dùng tiến dần về đầu (giảm thời gian tìm trung bình trên dữ liệu không đều):
+  1. **Move-to-Front (MTF):** Đưa \`x\` **lên thẳng đầu danh sách** — thích ứng cực nhanh khi dữ liệu có tính cục bộ (mới dùng sẽ dùng lại).
+  2. **Transpose (Đổi chỗ kề):** Chỉ đổi chỗ \`x\` với **phần tử đứng ngay trước nó** — ổn định hơn, tránh 1 truy vấn lẻ đẩy phần tử hiếm lên đầu.
+  3. **Frequency Count (Đếm tần suất):** Lưu thêm biến đếm \`count\` số lần truy cập và sắp giảm dần theo \`count\` — tối ưu dài hạn nếu xác suất cố định, nhưng tốn thêm bộ nhớ đếm.
 
-### 2. Hàm Băm (Hash Functions) Phổ biến trong Đề thi
+### 2. Hàm Băm (Hash Functions) Phổ biến (Buổi 10 HK261)
 1. **Modulo Division:** $h(k) = k \\bmod M$ (chọn $M$ nguyên tố để giảm đụng độ) hoặc $(a \\cdot k + b) \\bmod M$.
 2. **Multiplication Method:** $h(k) = \\lfloor M \\cdot (k \\cdot A \\bmod 1) \\rfloor$, với $A = \\frac{\\sqrt{5}-1}{2} \\approx 0.6180339887$ (Đề 202-DT Q4).
-3. **Digit Extraction / Rotation / Folding / Mid-Square:** Trích chữ số, xoay chữ số \`rot(k, d) % M\` (Đề 231 Q29), gấp cộng các đoạn chữ số (Folding — Đề 193 Q15: \`442+205+883\` hoặc shift/boundary folding), bình phương lấy chữ số giữa.
+3. **Mid-Square (Bình phương giữa):** Tính $k^2$ rồi trích các **chữ số ở giữa** (mọi chữ số của $k$ đều ảnh hưởng tới kết quả!). VD: $k=56 \\implies k^2=3\\mathbf{13}6 \\implies h(56)=13$.
+4. **Folding (Phương pháp Gấp):** Chia khóa thành các đoạn bằng nhau rồi cộng lại \`% M\`:
+   - *Shift Folding:* giữ nguyên chiều các đoạn. VD \`12|34|56\` → \`(12 + 34 + 56) % 100 = 2\`.
+   - *Boundary Folding:* đảo ngược đoạn xen kẽ (đoạn ở giữa). VD \`12|43|56\` → \`(12 + 43 + 56) % 100 = 11\`.
+5. **Digit Extraction / Rotation / Radix Transformation:** Trích chữ số, xoay chữ số \`rot(k, d) % M\` (Đề 231 Q29), hoặc đổi cơ số của khóa rồi \`% M\`.
 
 ### 3. Giải quyết Đụng độ (Collision Resolution)
 - **Đụng độ (Collision):** Hai khóa **khác nhau** ($k_1 \\ne k_2$) nhưng cho **cùng** địa chỉ băm ($h(k_1) = h(k_2)$).
@@ -335,6 +363,11 @@ $$h(k) = \\left\\lfloor M \\cdot \\big((k \\cdot A) - \\lfloor k \\cdot A \\rflo
 - Tính chất: mọi khóa cây con trái $<$ gốc $\\le$ mọi khóa cây con phải.
 - **Tổ tiên chung thấp nhất (LCA) của $u, v$ trên BST (Đề 231 Q38):** Đi từ gốc, nút đầu tiên mà $u$ và $v$ nằm ở **2 phía khác nhau** (hoặc bằng chính nút đó) là LCA!
 - **Xóa nút có 2 con:** Thay bằng **lớn nhất cây con trái (In-order Predecessor)** (chuẩn HCMUT) hoặc nhỏ nhất cây con phải (Successor), rồi xóa nút thay thế đó.
+
+### 4. Cây Biểu thức (Expression Tree — Buổi 5 HK261)
+- Là cây nhị phân biểu diễn biểu thức số học/logic: **nút lá = toán hạng**, **nút trong = toán tử** (nên với toán tử 2 ngôi, \`số toán hạng = số toán tử + 1\`).
+- **3 phép duyệt tương ứng 3 ký pháp:** \`NLR\` → **Prefix**, \`LNR\` *(thêm cặp ngoặc mỗi nút trong)* → **Infix**, \`LRN\` → **Postfix**.
+- **Cách dựng từ Postfix bằng 1 Stack:** Gặp toán hạng → đẩy nút lá vào Stack; gặp toán tử \`op\` → pop **\`right\` trước, \`left\` sau**, tạo cây \`op(left, right)\` rồi đẩy lại Stack!
 
 > ⚠ **Bẫy hay gặp khi đi thi:**
 > - **Kiểm tra \`isBST\`:** KHÔNG ĐỦ nếu chỉ kiểm tra \`left->val < root->val < right->val\`! Phải duyệt **InOrder kiểm tra tăng dần** HOẶC truyền cặp cận \`(minNode, maxNode)\` (Đề 221 Q43, 231 Q10)!

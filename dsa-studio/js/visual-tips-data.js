@@ -1671,6 +1671,135 @@
         { id: 'floyd', label: '🔺 Floyd-Warshall (i→k→j)' }
       ],
       renderInteractiveSVG: buildGraphNegSVG
+    },
+    {
+      id: 'tip-bst-expr-tree',
+      moduleId: 'bst',
+      stageIds: ['bst-2'],
+      badge: '🌳 Đề cương HK261 · Buổi 5',
+      title: 'Cây Biểu thức (Expression Tree): 1 cây ra cả Prefix, Infix & Postfix!',
+      summary: 'Với cây biểu thức, **lá luôn là toán hạng** và **nút trong luôn là toán tử**. Dựng từ **Postfix** chỉ cần 1 Stack (nhớ pop **PHẢI trước, TRÁI sau**!).',
+      steps: [
+        '**Duyệt NLR (PreOrder):** ra ngay **Prefix** (`* + 3 4 - 5 2`).',
+        '**Duyệt LNR (InOrder có ngoặc):** ra ngay **Infix** (`((3 + 4) * (5 - 2))`).',
+        '**Duyệt LRN (PostOrder):** ra ngay **Postfix** (`3 4 + 5 2 - *`) — cũng là thứ tự tính toán tự nhiên (`7 * 3 = 21`)!'
+      ],
+      example: 'Bất biến hay hỏi thi: biểu thức toàn toán tử 2 ngôi luôn có **`số lá (toán hạng) = số nút trong (toán tử) + 1`**!',
+      svg: `
+        <svg viewBox="0 0 540 185" width="540" height="185" role="img" aria-label="Cây biểu thức cho ((3 + 4) * (5 - 2))">
+          <rect x="10" y="8" width="236" height="169" rx="9" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-cyan)" stroke-width="1.6"/>
+          <text x="128" y="25" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="10.2" font-weight="800" font-family="var(--font-mono)">CÂY ((3 + 4) * (5 - 2))</text>
+          ${dEdge(128, 56, 74, 102)}${dEdge(128, 56, 182, 102)}
+          ${dEdge(74, 102, 46, 146)}${dEdge(74, 102, 102, 146)}
+          ${dEdge(182, 102, 154, 146)}${dEdge(182, 102, 210, 146)}
+          ${dNode(128, 56, '*', { r: 15, fill: 'var(--svg-node-active)', stroke: 'var(--svg-stroke-amber)' })}
+          ${dNode(74, 102, '+', { r: 14, fill: 'var(--svg-node-queued)', stroke: 'var(--svg-stroke-violet)' })}
+          ${dNode(182, 102, '-', { r: 14, fill: 'var(--svg-node-queued)', stroke: 'var(--svg-stroke-violet)' })}
+          ${dNode(46, 146, '3', { r: 13, fill: 'var(--svg-node-visited)', stroke: 'var(--svg-stroke-emerald)' })}
+          ${dNode(102, 146, '4', { r: 13, fill: 'var(--svg-node-visited)', stroke: 'var(--svg-stroke-emerald)' })}
+          ${dNode(154, 146, '5', { r: 13, fill: 'var(--svg-node-visited)', stroke: 'var(--svg-stroke-emerald)' })}
+          ${dNode(210, 146, '2', { r: 13, fill: 'var(--svg-node-visited)', stroke: 'var(--svg-stroke-emerald)' })}
+
+          <rect x="260" y="8" width="270" height="169" rx="9" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-emerald)" stroke-width="1.6"/>
+          <text x="395" y="28" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="10.4" font-weight="800" font-family="var(--font-mono)">3 KÝ PHÁP &amp; CÁCH DỰNG BẰNG STACK</text>
+          <text x="276" y="54" fill="var(--svg-label-amber)" font-size="10" font-weight="800" font-family="var(--font-mono)">NLR (Prefix) :</text>
+          <text x="372" y="54" fill="var(--svg-node-text)" font-size="10" font-weight="700" font-family="var(--font-mono)">* + 3 4 - 5 2</text>
+          <text x="276" y="76" fill="var(--svg-label-cyan)" font-size="10" font-weight="800" font-family="var(--font-mono)">LNR (Infix)  :</text>
+          <text x="372" y="76" fill="var(--svg-node-text)" font-size="10" font-weight="700" font-family="var(--font-mono)">((3+4)*(5-2))</text>
+          <text x="276" y="98" fill="var(--svg-label-emerald)" font-size="10" font-weight="800" font-family="var(--font-mono)">LRN (Postfix):</text>
+          <text x="372" y="98" fill="var(--svg-node-text)" font-size="10" font-weight="700" font-family="var(--font-mono)">3 4 + 5 2 - *</text>
+          <line x1="274" y1="112" x2="516" y2="112" stroke="var(--svg-edge)" stroke-width="1" stroke-dasharray="3 3"/>
+          <text x="276" y="131" fill="var(--svg-label-rose)" font-size="9.6" font-weight="800" font-family="var(--font-mono)">Dựng từ Postfix gặp toán tử op:</text>
+          <text x="276" y="148" fill="var(--svg-node-text)" font-size="9.4" font-family="var(--font-mono)">R = pop(); L = pop(); push(op(L, R));</text>
+          <text x="276" y="165" fill="var(--svg-label-muted)" font-size="9" font-family="var(--font-mono)">Lá = toán hạng (4) · Nút trong = toán tử (3)</text>
+        </svg>`
+    },
+    {
+      id: 'tip-hsh-self-org',
+      moduleId: 'hashing',
+      stageIds: ['hsh-1'],
+      badge: '🔎 Đề cương HK261 · Buổi 9',
+      title: 'Danh sách Tự tổ chức (Self-Organizing List): MTF vs Transpose vs Count',
+      summary: 'Khi tần suất truy vấn **không đều** (một vài khóa gọi suốt), ta cho danh sách tự đẩy khóa vừa tìm thấy lên trước để lần sau đỡ duyệt xa!',
+      steps: [
+        '**Move-to-Front (MTF):** Tìm thấy `D` → cắt **`D` đưa thẳng lên đầu** (`[D, A, B, C, E]`). Phản ứng cực nhanh nhưng dễ bị 1 truy vấn lạ phá vị trí đầu.',
+        '**Transpose:** Chỉ đổi chỗ `D` với **phần tử liền trước (`C`)** (`[A, B, D, C, E]`). Mượt và bền hơn khi chạy lâu.',
+        '**Frequency Count:** Tăng `count[D]++` rồi sắp giảm dần theo `count`. Tối ưu xác suất cố định nhưng tốn bộ nhớ đếm.'
+      ],
+      example: 'Bắt đầu `[A, B, C, D, E]`, chuỗi tìm `D, B, D`: MTF cho **`[D, B, A, C, E]`**; Transpose cho **`[B, D, A, C, E]`**!',
+      svg: `
+        <svg viewBox="0 0 540 166" width="540" height="166" role="img" aria-label="So sánh 3 chiến lược danh sách tự tổ chức MTF, Transpose và Frequency Count">
+          <text x="270" y="20" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="10.8" font-weight="800" font-family="var(--font-mono)">Ban đầu: [ A ] → [ B ] → [ C ] → [ D ] → [ E ]   (vừa tìm thấy D)</text>
+
+          <rect x="14" y="34" width="512" height="36" rx="7" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-emerald)" stroke-width="1.5"/>
+          <text x="26" y="56" fill="var(--svg-label-emerald)" font-size="10" font-weight="800" font-family="var(--font-mono)">1. MTF (Lên đầu):</text>
+          <text x="168" y="56" fill="var(--svg-node-text)" font-size="10.2" font-weight="800" font-family="var(--font-mono)">[ D ] → [ A ] → [ B ] → [ C ] → [ E ]</text>
+          <text x="415" y="56" fill="var(--svg-label-muted)" font-size="9.2" font-family="var(--font-mono)">Nhanh nhạy nhất</text>
+
+          <rect x="14" y="79" width="512" height="36" rx="7" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-amber)" stroke-width="1.5"/>
+          <text x="26" y="101" fill="var(--svg-label-amber)" font-size="10" font-weight="800" font-family="var(--font-mono)">2. Transpose (Kề):</text>
+          <text x="168" y="101" fill="var(--svg-node-text)" font-size="10.2" font-weight="800" font-family="var(--font-mono)">[ A ] → [ B ] → [ D ] ↔ [ C ] → [ E ]</text>
+          <text x="415" y="101" fill="var(--svg-label-muted)" font-size="9.2" font-family="var(--font-mono)">Ít nhiễu nhất</text>
+
+          <rect x="14" y="124" width="512" height="36" rx="7" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-violet)" stroke-width="1.5"/>
+          <text x="26" y="146" fill="var(--svg-label-cyan)" font-size="10" font-weight="800" font-family="var(--font-mono)">3. Count (Đếm):</text>
+          <text x="168" y="146" fill="var(--svg-node-text)" font-size="10.2" font-weight="800" font-family="var(--font-mono)">D(1) → A(0) → B(0) → C(0) → E(0)</text>
+          <text x="415" y="146" fill="var(--svg-label-muted)" font-size="9.2" font-family="var(--font-mono)">Chuẩn dài hạn</text>
+        </svg>`
+    },
+    {
+      id: 'tip-srt-external',
+      moduleId: 'sorting',
+      stageIds: ['srt-5'],
+      badge: '💾 Đề cương HK261 · Buổi 8',
+      title: 'External Sorting: File quá lớn so với RAM thì sắp xếp thế nào?',
+      summary: 'Khi dữ liệu `100 GB` nhưng RAM chỉ có `4 GB`, không thể nạp hết mảng vào QuickSort! Ta dùng **2 pha: Tạo các Run đã sort trên đĩa → Trộn `k`-way bằng Min-Heap**.',
+      steps: [
+        '**Pha 1 (Run Generation):** Đọc từng khối vừa RAM (`M`), sort nội bộ (hoặc Replacement Selection cho run dài TB `2M`) rồi ghi thành `R` file *Run* tăng dần.',
+        '**Pha 2 (`k`-Way Merge):** Đưa phần tử đầu của mỗi Run vào **Min-Heap kích thước `k`**; liên tục pop phần tử nhỏ nhất ra file đích và nạp số tiếp theo từ đúng Run vừa pop!',
+        '**Số lượt quét đĩa:** giảm mạnh xuống **`⌈log_k R⌉` passes** (thay vì `log_2` như trộn 2 đường).'
+      ],
+      example: 'Ví dụ `1000` bản ghi, RAM chứa `100`: tạo `10` Runs rồi dùng **`10`-way merge (Min-Heap 10 phần tử)** trộn xong trong **1 lượt**!',
+      svg: `
+        <svg viewBox="0 0 540 176" width="540" height="176" role="img" aria-label="Quy trình External Sorting 2 pha với k-way merge bằng Min-Heap">
+          ${dArrowDefs('extsrt')}
+          <rect x="12" y="16" width="108" height="130" rx="8" fill="var(--svg-node-danger)" stroke="var(--svg-stroke-rose)" stroke-width="1.6"/>
+          <text x="66" y="42" text-anchor="middle" fill="var(--svg-label-rose)" font-size="9.8" font-weight="800" font-family="var(--font-mono)">FILE LỚN</text>
+          <text x="66" y="60" text-anchor="middle" fill="var(--svg-node-text)" font-size="9.2" font-family="var(--font-mono)">(N &gt;&gt; RAM)</text>
+          <text x="66" y="88" text-anchor="middle" fill="var(--svg-label-muted)" font-size="8.6" font-family="var(--font-mono)">Cắt khối</text>
+          <text x="66" y="102" text-anchor="middle" fill="var(--svg-label-muted)" font-size="8.6" font-family="var(--font-mono)">size = M</text>
+          <text x="66" y="122" text-anchor="middle" fill="var(--svg-label-amber)" font-size="8.8" font-weight="700" font-family="var(--font-mono)">Pha 1: Sort</text>
+
+          <line x1="122" y1="42" x2="154" y2="38" stroke="var(--svg-stroke-amber)" stroke-width="2" marker-end="url(#extsrt-amb)"/>
+          <line x1="122" y1="81" x2="154" y2="81" stroke="var(--svg-stroke-amber)" stroke-width="2" marker-end="url(#extsrt-amb)"/>
+          <line x1="122" y1="120" x2="154" y2="124" stroke="var(--svg-stroke-amber)" stroke-width="2" marker-end="url(#extsrt-amb)"/>
+
+          <rect x="158" y="20" width="108" height="32" rx="6" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-cyan)" stroke-width="1.5"/>
+          <text x="212" y="40" text-anchor="middle" fill="var(--svg-node-text)" font-size="9.2" font-weight="700" font-family="var(--font-mono)">Run 1: 2, 9, 14</text>
+          <rect x="158" y="65" width="108" height="32" rx="6" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-cyan)" stroke-width="1.5"/>
+          <text x="212" y="85" text-anchor="middle" fill="var(--svg-node-text)" font-size="9.2" font-weight="700" font-family="var(--font-mono)">Run 2: 1, 7, 20</text>
+          <rect x="158" y="110" width="108" height="32" rx="6" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-cyan)" stroke-width="1.5"/>
+          <text x="212" y="130" text-anchor="middle" fill="var(--svg-node-text)" font-size="9.2" font-weight="700" font-family="var(--font-mono)">Run 3: 4, 8, 15</text>
+
+          <line x1="268" y1="36" x2="300" y2="68" stroke="var(--svg-stroke-emerald)" stroke-width="2" marker-end="url(#extsrt-em)"/>
+          <line x1="268" y1="81" x2="300" y2="81" stroke="var(--svg-stroke-emerald)" stroke-width="2" marker-end="url(#extsrt-em)"/>
+          <line x1="268" y1="126" x2="300" y2="94" stroke="var(--svg-stroke-emerald)" stroke-width="2" marker-end="url(#extsrt-em)"/>
+
+          <rect x="304" y="42" width="104" height="78" rx="9" fill="var(--svg-node-active)" stroke="var(--svg-stroke-amber)" stroke-width="1.8"/>
+          <text x="356" y="69" text-anchor="middle" fill="var(--svg-label-amber)" font-size="9.8" font-weight="800" font-family="var(--font-mono)">MIN-HEAP</text>
+          <text x="356" y="85" text-anchor="middle" fill="var(--svg-node-text)" font-size="9" font-weight="700" font-family="var(--font-mono)">(size k = 3)</text>
+          <text x="356" y="103" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9" font-weight="800" font-family="var(--font-mono)">min = 1 → pop</text>
+
+          <line x1="410" y1="81" x2="438" y2="81" stroke="var(--svg-stroke-emerald)" stroke-width="2.4" marker-end="url(#extsrt-em)"/>
+
+          <rect x="442" y="34" width="88" height="94" rx="8" fill="var(--svg-node-visited)" stroke="var(--svg-stroke-emerald)" stroke-width="1.8"/>
+          <text x="486" y="60" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.5" font-weight="800" font-family="var(--font-mono)">OUTPUT</text>
+          <text x="486" y="80" text-anchor="middle" fill="var(--svg-node-text)" font-size="8.6" font-weight="700" font-family="var(--font-mono)">1, 2, 4, 7,</text>
+          <text x="486" y="95" text-anchor="middle" fill="var(--svg-node-text)" font-size="8.6" font-weight="700" font-family="var(--font-mono)">8, 9, 14,</text>
+          <text x="486" y="110" text-anchor="middle" fill="var(--svg-node-text)" font-size="8.6" font-weight="700" font-family="var(--font-mono)">15, 20 ✓</text>
+
+          <text x="270" y="162" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="8.9" font-weight="700" font-family="var(--font-mono)">Số lượt trộn đĩa: ⌈log_k(R)⌉   ·   Polyphase Merge tối ưu khi ít file tạm</text>
+        </svg>`
     }
   ];
 

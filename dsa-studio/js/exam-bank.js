@@ -16,7 +16,8 @@
     { id: 'ck171_193', name: '📜 Đề Cuối kỳ HK171 · HK181 · HK182 · HK191 · HK193' },
     { id: 'midterms', name: '🎯 Đề Giữa kỳ (HK232 · HK211 · HK212 · Review 241)' },
     { id: 'quizzes', name: '⚡ Tổng hợp Quiz 10 Chương (ThS. Vương Bá Thịnh & Trần Ngọc Bảo Duy)' },
-    { id: 'labs_coding', name: '💻 Đề thi Thực hành, Lab & Tự luận Code C++ (HK203 · Lab 211/241)' }
+    { id: 'labs_coding', name: '💻 Đề thi Thực hành, Lab & Tự luận Code C++ (HK203 · Lab 211/241)' },
+    { id: 'gemini_hk261', name: '✨ Đề ôn do Gemini tạo (Bổ sung đề cương HK261 — DCMH.CO2003.14.1)' }
   ];
 
   const EXAM_QUESTIONS = [
