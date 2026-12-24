@@ -496,8 +496,8 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
     // 4. Links [text](url)
     s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:var(--cyan)">$1</a>');
 
-    // 5. Bold, Italic, Strikethrough (protect snake_case underscores by requiring boundary)
-    s = s.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+    // 5. Bold, Italic, Strikethrough (protect snake_case underscores & allow nested *italic* inside **bold**)
+    s = s.replace(/\*\*((?:(?!\*\*)[^\n])+?)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/__([^_\n]+?)__/g, '<strong>$1</strong>');
     s = s.replace(/~~([^~\n]+?)~~/g, '<del>$1</del>');
     s = s.replace(/(^|[\s(>*])\*([^*\n]+?)\*(?=[\s.,;:!?)]|$)/g, '$1<em>$2</em>');
