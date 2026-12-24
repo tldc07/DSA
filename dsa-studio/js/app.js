@@ -1330,6 +1330,54 @@
     let searchQuery = '';
     let activeQId = EB.QUESTIONS[0] ? EB.QUESTIONS[0].id : null;
     const revealedSet = new Set();
+    const SHOW_TITLES_KEY = 'hcmut_dsa_sim_exam_show_titles_v1';
+    let showAllTitles = false;
+    try { showAllTitles = localStorage.getItem(SHOW_TITLES_KEY) === '1'; } catch (_) {}
+    const revealedTitleIds = new Set();
+
+    function isTitleVisible(qid) {
+      return showAllTitles || revealedTitleIds.has(qid);
+    }
+    function getSafeSourceLabel(q, visible) {
+      if (visible || !q || !q.source) return q ? q.source : '';
+      // Mask topic hint suffix inside Gemini HK261 source while title is hidden
+      if (q.examSet === 'gemini_hk261') {
+        return q.source.replace(/\s*\(Buổi\s+\d+:[^)]*\)\s*$/, '').trim();
+      }
+      return q.source;
+    }
+    function getListTitleLabel(item, idx) {
+      if (isTitleVisible(item.id)) return `${idx + 1}. ${item.title}`;
+      const srcShort = item.examSet === 'gemini_hk261' ? ' · Gemini HK261' : '';
+      return `Câu ${idx + 1}${srcShort} (đã ẩn tựa đề)`;
+    }
+    function getVizTitleForQuestion(q, idx) {
+      if (!q) return 'Cửa sổ Trực quan hóa Câu hỏi';
+      return isTitleVisible(q.id) ? q.title : `Câu ${idx + 1} — Trực quan hóa (đang ẩn tựa đề)`;
+    }
+
+    // Add global title toggle button right beside #exam-count-badge (no HTML duplication across 13 pages)
+    let toggleAllTitlesBtn = $('exam-toggle-all-titles-btn');
+    if (!toggleAllTitlesBtn && countBadge && countBadge.parentElement) {
+      const wrap = document.createElement('div');
+      wrap.className = 'flex items-center gap-2 flex-wrap';
+      countBadge.parentElement.insertBefore(wrap, countBadge);
+      toggleAllTitlesBtn = document.createElement('button');
+      toggleAllTitlesBtn.type = 'button';
+      toggleAllTitlesBtn.id = 'exam-toggle-all-titles-btn';
+      toggleAllTitlesBtn.className = 'btn btn-sm exam-toggle-all-btn';
+      wrap.appendChild(toggleAllTitlesBtn);
+      wrap.appendChild(countBadge);
+    }
+    function syncToggleAllTitlesBtn() {
+      if (!toggleAllTitlesBtn) return;
+      toggleAllTitlesBtn.textContent = showAllTitles ? '🙈 Ẩn tất cả tựa đề' : '👁 Hiện tất cả tựa đề';
+      toggleAllTitlesBtn.title = showAllTitles
+        ? 'Ẩn tựa đề gợi ý để luyện thi giống đề thật hơn'
+        : 'Hiện tựa đề tất cả câu hỏi trong danh sách và khung câu hỏi';
+      toggleAllTitlesBtn.classList.toggle('is-active', showAllTitles);
+    }
+    syncToggleAllTitlesBtn();
 
     // Persistent Tab-2 Exam Coding Runner & Short-Answer Grading state
     const EXAM_CODE_PASSED_KEY = 'hcmut_dsa_sim_exam_code_passed_v1';
@@ -1529,10 +1577,12 @@
           }
         }
         const typeTag = qt === 'coding' ? 'Code C++' : (qt === 'short' ? 'Điền số' : 'MCQ');
+        const labelTxt = getListTitleLabel(item, idx);
+        const titleVis = isTitleVisible(item.id);
         return `
           <button class="exam-list-item ${item.id === activeQId ? 'active' : ''}" data-qid="${esc(item.id)}">
             <span class="badge ${qt === 'coding' ? 'badge-violet' : (qt === 'short' ? 'badge-amber' : 'badge-cyan')}" style="flex-shrink:0">${typeTag}</span>
-            <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${idx + 1}. ${esc(item.title)}</span>
+            <span class="exam-list-label ${titleVis ? '' : 'is-masked'}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(labelTxt)}</span>
             ${stMark}
           </button>`;
       }).join('');
@@ -1690,16 +1740,23 @@
           </div>`;
       }
 
+      const titleVis = isTitleVisible(q.id);
       cardEl.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="badge badge-amber">${esc(q.source)}</span>
+            <span class="badge badge-amber" id="exam-q-source-badge">${esc(getSafeSourceLabel(q, titleVis))}</span>
             ${q.lo ? `<span class="badge badge-cyan">${esc(q.lo)}</span>` : ''}
             <span class="badge badge-violet">${esc(q.topic)}</span>
           </div>
           <span class="text-sm text-muted">Câu ${idx + 1} / ${items.length}</span>
         </div>
-        <h3 style="font-size:16px;margin-bottom:8px">${esc(q.title)}</h3>
+        <div class="exam-title-toggle-wrap">
+          <button type="button" class="exam-title-toggle ${titleVis ? 'is-open' : ''}" id="exam-title-toggle-btn" aria-expanded="${titleVis ? 'true' : 'false'}" aria-controls="exam-title-panel">
+            <span class="exam-title-caret" aria-hidden="true">${titleVis ? '▾' : '▸'}</span>
+            <span>${titleVis ? '🙈 Ẩn tựa đề câu hỏi' : '👁 Hiện tựa đề câu hỏi (đang ẩn để tránh lộ gợi ý)'}</span>
+          </button>
+          <h3 class="exam-title-revealed ${titleVis ? 'is-open' : ''}" id="exam-title-panel" ${titleVis ? '' : 'hidden'}>${esc(q.title)}</h3>
+        </div>
         <div class="exam-prompt">${fmtMd(q.prompt)}</div>
         ${interactionHtml}
         ${isRevealed ? `
@@ -1718,6 +1775,47 @@
           </div>
         </div>
       `;
+
+      // Wire per-question title toggle in-place (preserves inputs, code draft & simulator step!)
+      $('exam-title-toggle-btn')?.addEventListener('click', () => {
+        const nowVis = !isTitleVisible(q.id);
+        if (nowVis) revealedTitleIds.add(q.id);
+        else {
+          revealedTitleIds.delete(q.id);
+          if (showAllTitles) {
+            showAllTitles = false;
+            try { localStorage.setItem(SHOW_TITLES_KEY, '0'); } catch (_) {}
+            syncToggleAllTitlesBtn();
+          }
+        }
+        const btn = $('exam-title-toggle-btn');
+        const panel = $('exam-title-panel');
+        const srcBadge = $('exam-q-source-badge');
+        if (btn) {
+          btn.classList.toggle('is-open', nowVis);
+          btn.setAttribute('aria-expanded', nowVis ? 'true' : 'false');
+          btn.innerHTML = `<span class="exam-title-caret" aria-hidden="true">${nowVis ? '▾' : '▸'}</span><span>${nowVis ? '🙈 Ẩn tựa đề câu hỏi' : '👁 Hiện tựa đề câu hỏi (đang ẩn để tránh lộ gợi ý)'}</span>`;
+        }
+        if (panel) {
+          panel.classList.toggle('is-open', nowVis);
+          if (nowVis) panel.removeAttribute('hidden');
+          else panel.setAttribute('hidden', '');
+        }
+        if (srcBadge) srcBadge.textContent = getSafeSourceLabel(q, nowVis);
+        const vizTitleEl = $('exam-viz-title');
+        if (vizTitleEl) vizTitleEl.textContent = getVizTitleForQuestion(q, idx);
+        // Update matching row in list without resetting list scroll
+        listEl.querySelectorAll('[data-qid]').forEach((rowBtn, rIdx) => {
+          const item = items[rIdx];
+          if (!item) return;
+          const lbl = rowBtn.querySelector('.exam-list-label');
+          if (lbl) {
+            const v = isTitleVisible(item.id);
+            lbl.textContent = getListTitleLabel(item, rIdx);
+            lbl.classList.toggle('is-masked', !v);
+          }
+        });
+      });
 
       // Wire events
       cardEl.querySelectorAll('[data-choice-idx]').forEach(btn => {
@@ -2016,12 +2114,44 @@
         }
       });
 
-      // Auto-sync Side Visualizer!
+      // Auto-sync Side Visualizer! (Mask title when hidden so it doesn't spoil the question!)
       if (q.simConfig) {
-        examViz.loadConfig({ ...q.simConfig, title: q.title });
+        examViz.loadConfig({ ...q.simConfig, title: getVizTitleForQuestion(q, idx) });
       }
       appBridge.notifyContext();
     }
+
+    toggleAllTitlesBtn?.addEventListener('click', () => {
+      showAllTitles = !showAllTitles;
+      if (!showAllTitles) revealedTitleIds.clear();
+      try { localStorage.setItem(SHOW_TITLES_KEY, showAllTitles ? '1' : '0'); } catch (_) {}
+      syncToggleAllTitlesBtn();
+      const prevListScroll = listEl.scrollTop;
+      renderList();
+      listEl.scrollTop = prevListScroll;
+      // Update current question title toggle, source badge & viz title in-place without losing drafts!
+      const items = getFiltered();
+      const idx = items.findIndex(x => x.id === activeQId);
+      const q = items[idx];
+      if (!q) return;
+      const nowVis = isTitleVisible(q.id);
+      const btn = $('exam-title-toggle-btn');
+      const panel = $('exam-title-panel');
+      const srcBadge = $('exam-q-source-badge');
+      const vizTitleEl = $('exam-viz-title');
+      if (btn) {
+        btn.classList.toggle('is-open', nowVis);
+        btn.setAttribute('aria-expanded', nowVis ? 'true' : 'false');
+        btn.innerHTML = `<span class="exam-title-caret" aria-hidden="true">${nowVis ? '▾' : '▸'}</span><span>${nowVis ? '🙈 Ẩn tựa đề câu hỏi' : '👁 Hiện tựa đề câu hỏi (đang ẩn để tránh lộ gợi ý)'}</span>`;
+      }
+      if (panel) {
+        panel.classList.toggle('is-open', nowVis);
+        if (nowVis) panel.removeAttribute('hidden');
+        else panel.setAttribute('hidden', '');
+      }
+      if (srcBadge) srcBadge.textContent = getSafeSourceLabel(q, nowVis);
+      if (vizTitleEl) vizTitleEl.textContent = getVizTitleForQuestion(q, idx);
+    });
 
     setSel?.addEventListener('change', () => { activeSet = setSel.value; renderList(); renderQuestion(); });
     qtypeSel?.addEventListener('change', () => { activeQType = qtypeSel.value; renderList(); renderQuestion(); });

@@ -872,6 +872,64 @@ input:focus, select:focus, textarea:focus {
 }
 .exam-list-item.answered-correct { border-left: 4px solid var(--emerald); }
 .exam-list-item.answered-wrong { border-left: 4px solid var(--rose); }
+.exam-list-label.is-masked {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+.exam-toggle-all-btn {
+  padding: 3px 9px !important;
+  font-size: 11.5px !important;
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+.exam-toggle-all-btn:hover,
+.exam-toggle-all-btn.is-active {
+  border-color: var(--amber);
+  background: var(--amber-dim);
+  color: var(--amber);
+}
+.exam-title-toggle-wrap {
+  margin-bottom: 10px;
+}
+.exam-title-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.exam-title-toggle:hover {
+  border-color: var(--cyan);
+  color: var(--text-primary);
+}
+.exam-title-toggle.is-open {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--amber) 55%, var(--border));
+  background: var(--amber-dim);
+  color: var(--amber);
+}
+.exam-title-caret {
+  font-size: 11px;
+  line-height: 1;
+}
+.exam-title-revealed {
+  margin: 8px 0 0;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  border-left: 3.5px solid var(--amber);
+  background: var(--bg-input);
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
 
 .choice-btn {
   width: 100%;
