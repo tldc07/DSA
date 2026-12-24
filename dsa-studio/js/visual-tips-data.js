@@ -60,10 +60,10 @@
   /* -------------------- INTERACTIVE SVG BUILDER: AVL 4 CASES (LL / RR / LR / RL) -------------------- */
   function buildAVLRotationsSVG(mode) {
     const m = mode || 'all';
-    const D = { fill: 'var(--svg-node-danger)', stroke: 'var(--svg-stroke-rose)', bfFill: 'var(--svg-node-danger)', bfStroke: 'var(--svg-stroke-rose)', bfText: 'var(--svg-label-rose)' };
-    const A = { fill: 'var(--svg-node-active)', stroke: 'var(--svg-stroke-amber)', bfFill: 'var(--svg-node-active)', bfStroke: 'var(--svg-stroke-amber)', bfText: 'var(--svg-label-amber)' };
-    const V = { fill: 'var(--svg-node-visited)', stroke: 'var(--svg-stroke-emerald)', bfFill: 'var(--svg-node-visited)', bfStroke: 'var(--svg-stroke-emerald)', bfText: 'var(--svg-label-emerald)' };
-    const B = { fill: 'var(--svg-node-bg)', stroke: 'var(--svg-stroke-cyan)', bfFill: 'var(--svg-node-bg)', bfStroke: 'var(--svg-stroke-cyan)', bfText: 'var(--svg-label-cyan)' };
+    const D = { fill: 'var(--svg-node-danger)', stroke: 'var(--svg-stroke-rose)', bfFill: 'var(--svg-node-danger)', bfStroke: 'var(--svg-stroke-rose)', bfText: 'var(--svg-node-text)' };
+    const A = { fill: 'var(--svg-node-active)', stroke: 'var(--svg-stroke-amber)', bfFill: 'var(--svg-node-active)', bfStroke: 'var(--svg-stroke-amber)', bfText: 'var(--svg-node-text)' };
+    const V = { fill: 'var(--svg-node-visited)', stroke: 'var(--svg-stroke-emerald)', bfFill: 'var(--svg-node-visited)', bfStroke: 'var(--svg-stroke-emerald)', bfText: 'var(--svg-node-text)' };
+    const B = { fill: 'var(--svg-node-bg)', stroke: 'var(--svg-stroke-cyan)', bfFill: 'var(--svg-node-bg)', bfStroke: 'var(--svg-stroke-cyan)', bfText: 'var(--svg-node-text)' };
     const T_MOV = { fill: 'var(--svg-node-active)', stroke: 'var(--svg-stroke-amber)', w: 26, h: 22 };
     const T_DEF = { fill: 'var(--svg-node-queued)', stroke: 'var(--svg-stroke-violet)', w: 24, h: 21 };
 
@@ -72,7 +72,7 @@
         <svg viewBox="0 0 590 250" width="590" height="250" role="img" aria-label="Chi tiết phép xoay đơn LL rotateRight có BF và cây con T1 đến T4">
           ${dArrowDefs('avlll')}
           <rect x="8" y="8" width="248" height="202" rx="9" fill="none" stroke="var(--svg-stroke-rose)" stroke-width="1.3" stroke-dasharray="4 3"/>
-          <text x="132" y="25" text-anchor="middle" fill="var(--svg-label-rose)" font-size="11" font-weight="800" font-family="var(--font-mono)">TRƯỚC: Lệch TRÁI-TRÁI (LL — dáng /)</text>
+          <text x="132" y="25" text-anchor="middle" fill="var(--svg-label-rose)" font-size="9.9" font-weight="800" font-family="var(--font-mono)">TRƯỚC: Lệch TRÁI-TRÁI (LL — dáng /)</text>
 
           <!-- Before edges -->
           ${dEdge(162, 58, 108, 106)}${dEdge(162, 58, 212, 92)}
@@ -99,7 +99,7 @@
           <text x="295" y="135" text-anchor="middle" fill="var(--svg-label-amber)" font-size="8.6" font-weight="700" font-family="var(--font-mono)">sang 30→trái!</text>
 
           <rect x="334" y="8" width="248" height="202" rx="9" fill="none" stroke="var(--svg-stroke-emerald)" stroke-width="1.4"/>
-          <text x="458" y="25" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="11" font-weight="800" font-family="var(--font-mono)">SAU: Cân bằng hoàn toàn (Mọi BF = 0)</text>
+          <text x="458" y="25" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.9" font-weight="800" font-family="var(--font-mono)">SAU: Cân bằng hoàn toàn (Mọi BF = 0)</text>
 
           <!-- After edges -->
           ${dEdge(458, 66, 396, 118)}${dEdge(458, 66, 520, 118)}
@@ -126,7 +126,7 @@
         <svg viewBox="0 0 590 250" width="590" height="250" role="img" aria-label="Chi tiết phép xoay đơn RR rotateLeft có BF và cây con T1 đến T4">
           ${dArrowDefs('avlrr')}
           <rect x="8" y="8" width="248" height="202" rx="9" fill="none" stroke="var(--svg-stroke-rose)" stroke-width="1.3" stroke-dasharray="4 3"/>
-          <text x="132" y="25" text-anchor="middle" fill="var(--svg-label-rose)" font-size="11" font-weight="800" font-family="var(--font-mono)">TRƯỚC: Lệch PHẢI-PHẢI (RR — dáng \\)</text>
+          <text x="132" y="25" text-anchor="middle" fill="var(--svg-label-rose)" font-size="9.9" font-weight="800" font-family="var(--font-mono)">TRƯỚC: Lệch PHẢI-PHẢI (RR — dáng \\)</text>
 
           <!-- Before edges -->
           ${dEdge(94, 58, 46, 92)}${dEdge(94, 58, 148, 106)}
@@ -151,7 +151,7 @@
           <text x="295" y="135" text-anchor="middle" fill="var(--svg-label-amber)" font-size="8.6" font-weight="700" font-family="var(--font-mono)">sang 10→phải!</text>
 
           <rect x="334" y="8" width="248" height="202" rx="9" fill="none" stroke="var(--svg-stroke-emerald)" stroke-width="1.4"/>
-          <text x="458" y="25" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="11" font-weight="800" font-family="var(--font-mono)">SAU: Cân bằng hoàn toàn (Mọi BF = 0)</text>
+          <text x="458" y="25" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.9" font-weight="800" font-family="var(--font-mono)">SAU: Cân bằng hoàn toàn (Mọi BF = 0)</text>
 
           <!-- After edges -->
           ${dEdge(458, 66, 396, 118)}${dEdge(458, 66, 520, 118)}
@@ -175,7 +175,7 @@
 
     if (m === 'lr') {
       return `
-        <svg viewBox="0 0 650 256" width="650" height="256" role="img" aria-label="Chi tiết 2 bước xoay kép LR: rotateLeft con trái rồi rotateRight gốc">
+        <svg viewBox="0 0 650 264" width="650" height="264" role="img" aria-label="Chi tiết 2 bước xoay kép LR: rotateLeft con trái rồi rotateRight gốc">
           ${dArrowDefs('avllr')}
           <!-- Panel 1: Initial LR -->
           <rect x="6" y="8" width="186" height="206" rx="8" fill="none" stroke="var(--svg-stroke-rose)" stroke-width="1.3" stroke-dasharray="4 3"/>
@@ -229,15 +229,15 @@
           ${dNode(504, 120, '10', { r: 14, ...B, bf: '0', fs: 10 })}
           ${dNode(598, 120, '30', { r: 14, ...B, bf: '0', fs: 10 })}
 
-          <text x="325" y="230" text-anchor="middle" fill="var(--svg-label-amber)" font-size="9.8" font-weight="800" font-family="var(--font-mono)">Bước ① rotateLeft(10): T2 gắn sang phải 10 → dáng LL · Bước ② rotateRight(30): T3 gắn sang trái 30!</text>
-          <text x="325" y="246" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.4" font-weight="700" font-family="var(--font-mono)">Kết quả: Trung vị 20 LÊN ĐỈNH · InOrder không đổi: T1 &lt; 10 &lt; T2 &lt; 20 &lt; T3 &lt; 30 &lt; T4</text>
+          <text x="325" y="229" text-anchor="middle" fill="var(--svg-label-amber)" font-size="9.4" font-weight="800" font-family="var(--font-mono)">① rotateLeft(10): T2 sang phải 10 → dáng LL · ② rotateRight(30): T3 sang trái 30</text>
+          <text x="325" y="246" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.4" font-weight="700" font-family="var(--font-mono)">Trung vị 20 lên đỉnh · InOrder: T1 &lt; 10 &lt; T2 &lt; 20 &lt; T3 &lt; 30 &lt; T4</text>
         </svg>
         <div class="teach-tip-seq-bar mono">LR (Xoay kép = Trái con + Phải gốc): Nếu xoay phải 30 ngay mà chưa duỗi, góc gấp khúc chỉ lật sang RL chứ KHÔNG giảm chiều cao!</div>`;
     }
 
     if (m === 'rl') {
       return `
-        <svg viewBox="0 0 650 256" width="650" height="256" role="img" aria-label="Chi tiết 2 bước xoay kép RL: rotateRight con phải rồi rotateLeft gốc">
+        <svg viewBox="0 0 650 264" width="650" height="264" role="img" aria-label="Chi tiết 2 bước xoay kép RL: rotateRight con phải rồi rotateLeft gốc">
           ${dArrowDefs('avlrl')}
           <!-- Panel 1: Initial RL -->
           <rect x="6" y="8" width="186" height="206" rx="8" fill="none" stroke="var(--svg-stroke-rose)" stroke-width="1.3" stroke-dasharray="4 3"/>
@@ -291,8 +291,8 @@
           ${dNode(504, 120, '10', { r: 14, ...B, bf: '0', fs: 10 })}
           ${dNode(598, 120, '30', { r: 14, ...B, bf: '0', fs: 10 })}
 
-          <text x="325" y="230" text-anchor="middle" fill="var(--svg-label-amber)" font-size="9.8" font-weight="800" font-family="var(--font-mono)">Bước ① rotateRight(30): T3 gắn sang trái 30 → dáng RR · Bước ② rotateLeft(10): T2 gắn sang phải 10!</text>
-          <text x="325" y="246" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.4" font-weight="700" font-family="var(--font-mono)">Kết quả: Trung vị 20 LÊN ĐỈNH · InOrder không đổi: T1 &lt; 10 &lt; T2 &lt; 20 &lt; T3 &lt; 30 &lt; T4</text>
+          <text x="325" y="229" text-anchor="middle" fill="var(--svg-label-amber)" font-size="9.4" font-weight="800" font-family="var(--font-mono)">① rotateRight(30): T3 sang trái 30 → dáng RR · ② rotateLeft(10): T2 sang phải 10</text>
+          <text x="325" y="246" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.4" font-weight="700" font-family="var(--font-mono)">Trung vị 20 lên đỉnh · InOrder: T1 &lt; 10 &lt; T2 &lt; 20 &lt; T3 &lt; 30 &lt; T4</text>
         </svg>
         <div class="teach-tip-seq-bar mono">RL (Xoay kép = Phải con + Trái gốc): Đối xứng gương LR — gặp nhiều trong CK201 Q13 & CK182 C2!</div>`;
     }
@@ -303,7 +303,7 @@
         ${dArrowDefs('avlall')}
         <!-- CARD 1: LL -->
         <rect x="8" y="8" width="308" height="184" rx="10" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-cyan)" stroke-width="1.6"/>
-        <text x="162" y="28" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="11.5" font-weight="800" font-family="var(--font-mono)">1. LL (Left-Left, dáng /) · 1× Xoay Phải</text>
+        <text x="162" y="28" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="10.4" font-weight="800" font-family="var(--font-mono)">1. LL (Left-Left, dáng /) · 1× Xoay Phải</text>
         <!-- LL before -->
         ${dEdge(94, 62, 62, 98)}${dEdge(94, 62, 122, 90)}${dEdge(62, 98, 34, 134)}${dEdge(62, 98, 86, 126)}
         ${dTri(122, 90, 'T4', { ...T_DEF, w: 20, h: 17, fs: 7.6 })}${dTri(86, 126, 'T3', { ...T_MOV, w: 20, h: 17, fs: 7.6 })}
@@ -324,7 +324,7 @@
 
         <!-- CARD 2: RR -->
         <rect x="324" y="8" width="308" height="184" rx="10" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-cyan)" stroke-width="1.6"/>
-        <text x="478" y="28" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="11.5" font-weight="800" font-family="var(--font-mono)">2. RR (Right-Right, dáng \\) · 1× Xoay Trái</text>
+        <text x="478" y="28" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="10.4" font-weight="800" font-family="var(--font-mono)">2. RR (Right-Right, dáng \\) · 1× Xoay Trái</text>
         <!-- RR before -->
         ${dEdge(368, 62, 344, 90)}${dEdge(368, 62, 400, 98)}${dEdge(400, 98, 376, 126)}${dEdge(400, 98, 428, 134)}
         ${dTri(344, 90, 'T1', { ...T_DEF, w: 20, h: 17, fs: 7.6 })}${dTri(376, 126, 'T2', { ...T_MOV, w: 20, h: 17, fs: 7.6 })}
@@ -345,7 +345,7 @@
 
         <!-- CARD 3: LR -->
         <rect x="8" y="202" width="308" height="184" rx="10" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-amber)" stroke-width="1.6"/>
-        <text x="162" y="222" text-anchor="middle" fill="var(--svg-label-amber)" font-size="11.5" font-weight="800" font-family="var(--font-mono)">3. LR (Left-Right, gấp &lt;) · 2× Xoay Kép</text>
+        <text x="162" y="222" text-anchor="middle" fill="var(--svg-label-amber)" font-size="10.4" font-weight="800" font-family="var(--font-mono)">3. LR (Left-Right, gấp &lt;) · 2× Xoay Kép</text>
         <!-- LR before -->
         ${dEdge(94, 256, 46, 294)}${dEdge(94, 256, 122, 286)}${dEdge(46, 294, 28, 322)}${dEdge(46, 294, 78, 328)}
         ${dTri(122, 286, 'T4', { ...T_DEF, w: 18, h: 15, fs: 7 })}${dTri(28, 322, 'T1', { ...T_DEF, w: 18, h: 15, fs: 7 })}
@@ -367,7 +367,7 @@
 
         <!-- CARD 4: RL -->
         <rect x="324" y="202" width="308" height="184" rx="10" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-amber)" stroke-width="1.6"/>
-        <text x="478" y="222" text-anchor="middle" fill="var(--svg-label-amber)" font-size="11.5" font-weight="800" font-family="var(--font-mono)">4. RL (Right-Left, gấp &gt;) · 2× Xoay Kép</text>
+        <text x="478" y="222" text-anchor="middle" fill="var(--svg-label-amber)" font-size="10.4" font-weight="800" font-family="var(--font-mono)">4. RL (Right-Left, gấp &gt;) · 2× Xoay Kép</text>
         <!-- RL before -->
         ${dEdge(368, 256, 342, 286)}${dEdge(368, 256, 416, 294)}${dEdge(416, 294, 384, 328)}${dEdge(416, 294, 434, 322)}
         ${dTri(342, 286, 'T1', { ...T_DEF, w: 18, h: 15, fs: 7 })}${dTri(434, 322, 'T4', { ...T_DEF, w: 18, h: 15, fs: 7 })}
@@ -488,7 +488,7 @@
 
     if (m === 'zig') {
       return `
-        <svg viewBox="0 0 540 206" width="540" height="206" role="img" aria-label="Splay Tree phép Zig đơn khi x là con trực tiếp của gốc">
+        <svg viewBox="0 0 540 220" width="540" height="220" role="img" aria-label="Splay Tree phép Zig đơn khi x là con trực tiếp của gốc">
           ${dArrowDefs('spz')}
           <rect x="16" y="10" width="210" height="162" rx="8" fill="none" stroke="var(--svg-stroke-cyan)" stroke-width="1.4" stroke-dasharray="4 3"/>
           <text x="121" y="28" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">TRƯỚC: x là con gốc p</text>
@@ -508,7 +508,8 @@
           ${dNode(404, 64, 'x=10', { r: 16, ...V, fs: 8.8 })}
           ${dNode(452, 108, 'p=20', { r: 16, ...B, fs: 8.8 })}
 
-          <text x="270" y="192" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.8" font-weight="800" font-family="var(--font-mono)">Chỉ dùng khi không còn ông nội (cha p chính là gốc). T2 chuyển từ phải x sang trái p!</text>
+          <text x="270" y="191" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.6" font-weight="800" font-family="var(--font-mono)">Chỉ dùng khi không còn ông nội (cha p là gốc)</text>
+          <text x="270" y="207" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="9.4" font-weight="700" font-family="var(--font-mono)">T2 chuyển từ con phải x sang con trái p!</text>
         </svg>`;
     }
 
@@ -558,26 +559,27 @@
     const m = mode || 'sll-ins';
     if (m === 'sll-del') {
       return `
-        <svg viewBox="0 0 500 174" width="500" height="174" role="img" aria-label="Xóa nút trên Singly Linked List an toàn">
+        <svg viewBox="0 0 500 188" width="500" height="188" role="img" aria-label="Xóa nút trên Singly Linked List an toàn">
           ${dArrowDefs('lldel')}
           <rect x="26" y="66" width="94" height="38" rx="7" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-cyan)" stroke-width="2"/>
           <text x="73" y="89" text-anchor="middle" fill="var(--svg-node-text)" font-size="11.5" font-weight="800" font-family="var(--font-mono)">prev (10)</text>
           <rect x="198" y="66" width="104" height="38" rx="7" fill="var(--svg-node-danger)" stroke="var(--svg-stroke-rose)" stroke-width="2.2" stroke-dasharray="4 2"/>
-          <text x="250" y="84" text-anchor="middle" fill="var(--svg-node-text)" font-size="11" font-weight="800" font-family="var(--font-mono)">q (20) ✗</text>
-          <text x="250" y="98" text-anchor="middle" fill="var(--svg-label-rose)" font-size="8.6" font-weight="700" font-family="var(--font-mono)">② delete q;</text>
+          <text x="250" y="83" text-anchor="middle" fill="var(--svg-node-text)" font-size="11" font-weight="800" font-family="var(--font-mono)">q (20) ✗</text>
+          <text x="250" y="97" text-anchor="middle" fill="var(--svg-node-text)" font-size="8.8" font-weight="700" font-family="var(--font-mono)" opacity="0.88">② delete q;</text>
           <rect x="378" y="66" width="96" height="38" rx="7" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-cyan)" stroke-width="2"/>
           <text x="426" y="89" text-anchor="middle" fill="var(--svg-node-text)" font-size="11.5" font-weight="800" font-family="var(--font-mono)">next (30)</text>
           <line x1="120" y1="85" x2="192" y2="85" stroke="var(--svg-stroke-rose)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#lldel-rs)"/>
           <line x1="302" y1="85" x2="372" y2="85" stroke="var(--svg-stroke-rose)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#lldel-rs)"/>
           <path d="M 74 64 Q 250 10 420 60" fill="none" stroke="var(--svg-stroke-emerald)" stroke-width="2.6" marker-end="url(#lldel-em)"/>
           <text x="250" y="24" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="10.8" font-weight="800" font-family="var(--font-mono)">① q = prev-&gt;next;  prev-&gt;next = q-&gt;next;</text>
-          <text x="250" y="136" text-anchor="middle" fill="var(--svg-label-amber)" font-size="10" font-weight="800" font-family="var(--font-mono)">⚠ Nếu delete q trước khi nối tắt → Use-After-Free &amp; mất phần đuôi 30!</text>
-          <text x="250" y="156" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="9.5" font-family="var(--font-mono)">Trường hợp biên: Nếu xóa head hoặc tail (hoặc list còn 1 nút) nhớ cập nhật cả head &amp; tail!</text>
+          <text x="250" y="134" text-anchor="middle" fill="var(--svg-label-amber)" font-size="9.8" font-weight="800" font-family="var(--font-mono)">⚠ Nếu delete q trước khi nối tắt → mất đuôi 30!</text>
+          <text x="250" y="156" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="9.4" font-weight="700" font-family="var(--font-mono)">Trường hợp biên: Xóa head / tail (hoặc list 1 nút)</text>
+          <text x="250" y="172" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="9.4" font-weight="700" font-family="var(--font-mono)">→ nhớ cập nhật lại cả head &amp; tail!</text>
         </svg>`;
     }
     if (m === 'dll-ins') {
       return `
-        <svg viewBox="0 0 540 190" width="540" height="190" role="img" aria-label="Chèn nút giữa Doubly Linked List theo 4 bước con trỏ">
+        <svg viewBox="0 0 540 206" width="540" height="206" role="img" aria-label="Chèn nút giữa Doubly Linked List theo 4 bước con trỏ">
           ${dArrowDefs('dlli')}
           <rect x="20" y="34" width="102" height="38" rx="7" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-cyan)" stroke-width="2"/>
           <text x="71" y="57" text-anchor="middle" fill="var(--svg-node-text)" font-size="11.5" font-weight="800" font-family="var(--font-mono)">prev (10)</text>
@@ -601,7 +603,8 @@
           <!-- ④ prev->next = p -->
           <path d="M 86 74 Q 96 150 212 142" fill="none" stroke="var(--svg-stroke-amber)" stroke-width="2.2" marker-end="url(#dlli-amb)"/>
           <text x="122" y="156" text-anchor="middle" fill="var(--svg-label-amber)" font-size="9.5" font-weight="800" font-family="var(--font-mono)">④ prev-&gt;next = p</text>
-          <text x="270" y="180" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="9.6" font-weight="800" font-family="var(--font-mono)">Quy tắc nhớ: Gán 2 tay của nút mới p TRƯỚC (①, ②), rồi mới sửa 2 nút láng giềng (③, ④)!</text>
+          <text x="270" y="178" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="9.6" font-weight="800" font-family="var(--font-mono)">Quy tắc nhớ: Gán 2 tay của nút mới p TRƯỚC (①, ②)</text>
+          <text x="270" y="194" text-anchor="middle" fill="var(--svg-label-amber)" font-size="9.4" font-weight="700" font-family="var(--font-mono)">rồi mới sửa 2 nút láng giềng next &amp; prev (③, ④)!</text>
         </svg>`;
     }
     // default 'sll-ins'
@@ -741,7 +744,7 @@
   function buildSortingDeepSVG(mode) {
     if (mode === 'merge') {
       return `
-        <svg viewBox="0 0 560 194" width="560" height="194" role="img" aria-label="Cơ chế trộn Merge 2 mảng con đã sắp xếp bằng 2 con trỏ i và j">
+        <svg viewBox="0 0 560 210" width="560" height="210" role="img" aria-label="Cơ chế trộn Merge 2 mảng con đã sắp xếp bằng 2 con trỏ i và j">
           ${dArrowDefs('mrg')}
           <text x="140" y="22" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">Nửa TRÁI (đã tăng)</text>
           <text x="420" y="22" text-anchor="middle" fill="var(--svg-label-amber)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">Nửa PHẢI (đã tăng)</text>
@@ -760,11 +763,12 @@
           <!-- Result -->
           <rect x="108" y="128" width="54" height="34" rx="5" fill="var(--svg-node-visited)" stroke="var(--svg-stroke-emerald)" stroke-width="2"/><text x="135" y="149" text-anchor="middle" fill="var(--svg-node-text)" font-size="12.5" font-weight="800" font-family="var(--font-mono)">3 ✓</text>
           <rect x="168" y="128" width="54" height="34" rx="5" fill="var(--svg-node-active)" stroke="var(--svg-stroke-amber)" stroke-width="2.4"/><text x="195" y="149" text-anchor="middle" fill="var(--svg-node-text)" font-size="12.5" font-weight="800" font-family="var(--font-mono)">7</text>
-          <rect x="228" y="128" width="54" height="34" rx="5" fill="var(--svg-node-bg)" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="3 2"/><text x="255" y="149" text-anchor="middle" fill="var(--svg-label-muted)" font-size="10" font-family="var(--font-mono)">?</text>
-          <rect x="288" y="128" width="54" height="34" rx="5" fill="var(--svg-node-bg)" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="3 2"/><text x="315" y="149" text-anchor="middle" fill="var(--svg-label-muted)" font-size="10" font-family="var(--font-mono)">?</text>
-          <rect x="348" y="128" width="54" height="34" rx="5" fill="var(--svg-node-bg)" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="3 2"/><text x="375" y="149" text-anchor="middle" fill="var(--svg-label-muted)" font-size="10" font-family="var(--font-mono)">?</text>
-          <rect x="408" y="128" width="54" height="34" rx="5" fill="var(--svg-node-bg)" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="3 2"/><text x="435" y="149" text-anchor="middle" fill="var(--svg-label-muted)" font-size="10" font-family="var(--font-mono)">?</text>
-          <text x="280" y="182" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.6" font-weight="800" font-family="var(--font-mono)">Dùng L[i] ≤ R[j] (có dấu =) ⇒ GIỮ ỔN ĐỊNH (Stable)! Thời gian O(n log n), RAM phụ O(n).</text>
+          <rect x="228" y="128" width="54" height="34" rx="5" fill="var(--svg-node-bg)" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="3 2"/><text x="255" y="149" text-anchor="middle" fill="var(--svg-node-text)" opacity="0.55" font-size="10.5" font-weight="700" font-family="var(--font-mono)">?</text>
+          <rect x="288" y="128" width="54" height="34" rx="5" fill="var(--svg-node-bg)" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="3 2"/><text x="315" y="149" text-anchor="middle" fill="var(--svg-node-text)" opacity="0.55" font-size="10.5" font-weight="700" font-family="var(--font-mono)">?</text>
+          <rect x="348" y="128" width="54" height="34" rx="5" fill="var(--svg-node-bg)" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="3 2"/><text x="375" y="149" text-anchor="middle" fill="var(--svg-node-text)" opacity="0.55" font-size="10.5" font-weight="700" font-family="var(--font-mono)">?</text>
+          <rect x="408" y="128" width="54" height="34" rx="5" fill="var(--svg-node-bg)" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="3 2"/><text x="435" y="149" text-anchor="middle" fill="var(--svg-node-text)" opacity="0.55" font-size="10.5" font-weight="700" font-family="var(--font-mono)">?</text>
+          <text x="280" y="182" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.6" font-weight="800" font-family="var(--font-mono)">Dùng L[i] ≤ R[j] (có dấu =) ⇒ GIỮ ỔN ĐỊNH (Stable)!</text>
+          <text x="280" y="198" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="9.4" font-weight="700" font-family="var(--font-mono)">Thời gian: O(n log n) mọi trường hợp · RAM phụ: O(n)</text>
         </svg>`;
     }
     if (mode === 'lomuto-hoare') {
@@ -775,7 +779,7 @@
           <text x="146" y="30" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="11" font-weight="800" font-family="var(--font-mono)">LOMUTO (1 chiều → Pivot CUỐI)</text>
           <rect x="26" y="54" width="76" height="36" rx="5" fill="var(--svg-node-visited)" stroke="var(--svg-stroke-emerald)" stroke-width="1.6"/><text x="64" y="76" text-anchor="middle" fill="var(--svg-node-text)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">≤ pivot</text>
           <rect x="106" y="54" width="76" height="36" rx="5" fill="var(--svg-node-queued)" stroke="var(--svg-stroke-violet)" stroke-width="1.6"/><text x="144" y="76" text-anchor="middle" fill="var(--svg-node-text)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">&gt; pivot</text>
-          <rect x="186" y="54" width="44" height="36" rx="5" fill="var(--svg-node-bg)" stroke="var(--svg-edge)" stroke-width="1.4" stroke-dasharray="3 2"/><text x="208" y="76" text-anchor="middle" fill="var(--svg-label-muted)" font-size="9.5" font-family="var(--font-mono)">?</text>
+          <rect x="186" y="54" width="44" height="36" rx="5" fill="var(--svg-node-bg)" stroke="var(--svg-edge)" stroke-width="1.4" stroke-dasharray="3 2"/><text x="208" y="76" text-anchor="middle" fill="var(--svg-node-text)" opacity="0.55" font-size="10" font-weight="700" font-family="var(--font-mono)">?</text>
           <rect x="234" y="54" width="34" height="36" rx="5" fill="var(--svg-node-active)" stroke="var(--svg-stroke-amber)" stroke-width="2"/><text x="251" y="76" text-anchor="middle" fill="var(--svg-node-text)" font-size="10" font-weight="800" font-family="var(--font-mono)">P</text>
           <text x="104" y="108" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.2" font-weight="800" font-family="var(--font-mono)">↑ i</text>
           <text x="186" y="108" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="9.2" font-weight="800" font-family="var(--font-mono)">↑ j (→)</text>
@@ -787,7 +791,7 @@
           <text x="434" y="30" text-anchor="middle" fill="var(--svg-label-amber)" font-size="11" font-weight="800" font-family="var(--font-mono)">HOARE (2 đầu ←→ Pivot ĐẦU)</text>
           <rect x="314" y="54" width="34" height="36" rx="5" fill="var(--svg-node-active)" stroke="var(--svg-stroke-amber)" stroke-width="2"/><text x="331" y="76" text-anchor="middle" fill="var(--svg-node-text)" font-size="10" font-weight="800" font-family="var(--font-mono)">P</text>
           <rect x="352" y="54" width="76" height="36" rx="5" fill="var(--svg-node-visited)" stroke="var(--svg-stroke-emerald)" stroke-width="1.6"/><text x="390" y="76" text-anchor="middle" fill="var(--svg-node-text)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">≤ pivot</text>
-          <rect x="432" y="54" width="44" height="36" rx="5" fill="var(--svg-node-bg)" stroke="var(--svg-edge)" stroke-width="1.4" stroke-dasharray="3 2"/><text x="454" y="76" text-anchor="middle" fill="var(--svg-label-muted)" font-size="9.5" font-family="var(--font-mono)">?</text>
+          <rect x="432" y="54" width="44" height="36" rx="5" fill="var(--svg-node-bg)" stroke="var(--svg-edge)" stroke-width="1.4" stroke-dasharray="3 2"/><text x="454" y="76" text-anchor="middle" fill="var(--svg-node-text)" opacity="0.55" font-size="10" font-weight="700" font-family="var(--font-mono)">?</text>
           <rect x="480" y="54" width="76" height="36" rx="5" fill="var(--svg-node-queued)" stroke="var(--svg-stroke-violet)" stroke-width="1.6"/><text x="518" y="76" text-anchor="middle" fill="var(--svg-node-text)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">≥ pivot</text>
           <text x="410" y="108" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.2" font-weight="800" font-family="var(--font-mono)">i →</text>
           <text x="492" y="108" text-anchor="middle" fill="var(--svg-label-amber)" font-size="9.2" font-weight="800" font-family="var(--font-mono)">← j</text>
@@ -1110,7 +1114,7 @@
       ],
       example: 'Mảng gốc `[29, 10, 14, 37, 13]` sau Pass 1: `[10, 29, 14, 37, 13]` → phần đuôi `14, 37, 13` y nguyên nên là **Insertion / Selection** (chú ý ở Pass 2: Insertion thành `[10, 14, 29, 37, 13]`, còn Selection chốt `13` lên vị trí 1!).',
       svg: `
-        <svg viewBox="0 0 500 196" width="500" height="196" role="img" aria-label="Dấu vân tay 4 thuật toán Sorting">
+        <svg viewBox="0 0 536 196" width="536" height="196" role="img" aria-label="Dấu vân tay 4 thuật toán Sorting">
           <text x="16" y="20" fill="var(--svg-label-muted)" font-size="10.5" font-weight="700" font-family="var(--font-mono)">Gốc: [ 29, 10, 14, 37, 13 ] — Dấu hiệu nhận diện nhanh:</text>
 
           <!-- Selection -->
@@ -1140,8 +1144,8 @@
           <rect x="308" y="114" width="38" height="26" rx="5" fill="var(--svg-node-danger)" stroke="var(--svg-stroke-rose)" stroke-width="2"/><text x="327" y="131" text-anchor="middle" fill="var(--svg-node-text)" font-size="11.5" font-weight="800" font-family="var(--font-mono)">37</text>
           <text x="356" y="131" fill="var(--svg-label-rose)" font-size="10" font-weight="700" font-family="var(--font-mono)">← Max nổi bọt về cuối</text>
 
-          <text x="250" y="166" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="10.2" font-weight="700" font-family="var(--font-mono)">★ Ổn định (Stable): Insertion, Bubble, Merge</text>
-          <text x="250" y="182" text-anchor="middle" fill="var(--svg-label-rose)" font-size="10.2" font-weight="700" font-family="var(--font-mono)">Không ổn định: Selection, Shell, Quick, Heap</text>
+          <text x="268" y="166" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="10.2" font-weight="700" font-family="var(--font-mono)">★ Ổn định (Stable): Insertion, Bubble, Merge</text>
+          <text x="268" y="182" text-anchor="middle" fill="var(--svg-label-rose)" font-size="10.2" font-weight="700" font-family="var(--font-mono)">Không ổn định: Selection, Shell, Quick, Heap</text>
         </svg>`
     },
     {
@@ -1212,31 +1216,32 @@
       ],
       example: 'Chèn `10, 21, 32` vào bảng `M = 11` (cùng dư 10 → khe `10, 0, 1`). Khi xóa `21` ở khe `0` → ghi `DEL`. Tìm `32`: khe `10` (10) → nhảy qua khe `0` (`DEL`) → thấy `32` ở khe `1`!',
       svg: `
-        <svg viewBox="0 0 500 150" width="500" height="150" role="img" aria-label="Quy tắc bia mộ Tombstone DEL trong bảng băm">
+        <svg viewBox="0 0 500 166" width="500" height="166" role="img" aria-label="Quy tắc bia mộ Tombstone DEL trong bảng băm">
           <defs>
             <marker id="tip-hs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9z" fill="var(--svg-stroke-emerald)"/></marker>
           </defs>
           <!-- Slots -->
           <rect x="28" y="64" width="84" height="44" rx="7" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-cyan)" stroke-width="1.8"/>
-          <text x="70" y="81" text-anchor="middle" fill="var(--svg-label-muted)" font-size="9.5" font-family="var(--font-mono)">[10] OCC</text>
+          <text x="70" y="81" text-anchor="middle" fill="var(--svg-node-text)" opacity="0.72" font-size="9.5" font-weight="700" font-family="var(--font-mono)">[10] OCC</text>
           <text x="70" y="99" text-anchor="middle" fill="var(--svg-node-text)" font-size="13" font-weight="800" font-family="var(--font-mono)">10</text>
 
           <rect x="134" y="64" width="84" height="44" rx="7" fill="var(--svg-node-queued)" stroke="var(--svg-stroke-violet)" stroke-width="2.2"/>
           <text x="176" y="81" text-anchor="middle" fill="var(--svg-node-text)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">[0] 🪦 DEL</text>
-          <text x="176" y="99" text-anchor="middle" fill="var(--svg-node-text)" font-size="12" font-weight="800" font-family="var(--font-mono)">(đã xóa 21)</text>
+          <text x="176" y="99" text-anchor="middle" fill="var(--svg-node-text)" font-size="11.5" font-weight="800" font-family="var(--font-mono)">(đã xóa 21)</text>
 
           <rect x="240" y="64" width="84" height="44" rx="7" fill="var(--svg-node-visited)" stroke="var(--svg-stroke-emerald)" stroke-width="2.4"/>
           <text x="282" y="81" text-anchor="middle" fill="var(--svg-node-visited-text)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">[1] FOUND ✓</text>
           <text x="282" y="99" text-anchor="middle" fill="var(--svg-node-text)" font-size="13" font-weight="800" font-family="var(--font-mono)">32</text>
 
           <rect x="346" y="64" width="120" height="44" rx="7" fill="var(--svg-node-bg)" stroke="var(--svg-edge)" stroke-width="1.5" stroke-dasharray="4 3"/>
-          <text x="406" y="81" text-anchor="middle" fill="var(--svg-label-muted)" font-size="9.5" font-family="var(--font-mono)">[2] EMPTY</text>
-          <text x="406" y="99" text-anchor="middle" fill="var(--svg-label-rose)" font-size="11" font-weight="800" font-family="var(--font-mono)">🛑 Dừng Search</text>
+          <text x="406" y="81" text-anchor="middle" fill="var(--svg-node-text)" opacity="0.72" font-size="9.5" font-weight="700" font-family="var(--font-mono)">[2] EMPTY</text>
+          <text x="406" y="99" text-anchor="middle" fill="var(--svg-node-text)" font-size="10.8" font-weight="800" font-family="var(--font-mono)">🛑 Dừng Search</text>
 
           <!-- Hop arc -->
           <path d="M 70 60 Q 176 14 278 58" fill="none" stroke="var(--svg-stroke-emerald)" stroke-width="2.4" marker-end="url(#tip-hs)"/>
-          <text x="176" y="24" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="11" font-weight="800" font-family="var(--font-mono)">Tìm 32: nhảy XUYÊN QUA [0] DEL → thấy ở [1]!</text>
-          <text x="250" y="134" text-anchor="middle" fill="var(--svg-label-amber)" font-size="10.5" font-weight="700" font-family="var(--font-mono)">Chèn mới: Tái dùng ô [0] DEL (nhưng vẫn kiểm tra trùng tới [2] EMPTY!)</text>
+          <text x="176" y="24" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">Tìm 32: nhảy qua [0] DEL → thấy ở [1]!</text>
+          <text x="250" y="134" text-anchor="middle" fill="var(--svg-label-amber)" font-size="10" font-weight="700" font-family="var(--font-mono)">Chèn mới: Tái dùng ô [0] DEL</text>
+          <text x="250" y="150" text-anchor="middle" fill="var(--svg-label-cyan)" font-size="9.6" font-weight="700" font-family="var(--font-mono)">(vẫn dò kiểm tra trùng tới [2] EMPTY!)</text>
         </svg>`
     },
     {
@@ -1582,7 +1587,7 @@
           </defs>
           <!-- Left: Cycle (Back-edge to Yellow 1) -->
           <rect x="12" y="10" width="226" height="136" rx="8" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-rose)" stroke-width="1.8"/>
-          <text x="125" y="29" text-anchor="middle" fill="var(--svg-label-rose)" font-size="11" font-weight="800" font-family="var(--font-mono)">⚠️ Trỏ về VÀNG (1) = CHU TRÌNH!</text>
+          <text x="125" y="29" text-anchor="middle" fill="var(--svg-label-rose)" font-size="9.8" font-weight="800" font-family="var(--font-mono)">⚠ Trỏ về VÀNG(1) = CHU TRÌNH</text>
           <line x1="68" y1="62" x2="112" y2="62" stroke="var(--svg-edge)" stroke-width="2" marker-end="url(#tip-ge)"/>
           <line x1="142" y1="62" x2="184" y2="62" stroke="var(--svg-edge)" stroke-width="2" marker-end="url(#tip-ge)"/>
           <path d="M 198 78 Q 125 128 56 78" fill="none" stroke="var(--svg-stroke-rose)" stroke-width="2.4" stroke-dasharray="4 3" marker-end="url(#tip-gr)"/>
@@ -1593,7 +1598,7 @@
 
           <!-- Right: DAG (Cross-edge to Green 2) -->
           <rect x="262" y="10" width="226" height="136" rx="8" fill="var(--svg-node-bg)" stroke="var(--svg-stroke-emerald)" stroke-width="1.8"/>
-          <text x="375" y="29" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="11" font-weight="800" font-family="var(--font-mono)">✓ Trỏ về XANH (2) = KHÔNG Chu trình</text>
+          <text x="375" y="29" text-anchor="middle" fill="var(--svg-label-emerald)" font-size="9.8" font-weight="800" font-family="var(--font-mono)">✓ Về XANH(2) = DAG (an toàn)</text>
           <line x1="318" y1="62" x2="362" y2="62" stroke="var(--svg-edge)" stroke-width="2" marker-end="url(#tip-ge)"/>
           <line x1="392" y1="62" x2="434" y2="62" stroke="var(--svg-edge)" stroke-width="2" marker-end="url(#tip-ge)"/>
           <path d="M 308 78 Q 375 124 442 78" fill="none" stroke="var(--svg-stroke-emerald)" stroke-width="2.4" marker-end="url(#tip-gg)"/>
