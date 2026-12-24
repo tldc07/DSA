@@ -17,7 +17,16 @@
     'gemini-3.5-flash-lite',
     'gemini-3.6-flash',
     'gemini-3.8-flash',
-    'gemini-2.5-pro'
+    'gemini-3-flash-preview',
+    'gemini-3-pro-preview',
+    'gemini-3.1-pro-preview',
+    'gemini-2.5-pro',
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-2.0-flash',
+    'gemini-2.0-flash-lite',
+    'gemini-1.5-pro',
+    'gemini-1.5-flash'
   ];
 
   const SYSTEM_INSTRUCTION = `Bạn là Gia sư Cấu trúc Dữ liệu & Giải thuật toàn diện (CO2003 – ĐH Bách Khoa TP.HCM, ngôn ngữ C++, chuẩn đề thi Cuối kỳ & Giữa kỳ HCMUT).
@@ -72,10 +81,7 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
   function getSavedModel() {
     try {
       const m = localStorage.getItem(STORAGE_MODEL);
-      if (!m || m === 'gemini-2.5-flash' || m === 'gemini-2.0-flash') {
-        return 'gemini-3.5-flash-lite';
-      }
-      return m;
+      return m && m.trim() ? m.trim() : 'gemini-3.5-flash-lite';
     } catch {
       return 'gemini-3.5-flash-lite';
     }
@@ -862,21 +868,44 @@ Lưu ý: Dùng ký tự \\n để xuống dòng trong chuỗi "edges". Trong vă
   }
 
   async function listAvailableModels(apiKey) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
-    const resp = await fetch(endpoint);
-    if (!resp.ok) {
-      let errMsg = `HTTP ${resp.status}`;
-      try { const j = await resp.json(); errMsg = j.error?.message || errMsg; } catch {}
-      throw new Error(errMsg);
+    const allRaw = [];
+    let pageToken = '';
+    for (let page = 0; page < 5; page++) {
+      const q = new URLSearchParams({ key: apiKey, pageSize: '100' });
+      if (pageToken) q.set('pageToken', pageToken);
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models?${q.toString()}`;
+      const resp = await fetch(endpoint);
+      if (!resp.ok) {
+        let errMsg = `HTTP ${resp.status}`;
+        try { const j = await resp.json(); errMsg = j.error?.message || errMsg; } catch {}
+        throw new Error(errMsg);
+      }
+      const data = await resp.json();
+      if (Array.isArray(data.models)) allRaw.push(...data.models);
+      if (!data.nextPageToken) break;
+      pageToken = data.nextPageToken;
     }
-    const data = await resp.json();
-    const models = (data.models || [])
+
+    const EXCLUDE_RE = /(embedding|tts|image|imagen|veo|aqa|robotics|audio|realtime|live|transcribe)/i;
+    const seen = new Set();
+    const models = allRaw
       .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
       .map(m => ({
-        id: (m.name || '').replace(/^models\//, ''),
+        id: (m.name || '').replace(/^models\//, '').trim(),
         displayName: m.displayName || m.name
       }))
-      .filter(m => m.id.includes('gemini') && !m.id.includes('embedding') && !m.id.includes('tts') && !m.id.includes('image'));
+      .filter(m => m.id && m.id.includes('gemini') && !EXCLUDE_RE.test(m.id) && !seen.has(m.id) && seen.add(m.id))
+      .sort((a, b) => {
+        const ver = (id) => {
+          const mt = id.match(/gemini-(\d+(?:\.\d+)?)/i);
+          return mt ? parseFloat(mt[1]) : 0;
+        };
+        const dv = ver(b.id) - ver(a.id);
+        if (dv !== 0) return dv;
+        return a.id.localeCompare(b.id);
+      });
+
+    if (models.length) saveModelList(models);
     return models;
   }
 

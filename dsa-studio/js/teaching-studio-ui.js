@@ -2204,10 +2204,19 @@
     });
     $('teach-ai-save-key-btn')?.addEventListener('click', () => {
       if (GT && aiKeyInput) {
-        GT.saveKey(aiKeyInput.value);
+        const k = aiKeyInput.value.trim();
+        GT.saveKey(k);
         if (aiKeyForm) aiKeyForm.style.display = 'none';
         if (global.AppBridge) global.AppBridge.notifyKeyChanged();
         syncAiKeyStatus();
+        if (k) {
+          GT.listAvailableModels(k).then(models => {
+            if (models.length) {
+              if (global.AppBridge) global.AppBridge.notifyKeyChanged();
+              else syncAiModelSelect();
+            }
+          }).catch(() => {});
+        }
       }
     });
     aiModelSel?.addEventListener('change', () => {

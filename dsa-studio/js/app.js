@@ -2313,11 +2313,27 @@
       }
     }
 
+    async function autoRefreshModelsSilently(apiKey, reportStatus = false) {
+      const k = String(apiKey || '').trim();
+      if (!k) return;
+      try {
+        const models = await GT.listAvailableModels(k);
+        if (models.length) {
+          if (typeof GT.saveModelList === 'function') GT.saveModelList(models);
+          const cur = GT.getSavedModel();
+          if (!models.some(m => m.id === cur)) GT.saveModel(models[0].id);
+          appBridge.notifyKeyChanged();
+          if (reportStatus) setStatus(`✅ Đã lưu Key & tự động nạp ${models.length} model Gemini khả dụng!`, 'var(--emerald)');
+        }
+      } catch {}
+    }
+
     $('gemini-save-key-btn')?.addEventListener('click', () => {
       GT.saveKey(keyIn.value);
       if (modelSel) GT.saveModel(modelSel.value);
-      setStatus('✅ Đã lưu Gemini API Key cục bộ trên trình duyệt!', 'var(--emerald)');
+      setStatus('✅ Đã lưu Gemini API Key! Đang tự động tải toàn bộ danh sách model...', 'var(--emerald)');
       appBridge.notifyKeyChanged();
+      autoRefreshModelsSilently(keyIn.value, true);
     });
     $('gemini-clear-key-btn')?.addEventListener('click', () => {
       GT.saveKey('');
@@ -2403,6 +2419,7 @@
 
     renderInitialChat();
     updateTab3ContextBar();
+    if (GT.getSavedKey()) autoRefreshModelsSilently(GT.getSavedKey(), false);
   }
 
   /* ========================================================================
@@ -2582,9 +2599,15 @@
       if (keyForm) keyForm.style.display = keyForm.style.display === 'none' ? 'flex' : 'none';
     });
     $('drawer-save-key-btn')?.addEventListener('click', () => {
-      GT.saveKey(keyInput?.value || '');
+      const k = (keyInput?.value || '').trim();
+      GT.saveKey(k);
       if (keyForm) keyForm.style.display = 'none';
       appBridge.notifyKeyChanged();
+      if (k) {
+        GT.listAvailableModels(k).then(models => {
+          if (models.length) appBridge.notifyKeyChanged();
+        }).catch(() => {});
+      }
     });
     modelSel?.addEventListener('change', () => {
       GT.saveModel(modelSel.value);
