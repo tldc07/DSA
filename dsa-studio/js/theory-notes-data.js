@@ -569,9 +569,9 @@ $$E_{\\max}(m, h) = (m - 1)(1 + m + m^2 + \\dots + m^{h-1}) = m^h - 1$$
 ### 2. Hai Phép chỉnh cốt lõi & Độ phức tạp
 - **\`ReHeapUp(i)\` ($O(\\log n)$):** Dùng khi **chèn phần tử mới** vào cuối mảng (hoặc tăng khóa trong Max-Heap) → đẩy nổi dần lên gốc.
 - **\`ReHeapDown(i)\` ($O(\\log n)$):** Dùng khi **xóa gốc** (đưa phần tử cuối lên vị trí \`0\` rồi chìm dần xuống) hoặc trong **BuildHeap** bottom-up.
-- **Hai cách dựng Heap:**
-  1. **Bottom-Up BuildHeap / Floyd ($O(n)$):** Chạy \`for (int i = n/2 - 1; i >= 0; i--) reHeapDown(i);\`. Nhanh hơn vì đa số nút nằm gần lá!
-  2. **Chèn tuần tự từng phần tử ($O(n \\log n)$):** Bắt đầu rỗng, gọi \`insert\` (ReHeapUp) $n$ lần. *Lưu ý: 2 cách này thường cho ra 2 mảng Heap KHÁC NHAU dù đều hợp lệ!*
+- **Hai cách dựng Heap từ mảng lộn xộn \`a[0..n-1]\`:**
+  1. **Chèn tuần tự / Top-Down ($O(n \\log n)$):** Coi Heap ban đầu rỗng; duyệt xuôi \`k = 0..n-1\`, thêm \`a[k]\` vào cuối đoạn Heap rồi gọi **\`ReHeapUp(k)\`** nổi lên đúng chỗ (nhiều nút gần lá có thể phải leo tận gốc $\\log n$ tầng).
+  2. **Floyd BuildHeap / Bottom-Up ($O(n)$):** Bỏ qua mọi lá (\`⌊n/2⌋..n-1\`, tự là Heap cỡ 1); duyệt **ngược** \`for (int i = n/2 - 1; i >= 0; i--) reHeapDown(i);\`. Khi sửa \`i\`, 2 cây con \`2i+1, 2i+2\` đã là Heap sẵn! Nhanh hơn vì đa số nút nằm sát lá nên chìm rất ít. *Lưu ý: 2 cách này thường cho ra 2 mảng Heap KHÁC NHAU dù đều hợp lệ!*
 
 ### 3. Xóa phần tử bất kỳ tại index \`idx\` & Thay giá trị \`replace(idx, val)\`
 - **Xóa tại \`idx\` (Đề CK231 Q12):** Đổi \`a[idx]\` bằng phần tử cuối \`a[n-1]\`, giảm \`n--\`, sau đó kiểm tra nếu cần thì \`ReHeapUp(idx)\`, ngược lại \`ReHeapDown(idx)\`!
