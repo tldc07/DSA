@@ -44,7 +44,14 @@
     const st = sim.steps[stepIdx] || sim.steps[0];
     if (!st) return '';
     if (mode === 'infix-postfix') {
+      const tks = sim.tokens || [];
+      const tapeHtml = tks.length ? `
+        <div class="expr-token-tape">
+          <span class="text-muted text-sm fw-700">Đầu vào:</span>
+          ${tks.map((tk, i) => `<span class="expr-tk-chip ${i === stepIdx ? 'is-cur' : (i < stepIdx ? 'is-done' : '')}">${esc(tk)}</span>`).join('')}
+        </div>` : '';
       return `
+        ${tapeHtml}
         <div class="callout" style="margin:0 0 8px">
           <div class="text-sm"><strong>Token:</strong> <span class="badge badge-amber mono">${esc(st.token)}</span> · <strong>Output:</strong> <code class="mono" style="color:var(--emerald)">${esc((st.output || []).join(' ') || '—')}</code></div>
         </div>
@@ -57,7 +64,15 @@
         <div class="callout callout-emerald mt-2 text-sm"><strong>Hậu tố:</strong> <code class="mono">${esc(sim.postfix)}</code> (viết liền: <code class="mono">${esc(sim.postfixCompact)}</code>)</div>`;
     }
     if (mode === 'eval-prefix' || mode === 'prefix-eval' || mode === 'postfix-eval') {
+      const seq = (sim.steps || []).map(x => x.token);
+      const isPref = sim.mode === 'prefix';
+      const tapeHtml = seq.length ? `
+        <div class="expr-token-tape">
+          <span class="text-muted text-sm fw-700">${isPref ? 'Quét PHẢI→TRÁI:' : 'Quét TRÁI→PHẢI:'}</span>
+          ${seq.map((tk, i) => `<span class="expr-tk-chip ${i === stepIdx ? 'is-cur' : (i < stepIdx ? 'is-done' : '')}">${esc(tk)}</span>`).join('')}
+        </div>` : '';
       return `
+        ${tapeHtml}
         <div class="callout" style="margin:0 0 8px">
           <div class="text-sm"><strong>Chế độ:</strong> <span class="badge badge-cyan">${esc((sim.mode || 'auto').toUpperCase())}</span> · <strong>Token:</strong> <span class="badge badge-amber mono">${esc(st.token)}</span> · <strong>Kết quả:</strong> <span class="badge badge-emerald mono">${esc(sim.result)}</span></div>
         </div>
@@ -696,10 +711,7 @@
             <div class="dsa-svg-stage" id="teach-sim-svg"></div>
             ${renderStepSpotlight(idx, sim.steps.length, cur.op, cur.badge, cur.desc, cur.tone || '')}
             <div class="mt-2">${renderMiniCodeTracerHTML(sim.codeLines, cur.codeLine, '💻 Dòng code bstDelete(target) đang thực thi')}</div>`;
-          VR.renderBinaryTreeSVG($('teach-sim-svg'), cur.tree, {
-            active: cur.active || [],
-            visited: cur.visited || []
-          });
+          VR.renderBinaryTreeSVG($('teach-sim-svg'), cur.tree, VR.treeStepOpts(cur));
         },
         getSummary: (idx) => {
           const cur = sim.steps[idx] || sim.steps[0];
@@ -708,7 +720,7 @@
       };
     }
 
-    // 6C. BST / Tree-Reconstruct
+    // 6C. BST / Tree-Reconstruct (with Growing Partial Tree & Color-Coded Split Bar!)
     if (mode === 'bst' || mode === 'tree-reconstruct') {
       let sim;
       if (mode === 'tree-reconstruct') {
@@ -720,7 +732,7 @@
           steps: res.error
             ? [{ op: 'LỖI', tree: null, highlight: [], desc: res.error }]
             : (res.steps && res.steps.length
-              ? res.steps.map((s, i) => ({ op: `Bước ${i + 1}`, tree: res.root, highlight: s.key ? [s.key] : [], desc: s.desc || s }))
+              ? res.steps
               : [{ op: rt.toUpperCase(), tree: res.root, highlight: res.root ? [res.root.key] : [], desc: `Khôi phục cây theo **${rt.toUpperCase()}**.` }])
         };
       } else if (cfg.submode === 'bracket' || cfg.bracket) {
@@ -732,7 +744,7 @@
       }
       return {
         totalSteps: Math.max(1, sim.steps.length),
-        stepsList: sim.steps.map((st, i) => ({ title: `${i + 1}. ${st.op}`, badge: '', body: st.desc })),
+        stepsList: sim.steps.map((st, i) => ({ title: `${i + 1}. ${st.op}`, badge: st.badge || '', tone: st.tone || '', body: st.desc })),
         renderVisual(el, idx) {
           const cur = sim.steps[idx] || sim.steps[0];
           const info = TE.analyzeBinaryTree(cur.tree);
@@ -743,9 +755,10 @@
               <span class="badge ${info.isBST ? 'badge-emerald' : 'badge-rose'}">${info.isBST ? 'BST ✓' : 'Binary Tree'}</span>
             </div>
             <div class="dsa-svg-stage" id="teach-sim-svg"></div>
-            ${renderStepSpotlight(idx, sim.steps.length, cur.op, `H = ${info.height}`, cur.desc || '', cur.tone || '')}
+            ${VR.renderReconstructSplitHTML(cur)}
+            ${renderStepSpotlight(idx, sim.steps.length, cur.op, cur.badge || `H = ${info.height}`, cur.desc || '', cur.tone || '')}
             ${renderTreeSummaryCompact(info)}`;
-          VR.renderBinaryTreeSVG($('teach-sim-svg'), cur.tree, { active: cur.highlight || [] });
+          VR.renderBinaryTreeSVG($('teach-sim-svg'), cur.tree, VR.treeStepOpts(cur));
         },
         getSummary: (idx) => {
           const cur = sim.steps[idx] || sim.steps[0];
@@ -755,7 +768,7 @@
       };
     }
 
-    // 7. AVL & Splay (with Live Rotation Anatomy Card!)
+    // 7. AVL & Splay (with Live Rotation Spine, Curved Pivot Arrows, Role Tags & Split Forest!)
     if (mode === 'avl' || mode === 'splay') {
       const isAVL = mode === 'avl';
       const sim = isAVL
@@ -765,24 +778,37 @@
         totalSteps: Math.max(1, sim.steps.length),
         stepsList: sim.steps.map((st, i) => ({
           title: `${i + 1}. ${st.op}`,
-          badge: st.rotation || st.badge || '',
-          tone: st.rotation ? 'warn' : '',
+          badge: st.badge || st.rotation || '',
+          tone: st.tone || (st.rotation ? 'warn' : ''),
           body: st.desc
         })),
         renderVisual(el, idx) {
           const cur = sim.steps[idx] || sim.steps[0];
           const info = TE.analyzeBinaryTree(cur.tree);
           const rotTag = cur.rotation || (cur.badge && /ZIG|ZAG|LL|RR|LR|RL/i.test(cur.badge) ? cur.badge : '');
+          const legendHtml = isAVL
+            ? `<div class="teach-legend-row">
+                 <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--rose)"></span>Nút lệch <code>|BF|=2</code> (<code>z</code>)</span>
+                 <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--amber)"></span>Trục xoay / Nút <code>y</code></span>
+                 <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--violet)"></span>Cây con <code>T</code> dời cha</span>
+                 <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--emerald)"></span>Đỉnh mới / Cân bằng ✓</span>
+               </div>`
+            : `<div class="teach-legend-row">
+                 <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--rose)"></span>Trục xoay (<code>g</code> hoặc <code>p</code>)</span>
+                 <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--amber)"></span>Nút <code>x</code> đang đẩy lên Gốc</span>
+                 <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--emerald)"></span>Đã lên Gốc ✓</span>
+               </div>`;
           el.innerHTML = `
             <div class="flex flex-wrap gap-2 mb-2">
               <span class="badge badge-cyan">N = ${info.nodeCount} · H = ${info.height}</span>
-              <span class="badge ${rotTag ? 'badge-amber' : 'badge-emerald'}">${esc(rotTag || (isAVL ? 'Cân bằng AVL ✓ (|BF| ≤ 1)' : 'Splay Tree'))}</span>
+              <span class="badge ${rotTag || cur.tone === 'warn' ? 'badge-amber' : 'badge-emerald'}">${esc(cur.badge || rotTag || (isAVL ? 'Cân bằng AVL ✓ (|BF| ≤ 1)' : 'Splay Tree'))}</span>
             </div>
+            ${legendHtml}
             <div class="dsa-svg-stage" id="teach-sim-svg"></div>
-            ${renderStepSpotlight(idx, sim.steps.length, cur.op, rotTag || (isAVL ? 'Cân bằng' : 'Splay'), cur.desc || '', rotTag ? 'warn' : 'ok')}
+            ${renderStepSpotlight(idx, sim.steps.length, cur.op, cur.badge || rotTag || (isAVL ? 'Cân bằng' : 'Splay'), cur.desc || '', cur.tone || (rotTag ? 'warn' : 'ok'))}
             ${getRotationAnatomyHTML(rotTag)}
             ${renderTreeSummaryCompact(info)}`;
-          VR.renderBinaryTreeSVG($('teach-sim-svg'), cur.tree, { active: cur.highlight || [], showBF: isAVL });
+          VR.renderBinaryTreeSVG($('teach-sim-svg'), cur.tree, VR.treeStepOpts(cur, { showBF: isAVL, showHeight: isAVL }));
         },
         getSummary: (idx) => {
           const cur = sim.steps[idx] || sim.steps[0];
@@ -792,16 +818,16 @@
       };
     }
 
-    // 8. B-Tree (with Order Rules & Split/Borrow/Merge Anatomy!)
+    // 8. B-Tree / M-Way Tree (with Overflow/Median Split & Underflow/Borrow/Merge Frames!)
     if (mode === 'btree') {
       const order = Number(cfg.order) || 3;
       const rMin = cfg.rMin ?? 10, rMax = cfg.rMax ?? 30;
-      const sim = TE.simulateBTree(order, cfg.insert || '1,2,3,4,5', cfg.del || '', rMin, rMax);
+      const sim = TE.simulateBTree(order, cfg.insert ?? '', cfg.del || '', rMin, rMax, cfg.init || '');
       const minK = Math.ceil(order / 2) - 1;
       const maxK = order - 1;
       return {
         totalSteps: Math.max(1, sim.steps.length),
-        stepsList: sim.steps.map((st, i) => ({ title: `${i + 1}. ${st.op}`, badge: st.split ? 'SPLIT' : (st.badge || ''), tone: st.split ? 'warn' : '', body: st.desc })),
+        stepsList: sim.steps.map((st, i) => ({ title: `${i + 1}. ${st.op}`, badge: st.badge || (st.split ? 'SPLIT' : ''), tone: st.tone || (st.split ? 'warn' : ''), body: st.desc })),
         renderVisual(el, idx) {
           const cur = sim.steps[idx] || sim.steps[0];
           const info = TE.analyzeBTree(cur.tree, sim.order, rMin, rMax);
@@ -813,14 +839,19 @@
               <span class="badge badge-emerald">h = ${info.height} · ${info.nodeCount} nút · ${info.keyCount ?? 0} khóa</span>
               <span class="badge badge-amber">Splits: ${sim.totalSplits}</span>
             </div>
+            <div class="teach-legend-row">
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--rose)"></span>Nút TRÀN (&gt;${maxK}) / THIẾU (&lt;${minK})</span>
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--amber)"></span>Trung vị đẩy lên (↑) / Cầu Cha</span>
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--emerald)"></span>Nút vừa chèn / tách / gộp ✓</span>
+            </div>
             <div class="dsa-svg-stage" id="teach-sim-svg"></div>
-            ${renderStepSpotlight(idx, sim.steps.length, cur.op, cur.split ? '⚡ SPLIT (TRÀN m KHÓA)' : (cur.badge || `m=${sim.order}`), cur.desc || '', cur.split ? 'warn' : (cur.tone || ''))}
-            ${cur.split ? `<div class="teach-formula-card"><strong>✂️ Cơ chế Tách nút (SPLIT) trên B-Tree m = ${sim.order}:</strong> Khi nút chạm ngưỡng tràn **${sim.order} khóa** (vượt tối đa ${maxK}), lấy **khóa trung vị (median)** đẩy lên nút Cha, chia đều 2 nửa còn lại thành nút Trái &amp; nút Phải (mỗi nửa ≥ ${minK} khóa) → cây chỉ tăng chiều cao khi chính **Gốc** bị tách!</div>` : ''}
+            ${renderStepSpotlight(idx, sim.steps.length, cur.op, cur.badge || (cur.split ? '⚡ SPLIT' : `m=${sim.order}`), cur.desc || '', cur.tone || (cur.split ? 'warn' : ''))}
+            ${cur.split ? `<div class="teach-formula-card"><strong>✂️ Cơ chế Tách nút (SPLIT) trên B-Tree m = ${sim.order}:</strong> Khi nút chạm ngưỡng tràn <strong>${sim.order} khóa</strong> (vượt tối đa ${maxK}), rút <strong>khóa trung vị (median ↑)</strong> đẩy lên Cha, chia 2 nửa còn lại thành nút Trái &amp; nút Phải (mỗi nửa ≥ ${minK} khóa) → cây chỉ tăng chiều cao khi chính <strong>Gốc</strong> bị tách!</div>` : ''}
             <div class="callout mt-2 text-sm">
               <div><strong>Gốc:</strong> <code>[${rKeys.join(', ')}]</code> · <strong>Lá:</strong> <code class="mono">${esc((info.leafKeys || []).join(', '))}</code></div>
               <div class="mt-1"><strong>Nút có tổng ∈ [${rMin}, ${rMax}] (${rangeNodes.length}):</strong> ${rangeNodes.map(n => `<code>[${n.keys.join(',')}]</code>(${n.sum})`).join(' · ') || '—'}</div>
             </div>`;
-          VR.renderBTreeSVG($('teach-sim-svg'), cur.tree, { highlight: cur.highlight || [] });
+          VR.renderBTreeSVG($('teach-sim-svg'), cur.tree, VR.btreeStepOpts(cur));
         },
         getSummary: (idx) => {
           const cur = sim.steps[idx] || sim.steps[0];
@@ -829,16 +860,18 @@
       };
     }
 
-    // 9. Heap (with Live Index-Math Parent/Left/Right Inspector!)
+    // 9. Heap (with Live Index-Math Parent/Left/Right Inspector + Compare/Swap Legend!)
     if (mode === 'heap') {
       const sim = HG.simulateHeap(cfg.type || 'max', cfg.build || 'floyd', cfg.arr || '1,3,5,4,6', cfg.ops || '');
       return {
         totalSteps: Math.max(1, sim.steps.length),
-        stepsList: sim.steps.map((st, i) => ({ title: `${i + 1}. ${st.badge || st.op || 'Bước'}`, badge: (st.swap && st.swap.length) ? 'SWAP' : '', body: st.desc })),
+        stepsList: sim.steps.map((st, i) => ({ title: `${i + 1}. ${st.badge || st.op || 'Bước'}`, badge: (st.swap && st.swap.length) ? 'SWAP ⇅' : ((st.compare && st.compare.length) ? 'SO SÁNH' : ''), tone: st.tone || '', body: st.desc })),
         renderVisual(el, idx) {
           const cur = sim.steps[idx] || sim.steps[0];
           const arr = cur.arr || [];
-          const focusIdx = (cur.swap && cur.swap.length) ? cur.swap[0] : ((cur.active && cur.active.length) ? cur.active[0] : 0);
+          const focusIdx = (cur.swap && cur.swap.length) ? cur.swap[0]
+            : ((cur.compare && cur.compare.length) ? cur.compare[0]
+            : ((cur.active && cur.active.length) ? cur.active[0] : 0));
           const pIdx = focusIdx > 0 ? Math.floor((focusIdx - 1) / 2) : -1;
           const lIdx = 2 * focusIdx + 1 < arr.length ? 2 * focusIdx + 1 : -1;
           const rIdx = 2 * focusIdx + 2 < arr.length ? 2 * focusIdx + 2 : -1;
@@ -854,10 +887,15 @@
               <span class="badge badge-emerald">${sim.type === 'max' ? 'Max-Heap' : 'Min-Heap'} (${sim.buildMode})</span>
               <span class="badge badge-amber">Tổng Swaps: ${sim.totalSwaps}</span>
             </div>
+            <div class="teach-legend-row">
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--amber)"></span>Đang so sánh cha–con</span>
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--rose)"></span>Hoán đổi (<code>⇅</code>)</span>
+              <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--emerald)"></span>Đã chuẩn Heap / Nút lá</span>
+            </div>
             <div class="dsa-svg-stage mb-2" id="teach-sim-svg"></div>
             <div id="teach-sim-strip"></div>
             ${mathCard}
-            ${renderStepSpotlight(idx, sim.steps.length, cur.badge || cur.op || 'Cập nhật Heap', (cur.swap && cur.swap.length) ? '⚡ SWAP' : 'HEAPIFY', cur.desc || '', (cur.swap && cur.swap.length) ? 'warn' : 'ok')}`;
+            ${renderStepSpotlight(idx, sim.steps.length, cur.badge || cur.op || 'Cập nhật Heap', (cur.swap && cur.swap.length) ? '⇅ SWAP' : ((cur.compare && cur.compare.length) ? 'SO SÁNH' : 'HEAPIFY'), cur.desc || '', cur.tone || ((cur.swap && cur.swap.length) ? 'warn' : 'ok'))}`;
           VR.renderHeapVisual($('teach-sim-svg'), $('teach-sim-strip'), cur);
         },
         getSummary: (idx) => {
@@ -867,7 +905,7 @@
       };
     }
 
-    // 10. Graph (with LIVE Auxiliary Queue / Call Stack / Stack Tray + Step Spotlight!)
+    // 10. Graph (with LIVE Auxiliary Queue / Call Stack / DSU / Cut / Relaxed & Cycle Edges!)
     const sim = HG.simulateGraph(cfg.algo || 'kruskal', cfg.edges || 'A B 1\nB C 2', {
       directed: !!cfg.directed, start: cfg.start || '', target: cfg.target || ''
     });
@@ -879,20 +917,25 @@
         const stateParts = [];
         const stepOrder = cur.order || [];
         if (stepOrder.length) stateParts.push(renderOutputTapeHTML(stepOrder, '🗺 Thứ tự duyệt / kết quả tới bước này:'));
+        if (cur.dsuSets && cur.dsuSets.length) {
+          stateParts.push(`<div class="callout text-sm mt-2" style="margin-bottom:0"><strong>🧩 Các thành phần DSU (Union-Find):</strong> <code class="mono">${esc(cur.dsuSets.join('  '))}</code></div>`);
+        }
+        if (cur.cutCandidates && cur.cutCandidates.length) {
+          stateParts.push(`<div class="callout text-sm mt-2" style="margin-bottom:0"><strong>✂️ Cạnh ứng viên băng qua lát cắt Prim (tăng dần):</strong> <code class="mono">${esc(cur.cutCandidates.slice(0, 7).map(e => `(${e.u},${e.v}:${e.w})`).join(' · '))}${cur.cutCandidates.length > 7 ? ' …' : ''}</code></div>`);
+        }
         if (sim.mstEdges && sim.mstEdges.length && (sim.algo === 'kruskal' || sim.algo === 'prim')) {
           const pickedCount = (cur.treeEdges || []).length;
           stateParts.push(`<div class="callout text-sm mt-2" style="margin-bottom:0"><strong>🌲 Tiến độ MST:</strong> Đã chọn <strong>${pickedCount} / ${Math.max(0, sim.graph.vertices.length - 1)}</strong> cạnh · Tổng trọng số MST cuối = <strong>${sim.mstWeight}</strong></div>`);
         }
         if (cur.dist) {
           const vs = Object.keys(cur.dist);
-          stateParts.push(`<div class="md-table-wrap mt-2"><table class="data-table mono" style="font-size:11.5px"><thead><tr><th>Đỉnh</th>${vs.map(v => `<th>${esc(v)}</th>`).join('')}</tr></thead><tbody><tr><td><strong>dist</strong></td>${vs.map(v => `<td style="${(cur.activeNodes || []).includes(v) ? 'background:var(--amber-dim);font-weight:800' : ''}">${cur.dist[v] === Infinity ? '∞' : cur.dist[v]}</td>`).join('')}</tr>${cur.prev ? `<tr><td><strong>prev</strong></td>${vs.map(v => `<td>${cur.prev[v] ? esc(cur.prev[v]) : '—'}</td>`).join('')}</tr>` : ''}</tbody></table></div>`);
+          stateParts.push(`<div class="md-table-wrap mt-2"><table class="data-table mono" style="font-size:11.5px"><thead><tr><th>Đỉnh</th>${vs.map(v => `<th>${esc(v)}</th>`).join('')}</tr></thead><tbody><tr><td><strong>dist</strong></td>${vs.map(v => `<td style="${(cur.activeNodes || []).includes(v) ? 'background:var(--amber-dim);font-weight:800' : ((cur.queuedNodes || []).includes(v) ? 'background:var(--cyan-dim);font-weight:800' : '')}">${cur.dist[v] === Infinity ? '∞' : cur.dist[v]}</td>`).join('')}</tr>${cur.prev ? `<tr><td><strong>prev</strong></td>${vs.map(v => `<td>${cur.prev[v] ? esc(cur.prev[v]) : '—'}</td>`).join('')}</tr>` : ''}</tbody></table></div>`);
         }
         if (cur.indeg) {
           const vs = Object.keys(cur.indeg);
           stateParts.push(`<div class="md-table-wrap mt-2"><table class="data-table mono" style="font-size:11.5px"><thead><tr><th>Đỉnh</th>${vs.map(v => `<th>${esc(v)}</th>`).join('')}</tr></thead><tbody><tr><td><strong>in-deg</strong></td>${vs.map(v => `<td style="${cur.indeg[v] === 0 ? 'color:var(--emerald);font-weight:800' : ''}">${cur.indeg[v]}</td>`).join('')}</tr></tbody></table></div>`);
         }
 
-        // Render Live Queue / Call Stack / Stack Tray whenever engine supplies auxData!
         let auxTrayHtml = '';
         if (cur.auxLabel) {
           const isQueue = /queue/i.test(cur.auxLabel);
@@ -911,8 +954,10 @@
             <span class="badge badge-cyan">|V|=${sim.graph.vertices.length} · |E|=${sim.graph.edges.length} · ${sim.graph.directed ? 'Có hướng' : 'Vô hướng'}</span>
           </div>
           <div class="teach-legend-row">
-            <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--amber)"></span>Đỉnh / cạnh đang xét</span>
-            <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--emerald)"></span>Đã thăm / thuộc cây duyệt &amp; MST</span>
+            <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--amber)"></span>Đang xét</span>
+            <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--violet)"></span>Chờ Queue / Stack / Vừa Relax</span>
+            <span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--emerald)"></span>Đã chốt / Cây duyệt &amp; MST (#thứ tự)</span>
+            ${sim.algo === 'kruskal' ? '<span class="teach-legend-dot"><span class="teach-legend-swatch" style="background:var(--rose)"></span>Bỏ qua (tạo chu trình ✗)</span>' : ''}
           </div>
           <div class="dsa-svg-stage mb-2" id="teach-sim-svg"></div>
           ${renderStepSpotlight(idx, sim.steps.length, cur.badge || sim.algo.toUpperCase(), sim.algo.toUpperCase(), cur.desc || '', cur.tone || '')}
@@ -1283,9 +1328,11 @@
         if (cfg.ops) push('Thứ tự chèn / truy cập', listFmt(cfg.ops));
         if (cfg.del) push('Khóa xóa', cfg.del);
       } else if (m === 'btree') {
+        const initArr = String(cfg.init || '').split(/[,\s]+/).filter(Boolean);
         const insArr = String(cfg.insert || '').split(/[,\s]+/).filter(Boolean);
         push('Cấu trúc', `B-Tree bậc m = ${cfg.order}`);
-        push(`Dãy chèn (${insArr.length} khóa)`, `[${insArr.join(', ')}]`);
+        if (initArr.length) push(`Cây dựng sẵn (${initArr.length} khóa)`, `[${initArr.join(', ')}]`);
+        if (insArr.length) push(`Dãy chèn (${insArr.length} khóa)`, `[${insArr.join(', ')}]`);
         if (cfg.del) push('Khóa xóa', listFmt(cfg.del));
       } else if (m === 'heap') {
         const bMap = { floyd: 'Floyd bottom-up O(n)', sequential: 'Chèn tuần tự ReHeapUp', given: 'Dùng nguyên mảng có sẵn' };

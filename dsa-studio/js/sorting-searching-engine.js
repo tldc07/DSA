@@ -1,7 +1,9 @@
 /* ==========================================================================
    Pure DSA Simulation Engine 2: Sorting, Searching & Hash Table
    Matches 100% of HCMUT CO2003 exact conventions (QuickSort N/2 Hoare, Shell,
-   Insertion, Binary/Jump/Interpolation Search, Linear/Quadratic/Double Hash!)
+   Insertion, Binary/Jump/Interpolation Search, Linear/Quadratic/Double Hash)
+   with explicit pointer tags, active subarray ranges, Merge halves, Jump
+   block boundaries, Interpolation substitution & Hash probe formulas!
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -9,6 +11,16 @@
   function parseNumbers(str) {
     if (Array.isArray(str)) return str.map(Number).filter(x => !Number.isNaN(x));
     return String(str || '').split(/[\s,;]+/).map(x => x.trim()).filter(Boolean).map(Number).filter(x => !Number.isNaN(x));
+  }
+
+  function makePtrs(pairs) {
+    const out = {};
+    pairs.forEach(([idx, lbl]) => {
+      if (idx === undefined || idx === null || idx < 0) return;
+      if (!out[idx]) out[idx] = [];
+      if (!out[idx].includes(lbl)) out[idx].push(lbl);
+    });
+    return out;
   }
 
   /* ==================== 1. SORTING ENGINE ==================== */
@@ -33,7 +45,7 @@
     let comparisons = 0;
     let swaps = 0;
 
-    function snap(desc, { compare = [], swap = [], pivot = [], sorted = [], gap = [], badge = '', tone = '' } = {}) {
+    function snap(desc, { compare = [], swap = [], pivot = [], sorted = [], gap = [], leftHalf = [], rightHalf = [], range = null, pointers = {}, passIdx = -1, badge = '', tone = '' } = {}) {
       steps.push({
         arr: [...a],
         compare: [...compare],
@@ -41,6 +53,11 @@
         pivot: [...pivot],
         sorted: [...sorted],
         gap: [...gap],
+        leftHalf: [...leftHalf],
+        rightHalf: [...rightHalf],
+        range: range ? [...range] : null,
+        pointers,
+        passIdx,
         comparisons,
         swaps,
         badge,
@@ -60,19 +77,46 @@
           if (a[j] < a[minIdx]) minIdx = j;
         }
         if (minIdx !== i) {
+          snap(`Pass ${i + 1}: Quét đoạn \`[${i}..${n - 1}]\` tìm thấy phần tử nhỏ nhất **\`a[${minIdx}] = ${a[minIdx]}\`** → chuẩn bị hoán đổi về vị trí \`[${i}]\`.`, {
+            compare: [i, minIdx],
+            sorted: [...done],
+            range: [i, n - 1],
+            pointers: makePtrs([[i, 'i'], [minIdx, 'min']]),
+            badge: `Tìm min`
+          });
           const t = a[i]; a[i] = a[minIdx]; a[minIdx] = t;
           swaps++;
-          snap(`Pass ${i + 1}: Tìm thấy nhỏ nhất \`a[${minIdx}] = ${a[i]}\` → Hoán đổi với \`a[${i}] = ${a[minIdx]}\`.`, { swap: [i, minIdx], sorted: [...done, i], badge: `Pass ${i + 1}` });
+          passes.push({ label: `Sau Pass ${i + 1}`, arr: [...a] });
+          snap(`Pass ${i + 1}: Hoán đổi \`a[${i}] ↔ a[${minIdx}]\` → chốt **\`${a[i]}\`** vào đúng vị trí \`[${i}]\`.`, {
+            swap: [i, minIdx],
+            sorted: [...done, i],
+            range: [i, n - 1],
+            pointers: makePtrs([[i, 'i✓']]),
+            passIdx: passes.length - 1,
+            badge: `Pass ${i + 1}`
+          });
         } else {
-          snap(`Pass ${i + 1}: \`a[${i}] = ${a[i]}\` đã nhỏ nhất trong đoạn chưa sắp xếp.`, { sorted: [...done, i], badge: `Pass ${i + 1}` });
+          passes.push({ label: `Sau Pass ${i + 1}`, arr: [...a] });
+          snap(`Pass ${i + 1}: \`a[${i}] = ${a[i]}\` đã nhỏ nhất trong đoạn \`[${i}..${n - 1}]\` (0 hoán đổi).`, {
+            sorted: [...done, i],
+            range: [i, n - 1],
+            pointers: makePtrs([[i, 'i=min']]),
+            passIdx: passes.length - 1,
+            badge: `Pass ${i + 1}`
+          });
         }
         done.push(i);
-        passes.push({ label: `Sau Pass ${i + 1}`, arr: [...a] });
       }
-      snap(`Hoàn tất Selection Sort! Kết quả: \`[${a.join(', ')}]\` (So sánh = ${comparisons}, Hoán đổi = ${swaps}).`, { sorted: a.map((_, i) => i), badge: 'Xong', tone: 'ok' });
+      snap(`Hoàn tất Selection Sort! Kết quả: \`[${a.join(', ')}]\` (So sánh = ${comparisons}, Hoán đổi = ${swaps}).`, { sorted: a.map((_, i) => i), badge: 'Xong ✓', tone: 'ok' });
     } else if (algo === 'insertion') {
       for (let i = 1; i < n; i++) {
         const key = a[i];
+        snap(`Pass ${i}: Lấy **\`key = a[${i}] = ${key}\`** chuẩn bị chèn vào phần đầu đã sắp xếp \`[0..${i - 1}]\` = \`[${a.slice(0, i).join(', ')}]\`.`, {
+          compare: [i],
+          sorted: Array.from({ length: i }, (_, k) => k),
+          pointers: makePtrs([[i, 'key']]),
+          badge: `Lấy key=${key}`
+        });
         let j = i - 1;
         let stepCmps = 0;
         let shifted = false;
@@ -89,14 +133,16 @@
           }
         }
         a[j + 1] = key;
-        snap(`Pass ${i}: Chèn \`key = ${key}\` vào vị trí \`${j + 1}\` (tốn **${stepCmps}** phép so sánh${shifted ? ', có dịch phải' : ', không cần dịch'}).`, {
+        passes.push({ label: `Sau Pass ${i} (chèn ${key})`, arr: [...a] });
+        snap(`Pass ${i}: Chèn **\`key = ${key}\`** vào vị trí \`[${j + 1}]\` (tốn **${stepCmps}** phép so sánh${shifted ? `, dịch phải ${i - (j + 1)} phần tử` : ', không cần dịch'}).`, {
           swap: [j + 1],
           sorted: Array.from({ length: i + 1 }, (_, k) => k),
+          pointers: makePtrs([[j + 1, 'key✓']]),
+          passIdx: passes.length - 1,
           badge: `Pass ${i}`
         });
-        passes.push({ label: `Sau Pass ${i} (chèn ${key})`, arr: [...a] });
       }
-      snap(`Hoàn tất Insertion Sort! Tổng so sánh = **${comparisons}**, tổng phép gán dịch = **${swaps}**.`, { sorted: a.map((_, i) => i), badge: 'Xong', tone: 'ok' });
+      snap(`Hoàn tất Insertion Sort! Tổng so sánh = **${comparisons}**, tổng phép gán dịch = **${swaps}**.`, { sorted: a.map((_, i) => i), badge: 'Xong ✓', tone: 'ok' });
     } else if (algo === 'bubble') {
       const done = [];
       for (let i = 0; i < n - 1; i++) {
@@ -107,17 +153,23 @@
             const t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
             swaps++;
             swapped = true;
-            snap(`Pass ${i + 1}: \`a[${j}] > a[${j + 1}]\` → Hoán đổi \`${a[j + 1]} ↔ ${a[j]}\`.`, { swap: [j, j + 1], sorted: done, badge: `Pass ${i + 1}` });
+            snap(`Pass ${i + 1}: \`a[${j}]=${a[j + 1]} > a[${j + 1}]=${a[j]}\` → Hoán đổi cặp kề \`[${j}] ↔ [${j + 1}]\`.`, {
+              swap: [j, j + 1],
+              sorted: done,
+              range: [0, n - 1 - i],
+              pointers: makePtrs([[j, 'j'], [j + 1, 'j+1']]),
+              badge: `Pass ${i + 1}`
+            });
           }
         }
         done.push(n - 1 - i);
         passes.push({ label: `Sau Pass ${i + 1}`, arr: [...a] });
         if (!swapped) {
-          snap(`Pass ${i + 1}: Không có hoán đổi nào → Mảng đã sắp xếp, dừng sớm (O(n) best-case)!`, { sorted: a.map((_, k) => k), badge: 'Dừng sớm', tone: 'ok' });
+          snap(`Pass ${i + 1}: Không có hoán đổi nào → Mảng đã sắp xếp, dừng sớm ($O(n)$ best-case)!`, { sorted: a.map((_, k) => k), passIdx: passes.length - 1, badge: 'Dừng sớm ✓', tone: 'ok' });
           break;
         }
       }
-      snap(`Hoàn tất Bubble Sort! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, i) => i), badge: 'Xong', tone: 'ok' });
+      snap(`Hoàn tất Bubble Sort! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, i) => i), badge: 'Xong ✓', tone: 'ok' });
     } else if (algo === 'shell') {
       let gaps = parseNumbers(opts.gaps);
       if (!gaps.length) {
@@ -126,10 +178,10 @@
       if (gaps[gaps.length - 1] !== 1) gaps.push(1);
       for (const gap of gaps) {
         if (gap <= 0 || gap >= n) continue;
-        // Group-by-group insertion sort for crystal-clear HCMUT visualization
         for (let start = 0; start < gap; start++) {
           const groupIdx = [];
           for (let idx = start; idx < n; idx += gap) groupIdx.push(idx);
+          const beforeGrp = groupIdx.map(ix => a[ix]);
           for (let m = 1; m < groupIdx.length; m++) {
             const key = a[groupIdx[m]];
             let p = m - 1;
@@ -143,18 +195,18 @@
             }
             a[groupIdx[p + 1]] = key;
           }
-          snap(`Step \`k = ${gap}\`, nhóm con bắt đầu tại index \`${start}\` (chỉ số \`{${groupIdx.join(', ')}}\`) → sau chèn: \`[${groupIdx.map(ix => a[ix]).join(', ')}]\`.`, {
+          const afterGrp = groupIdx.map(ix => a[ix]);
+          snap(`Step \`k = ${gap}\`, nhóm con #${start + 1} (chỉ số \`{${groupIdx.join(', ')}}\`): \`[${beforeGrp.join(', ')}]\` → Insertion Sort thành **\`[${afterGrp.join(', ')}]\`**.`, {
             gap: groupIdx,
-            badge: `k = ${gap}`
+            pointers: makePtrs(groupIdx.map(ix => [ix, `g${start}`])),
+            badge: `k=${gap} · #${start + 1}`
           });
         }
         passes.push({ label: `Sau bước Shell k = ${gap}`, arr: [...a] });
-        snap(`**Kết thúc bước Shell \`k = ${gap}\`:** Mảng trở thành \`(${a.join(', ')})\`.`, { badge: `Xong k=${gap}`, tone: 'ok' });
+        snap(`**Kết thúc bước Shell \`k = ${gap}\`:** Mảng trở thành \`(${a.join(', ')})\`.`, { passIdx: passes.length - 1, badge: `Xong k=${gap}`, tone: 'ok' });
       }
-      snap(`Hoàn tất Shell Sort! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, i) => i), badge: 'Xong', tone: 'ok' });
+      snap(`Hoàn tất Shell Sort! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, i) => i), badge: 'Xong ✓', tone: 'ok' });
     } else if (algo === 'quick-mid') {
-      // Exact HCMUT convention (CK 171 Q13, 181 Q22, 193 Q14, 221 Q38/Q50):
-      // Pivot = a[Math.floor((lo + hi + 1) / 2)] (for 0..9 -> N/2 = 5 -> a[5]=35!)
       let partCount = 0;
       function qsort(lo, hi) {
         if (lo >= hi) return;
@@ -163,7 +215,12 @@
         let i = lo, j = hi;
         partCount++;
         const curPart = partCount;
-        snap(`Partition #${curPart} đoạn \`[${lo}..${hi}]\`: Chọn phần tử giữa index \`${mid}\` làm **pivot = ${pivotVal}**.`, { pivot: [mid], badge: `Part #${curPart}` });
+        snap(`Partition #${curPart} đoạn \`[${lo}..${hi}]\`: Chọn phần tử giữa index \`[${mid}]\` làm **pivot = ${pivotVal}** (\`i=${lo}, j=${hi}\`).`, {
+          pivot: [mid],
+          range: [lo, hi],
+          pointers: makePtrs([[lo, 'i'], [mid, 'piv'], [hi, 'j']]),
+          badge: `Part #${curPart}`
+        });
         while (i <= j) {
           while (a[i] < pivotVal) { comparisons++; i++; }
           comparisons++;
@@ -173,21 +230,32 @@
             if (i !== j) {
               const t = a[i]; a[i] = a[j]; a[j] = t;
               swaps++;
-              snap(`Partition #${curPart} (pivot=${pivotVal}): Hoán đổi \`a[${i}]=${a[j]}\` ↔ \`a[${j}]=${a[i]}\` → \`[${a.join(', ')}]\`.`, { swap: [i, j], pivot: [a.indexOf(pivotVal)], badge: `Swap` });
+              const pPos = a.indexOf(pivotVal, lo);
+              snap(`Partition #${curPart} (pivot=${pivotVal}): \`a[${i}]=${a[j]} ≥ ${pivotVal}\` & \`a[${j}]=${a[i]} ≤ ${pivotVal}\` → Hoán đổi \`[${i}] ↔ [${j}]\`.`, {
+                swap: [i, j],
+                pivot: pPos >= lo && pPos <= hi ? [pPos] : [],
+                range: [lo, hi],
+                pointers: makePtrs([[i, 'i'], [j, 'j']]),
+                badge: `Swap`
+              });
             }
             i++; j--;
           }
         }
         passes.push({ label: `Sau Partition #${curPart} [${lo}..${hi}] (pivot=${pivotVal})`, arr: [...a] });
-        snap(`**Kết thúc Partition #${curPart}:** Mảng hiện tại \`(${a.join(', ')})\`. Chia tiếp \`[${lo}..${j}]\` và \`[${i}..${hi}]\`.`, { badge: `Xong Part #${curPart}`, tone: 'ok' });
+        snap(`**Kết thúc Partition #${curPart}:** 2 con trỏ vượt nhau (\`j=${j} < i=${i}\`) ⇒ chia tiếp \`[${lo}..${j}]\` và \`[${i}..${hi}]\`.`, {
+          range: [lo, hi],
+          pointers: makePtrs([[j >= lo ? j : -1, 'j'], [i <= hi ? i : -1, 'i']]),
+          passIdx: passes.length - 1,
+          badge: `Xong Part #${curPart}`,
+          tone: 'ok'
+        });
         if (lo < j) qsort(lo, j);
         if (i < hi) qsort(i, hi);
       }
       qsort(0, n - 1);
-      snap(`Hoàn tất QuickSort (Pivot = a[N/2])! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, k) => k), badge: 'Xong', tone: 'ok' });
+      snap(`Hoàn tất QuickSort (Pivot = a[N/2])! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, k) => k), badge: 'Xong ✓', tone: 'ok' });
     } else if (algo === 'quick-first') {
-      // Exact HCMUT convention (CK 193 Q6 & HK232 GK Q33):
-      // pivot_item = arr[low]; left = low, right = high; while(left<=right){ while(arr[left]<=pivot) left++; while(arr[right]>pivot) right--; if(left<right) swap; } swap(arr[low], arr[right]);
       let partCount = 0;
       const fixed = new Set();
       function qsort(lo, hi) {
@@ -196,14 +264,27 @@
         const curPart = partCount;
         const pivotVal = a[lo];
         let left = lo, right = hi;
-        snap(`Partition #${curPart} đoạn \`[${lo}..${hi}]\`: Chọn phần tử đầu \`a[${lo}] = ${pivotVal}\` làm pivot.`, { pivot: [lo], sorted: [...fixed], badge: `Part #${curPart}` });
+        snap(`Partition #${curPart} đoạn \`[${lo}..${hi}]\`: Chọn phần tử đầu \`a[${lo}] = ${pivotVal}\` làm pivot.`, {
+          pivot: [lo],
+          sorted: [...fixed],
+          range: [lo, hi],
+          pointers: makePtrs([[lo, 'piv/L'], [hi, 'R']]),
+          badge: `Part #${curPart}`
+        });
         while (left <= right) {
           while (left <= hi && a[left] <= pivotVal) { comparisons++; left++; }
           while (right >= lo && a[right] > pivotVal) { comparisons++; right--; }
           if (left < right) {
             const t = a[left]; a[left] = a[right]; a[right] = t;
             swaps++;
-            snap(`Hoán đổi \`a[${left}] ↔ a[${right}]\` (trái > ${pivotVal}, phải ≤ ${pivotVal}).`, { swap: [left, right], pivot: [lo], sorted: [...fixed], badge: 'Swap' });
+            snap(`Hoán đổi \`a[${left}] ↔ a[${right}]\` (trái > ${pivotVal}, phải ≤ ${pivotVal}).`, {
+              swap: [left, right],
+              pivot: [lo],
+              sorted: [...fixed],
+              range: [lo, hi],
+              pointers: makePtrs([[lo, 'piv'], [left, 'L'], [right, 'R']]),
+              badge: 'Swap'
+            });
           }
         }
         a[lo] = a[right];
@@ -211,14 +292,21 @@
         swaps++;
         fixed.add(right);
         passes.push({ label: `Sau Partition #${curPart} (pivot=${pivotVal} → idx ${right})`, arr: [...a] });
-        snap(`Đưa pivot \`${pivotVal}\` về đúng vị trí \`index = ${right}\`: \`(${a.slice(lo, right).join(', ')}) [${pivotVal}] (${a.slice(right + 1, hi + 1).join(', ')})\`.`, { pivot: [right], sorted: [...fixed], badge: `Pivot @ ${right}`, tone: 'ok' });
+        snap(`Hoán đổi \`a[${lo}] ↔ a[${right}]\`: đưa pivot **\`${pivotVal}\`** về đúng vị trí cố định \`[${right}]\`!`, {
+          pivot: [right],
+          sorted: [...fixed],
+          range: [lo, hi],
+          pointers: makePtrs([[right, 'piv✓']]),
+          passIdx: passes.length - 1,
+          badge: `Pivot @ ${right}`,
+          tone: 'ok'
+        });
         qsort(lo, right - 1);
         qsort(right + 1, hi);
       }
       qsort(0, n - 1);
-      snap(`Hoàn tất QuickSort (Pivot = a[low])! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, k) => k), badge: 'Xong', tone: 'ok' });
+      snap(`Hoàn tất QuickSort (Pivot = a[low])! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, k) => k), badge: 'Xong ✓', tone: 'ok' });
     } else if (algo === 'quick-last') {
-      // Lomuto partition (CK 182 E3): pivot = a[hi]
       let partCount = 0;
       const fixed = new Set();
       function qsort(lo, hi) {
@@ -227,14 +315,27 @@
         const curPart = partCount;
         const pivotVal = a[hi];
         let i = lo;
-        snap(`Lomuto Partition #${curPart} đoạn \`[${lo}..${hi}]\`: Pivot = \`a[${hi}] = ${pivotVal}\`.`, { pivot: [hi], sorted: [...fixed], badge: `Part #${curPart}` });
+        snap(`Lomuto Partition #${curPart} đoạn \`[${lo}..${hi}]\`: Pivot = \`a[${hi}] = ${pivotVal}\`, biên nhỏ hơn \`i = ${lo}\`.`, {
+          pivot: [hi],
+          sorted: [...fixed],
+          range: [lo, hi],
+          pointers: makePtrs([[lo, 'i'], [hi, 'piv']]),
+          badge: `Part #${curPart}`
+        });
         for (let j = lo; j < hi; j++) {
           comparisons++;
           if (a[j] < pivotVal) {
             if (i !== j) {
               const t = a[i]; a[i] = a[j]; a[j] = t;
               swaps++;
-              snap(`\`a[${j}] = ${a[i]} < ${pivotVal}\` → Hoán đổi \`a[${i}] ↔ a[${j}]\`.`, { swap: [i, j], pivot: [hi], sorted: [...fixed], badge: 'Swap' });
+              snap(`\`a[${j}] = ${a[i]} < ${pivotVal}\` → Hoán đổi \`a[${i}] ↔ a[${j}]\`, rồi tăng \`i → ${i + 1}\`.`, {
+                swap: [i, j],
+                pivot: [hi],
+                sorted: [...fixed],
+                range: [lo, hi],
+                pointers: makePtrs([[i, 'i'], [j, 'j'], [hi, 'piv']]),
+                badge: 'Swap'
+              });
             }
             i++;
           }
@@ -243,12 +344,20 @@
         swaps++;
         fixed.add(i);
         passes.push({ label: `Sau Partition #${curPart} (pivot=${pivotVal} → idx ${i})`, arr: [...a] });
-        snap(`Đặt pivot \`${pivotVal}\` vào vị trí \`${i}\` → \`[${a.join(', ')}]\`.`, { pivot: [i], sorted: [...fixed], badge: `Pivot @ ${i}`, tone: 'ok' });
+        snap(`Đặt pivot **\`${pivotVal}\`** vào ranh giới \`[${i}]\` → \`[${a.join(', ')}]\`.`, {
+          pivot: [i],
+          sorted: [...fixed],
+          range: [lo, hi],
+          pointers: makePtrs([[i, 'piv✓']]),
+          passIdx: passes.length - 1,
+          badge: `Pivot @ ${i}`,
+          tone: 'ok'
+        });
         qsort(lo, i - 1);
         qsort(i + 1, hi);
       }
       qsort(0, n - 1);
-      snap(`Hoàn tất QuickSort (Lomuto)! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, k) => k), badge: 'Xong', tone: 'ok' });
+      snap(`Hoàn tất QuickSort (Lomuto)! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, k) => k), badge: 'Xong ✓', tone: 'ok' });
     } else if (algo === 'merge') {
       let mCount = 0;
       function msort(lo, hi) {
@@ -258,6 +367,15 @@
         msort(mid + 1, hi);
         const L = a.slice(lo, mid + 1);
         const R = a.slice(mid + 1, hi + 1);
+        const leftIdxs = Array.from({ length: mid - lo + 1 }, (_, x) => lo + x);
+        const rightIdxs = Array.from({ length: hi - mid }, (_, x) => mid + 1 + x);
+        snap(`Chuẩn bị trộn 2 nửa đã có thứ tự: Trái \`[${lo}..${mid}] = [${L.join(', ')}]\` (xanh dương) & Phải \`[${mid + 1}..${hi}] = [${R.join(', ')}]\` (tím).`, {
+          leftHalf: leftIdxs,
+          rightHalf: rightIdxs,
+          range: [lo, hi],
+          pointers: makePtrs([[lo, 'L'], [mid + 1, 'R']]),
+          badge: `Chia [${lo}..${hi}]`
+        });
         let i = 0, j = 0, k = lo;
         while (i < L.length && j < R.length) {
           comparisons++;
@@ -270,10 +388,16 @@
         mCount++;
         const mergedRange = Array.from({ length: hi - lo + 1 }, (_, x) => lo + x);
         passes.push({ label: `Merge #${mCount} [${lo}..${mid}] + [${mid + 1}..${hi}]`, arr: [...a] });
-        snap(`Trộn đoạn \`[${L.join(', ')}]\` và \`[${R.join(', ')}]\` → \`[${a.slice(lo, hi + 1).join(', ')}]\`.`, { sorted: mergedRange, badge: `Merge #${mCount}` });
+        snap(`Trộn xong đoạn \`[${lo}..${hi}]\`: \`[${L.join(', ')}]\` + \`[${R.join(', ')}]\` → **\`[${a.slice(lo, hi + 1).join(', ')}]\`**.`, {
+          sorted: mergedRange,
+          range: [lo, hi],
+          passIdx: passes.length - 1,
+          badge: `Merge #${mCount}`,
+          tone: 'ok'
+        });
       }
       msort(0, n - 1);
-      snap(`Hoàn tất Merge Sort (Ổn định, O(n log n) mọi trường hợp)! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, k) => k), badge: 'Xong', tone: 'ok' });
+      snap(`Hoàn tất Merge Sort (Ổn định, O(n log n) mọi trường hợp)! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, k) => k), badge: 'Xong ✓', tone: 'ok' });
     } else if (algo === 'heap') {
       function siftDown(size, i) {
         let cur = i;
@@ -291,24 +415,46 @@
       }
       for (let i = Math.floor(n / 2) - 1; i >= 0; i--) siftDown(n, i);
       passes.push({ label: 'Sau Build Max-Heap O(n)', arr: [...a] });
-      snap(`Pha 1 — Build Max-Heap (O(n)): \`[${a.join(', ')}]\`.`, { pivot: [0], badge: 'Max-Heap', tone: 'ok' });
+      snap(`Pha 1 — Build Max-Heap ($O(n)$): gốc \`a[0] = ${a[0]}\` là lớn nhất → \`[${a.join(', ')}]\`.`, {
+        pivot: [0],
+        range: [0, n - 1],
+        pointers: makePtrs([[0, 'MAX']]),
+        passIdx: passes.length - 1,
+        badge: 'Max-Heap',
+        tone: 'ok'
+      });
       const done = [];
       for (let end = n - 1; end > 0; end--) {
+        const maxV = a[0];
         const t = a[0]; a[0] = a[end]; a[end] = t;
         swaps++;
         done.push(end);
+        snap(`Pha 2: Hoán đổi gốc \`a[0]=${maxV}\` ↔ cuối Heap \`a[${end}]=${a[0]}\` (chốt \`${maxV}\` ở \`[${end}]\`), chuẩn bị \`reHeapDown(0)\` trên \`[0..${end - 1}]\`.`, {
+          swap: [0, end],
+          sorted: [...done],
+          range: [0, end],
+          pointers: makePtrs([[0, 'down'], [end, 'chốt']]),
+          badge: `Swap → [${end}]`
+        });
         siftDown(end, 0);
         passes.push({ label: `Extract Max → đặt tại idx ${end}`, arr: [...a] });
-        snap(`Đưa phần tử lớn nhất \`${a[end]}\` về cuối (idx \`${end}\`) và \`reHeapDown(0)\` trên \`${end}\` phần tử còn lại.`, { swap: [0, end], sorted: [...done], badge: `Size ${end}` });
+        snap(`Sau \`reHeapDown(0)\` trên kích thước \`${end}\`: gốc Max mới = \`${a[0]}\`, vùng đã sort = \`[${end}..${n - 1}]\`.`, {
+          pivot: [0],
+          sorted: [...done],
+          range: [0, end - 1],
+          pointers: makePtrs([[0, 'MAX']]),
+          passIdx: passes.length - 1,
+          badge: `Heap=${end}`,
+          tone: 'ok'
+        });
       }
-      snap(`Hoàn tất Heap Sort! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, k) => k), badge: 'Xong', tone: 'ok' });
+      snap(`Hoàn tất Heap Sort! Kết quả: \`[${a.join(', ')}]\`.`, { sorted: a.map((_, k) => k), badge: 'Xong ✓', tone: 'ok' });
     }
 
-    return { algo, meta: SORT_META[algo] || SORT_META['quick-mid'], initial: parseNumbers(inputArr), final: a, comparisons, swaps, passes, steps };
+    return { algo, meta: SORT_META[algo] || SORT_META['quick-mid'], initial: parseNumbers(inputArr), final: a, finalArr: a, comparisons, swaps, passes, steps };
   }
 
   function findPossiblePivots(inputArr) {
-    // CK 182 E1: Element a[i] can be a pivot iff max(a[0..i-1]) <= a[i] <= min(a[i+1..n-1])
     const a = parseNumbers(inputArr);
     const n = a.length;
     if (!n) return [];
@@ -337,7 +483,7 @@
       for (let i = 0; i < n; i++) {
         comparisons++;
         const hit = a[i] === x;
-        steps.push({ lo: 0, hi: n - 1, probe: i, comparisons, hit, desc: `So sánh lần ${comparisons}: \`a[${i}] = ${a[i]}\` ${hit ? `== ${x} ⇒ **TÌM THẤY!**` : `≠ ${x}`}.` });
+        steps.push({ lo: 0, hi: n - 1, probe: i, comparisons, hit, formula: `Kiểm tra a[${i}] = ${a[i]} ${hit ? '==' : '≠'} ${x}`, desc: `So sánh lần ${comparisons}: \`a[${i}] = ${a[i]}\` ${hit ? `== ${x} ⇒ **TÌM THẤY!**` : `≠ ${x}`}.` });
         if (hit) { foundIdx = i; break; }
       }
     } else if (algo === 'binary' || algo === 'binary-bug') {
@@ -345,56 +491,53 @@
       const cond = () => (algo === 'binary-bug' ? lo < hi : lo <= hi);
       while (cond()) {
         const mid = Math.floor((lo + hi) / 2);
-        // Count exact if-comparisons like CK-HK221 Q5: if(a[i]==target) + else if(a[i]<target)
+        const fml = `mid = ⌊(${lo} + ${hi}) / 2⌋ = ${mid}  →  a[${mid}] = ${a[mid]} vs target = ${x}`;
         comparisons++;
         if (a[mid] === x) {
           foundIdx = mid;
-          steps.push({ lo, hi, probe: mid, comparisons, hit: true, desc: `\`low=${lo}, high=${hi}\` → \`mid=${mid}\`, \`a[${mid}]=${a[mid]} == ${x}\` ⇒ **TÌM THẤY!** (1 lệnh \`if\` ở vòng này).` });
+          steps.push({ lo, hi, probe: mid, comparisons, hit: true, formula: fml, desc: `\`low=${lo}, high=${hi}\` → \`mid=${mid}\`, \`a[${mid}]=${a[mid]} == ${x}\` ⇒ **TÌM THẤY!** (1 lệnh \`if\` ở vòng này).` });
           break;
         }
         comparisons++;
         if (a[mid] < x) {
-          steps.push({ lo, hi, probe: mid, comparisons, hit: false, desc: `\`low=${lo}, high=${hi}\` → \`mid=${mid}\`, \`a[${mid}]=${a[mid]} < ${x}\` (2 phép so sánh \`if\`) → dịch \`low = ${mid + 1}\`.` });
+          steps.push({ lo, hi, probe: mid, comparisons, hit: false, formula: fml + `  ⇒  low = ${mid + 1}`, desc: `\`low=${lo}, high=${hi}\` → \`mid=${mid}\`, \`a[${mid}]=${a[mid]} < ${x}\` (2 phép so sánh \`if\`) → dịch \`low = ${mid + 1}\`.` });
           lo = mid + 1;
         } else {
-          steps.push({ lo, hi, probe: mid, comparisons, hit: false, desc: `\`low=${lo}, high=${hi}\` → \`mid=${mid}\`, \`a[${mid}]=${a[mid]} > ${x}\` (2 phép so sánh \`if\`) → dịch \`high = ${mid - 1}\`.` });
+          steps.push({ lo, hi, probe: mid, comparisons, hit: false, formula: fml + `  ⇒  high = ${mid - 1}`, desc: `\`low=${lo}, high=${hi}\` → \`mid=${mid}\`, \`a[${mid}]=${a[mid]} > ${x}\` (2 phép so sánh \`if\`) → dịch \`high = ${mid - 1}\`.` });
           hi = mid - 1;
         }
       }
       if (foundIdx === -1) {
-        steps.push({ lo, hi, probe: -1, comparisons, hit: false, warn: true, desc: `Vòng lặp dừng (\`low=${lo}, high=${hi}\`): **Không tìm thấy ${x}**. Tổng số lần kiểm tra trong câu lệnh \`if\` = **${comparisons}** (số bước dò = ${steps.length}).` });
+        steps.push({ lo, hi, probe: -1, comparisons, hit: false, warn: true, formula: `Dừng vòng lặp (low=${lo}, high=${hi}) → Không thấy ${x}`, desc: `Vòng lặp dừng (\`low=${lo}, high=${hi}\`): **Không tìm thấy ${x}**. Tổng số lần kiểm tra trong câu lệnh \`if\` = **${comparisons}** (số bước dò = ${steps.length}).` });
       }
     } else if (algo === 'jump') {
       const m = Math.max(1, parseInt(blockSize, 10) || Math.floor(Math.sqrt(n)) || 1);
       let prev = 0;
       let step = m;
       let blockIdx = 0;
-      // Exact HCMUT Jump Search (CK-K231 Q39 & CK-HK211 Q8):
-      // while (arr[min(step, n) - 1] < x) { prev = step; step += m; }
       while (prev < n) {
         const checkIdx = Math.min(step, n) - 1;
         comparisons++;
         if (a[checkIdx] < x) {
-          steps.push({ lo: prev, hi: checkIdx, probe: checkIdx, comparisons, hit: false, desc: `Nhảy khối ${blockIdx} (\`[${prev}..${checkIdx}]\`): \`a[${checkIdx}] = ${a[checkIdx]} < ${x}\` (so sánh #${comparisons}) → nhảy tiếp sang khối ${blockIdx + 1}.` });
+          steps.push({ lo: prev, hi: checkIdx, probe: checkIdx, blockSize: m, comparisons, hit: false, formula: `Pha 1 (Nhảy khối m=${m}): a[${checkIdx}]=${a[checkIdx]} < ${x} → nhảy tiếp khối ${blockIdx + 1}`, desc: `Nhảy khối ${blockIdx} (\`[${prev}..${checkIdx}]\`): \`a[${checkIdx}] = ${a[checkIdx]} < ${x}\` (so sánh #${comparisons}) → nhảy tiếp sang khối ${blockIdx + 1}.` });
           prev = step;
           step += m;
           blockIdx++;
           if (prev >= n) break;
         } else {
-          steps.push({ lo: prev, hi: checkIdx, probe: checkIdx, comparisons, hit: false, desc: `Dừng nhảy tại khối **${blockIdx}** (bắt đầu index \`${prev}\`, giá trị \`${a[prev]}\`): \`a[${checkIdx}] = ${a[checkIdx]} ≥ ${x}\` (so sánh #${comparisons}) → dò tuyến tính trong khối.` });
+          steps.push({ lo: prev, hi: checkIdx, probe: checkIdx, blockSize: m, comparisons, hit: false, formula: `Pha 1 DỪNG tại Khối ${blockIdx} [${prev}..${checkIdx}]: a[${checkIdx}]=${a[checkIdx]} ≥ ${x} → sang Pha 2 dò tuyến tính`, desc: `Dừng nhảy tại khối **${blockIdx}** (bắt đầu index \`${prev}\`, giá trị \`${a[prev]}\`): \`a[${checkIdx}] = ${a[checkIdx]} ≥ ${x}\` (so sánh #${comparisons}) → dò tuyến tính trong khối.` });
           break;
         }
       }
-      // Linear scan: while (arr[prev] < x) prev++; if (arr[prev] == x) return prev;
       if (prev < n) {
         const end = Math.min(step, n);
         while (prev < end) {
           comparisons++;
           if (a[prev] < x) {
-            steps.push({ lo: prev, hi: end - 1, probe: prev, comparisons, hit: false, desc: `Dò tuyến tính khối ${blockIdx}: \`a[${prev}] = ${a[prev]} < ${x}\` (so sánh #${comparisons}) → tăng \`prev\`.` });
+            steps.push({ lo: prev, hi: end - 1, probe: prev, blockSize: m, comparisons, hit: false, formula: `Pha 2 (Dò tuyến tính khối ${blockIdx}): a[${prev}]=${a[prev]} < ${x} → prev++`, desc: `Dò tuyến tính khối ${blockIdx}: \`a[${prev}] = ${a[prev]} < ${x}\` (so sánh #${comparisons}) → tăng \`prev\`.` });
             prev++;
           } else {
-            steps.push({ lo: prev, hi: end - 1, probe: prev, comparisons, hit: false, desc: `Dừng vòng \`while (a[prev] < x)\` tại \`prev = ${prev}\` vì \`a[${prev}] = ${a[prev]} ≥ ${x}\` (so sánh #${comparisons}).` });
+            steps.push({ lo: prev, hi: end - 1, probe: prev, blockSize: m, comparisons, hit: false, formula: `Pha 2 Dừng while: a[${prev}]=${a[prev]} ≥ ${x}`, desc: `Dừng vòng \`while (a[prev] < x)\` tại \`prev = ${prev}\` vì \`a[${prev}] = ${a[prev]} ≥ ${x}\` (so sánh #${comparisons}).` });
             break;
           }
         }
@@ -402,9 +545,9 @@
           comparisons++;
           if (a[prev] === x) {
             foundIdx = prev;
-            steps.push({ lo: prev, hi: end - 1, probe: prev, comparisons, hit: true, desc: `Kiểm tra cuối \`if (a[${prev}] == ${x})\`: **ĐÚNG!** Tìm thấy tại index \`${prev}\` sau tổng cộng **${comparisons}** phép so sánh!` });
+            steps.push({ lo: prev, hi: end - 1, probe: prev, blockSize: m, comparisons, hit: true, formula: `✓ Tìm thấy a[${prev}] == ${x} sau ${comparisons} phép so sánh!`, desc: `Kiểm tra cuối \`if (a[${prev}] == ${x})\`: **ĐÚNG!** Tìm thấy tại index \`${prev}\` sau tổng cộng **${comparisons}** phép so sánh!` });
           } else {
-            steps.push({ lo: prev, hi: end - 1, probe: prev, comparisons, hit: false, warn: true, desc: `Kiểm tra cuối \`if (a[${prev}] == ${x})\`: **SAI** (\`${a[prev]} ≠ ${x}\`) → Không tìm thấy (tổng ${comparisons} so sánh).` });
+            steps.push({ lo: prev, hi: end - 1, probe: prev, blockSize: m, comparisons, hit: false, warn: true, formula: `✗ a[${prev}]=${a[prev]} ≠ ${x} → Không tìm thấy`, desc: `Kiểm tra cuối \`if (a[${prev}] == ${x})\`: **SAI** (\`${a[prev]} ≠ ${x}\`) → Không tìm thấy (tổng ${comparisons} so sánh).` });
           }
         }
       }
@@ -415,27 +558,28 @@
           comparisons++;
           const hit = a[lo] === x;
           if (hit) foundIdx = lo;
-          steps.push({ lo, hi, probe: lo, comparisons, hit, desc: `\`lo == hi == ${lo}\`: \`a[${lo}] = ${a[lo]}\` ${hit ? '⇒ **TÌM THẤY!**' : '⇒ Không thấy.'}` });
+          steps.push({ lo, hi, probe: lo, comparisons, hit, formula: `lo == hi == ${lo} → a[${lo}] = ${a[lo]}`, desc: `\`lo == hi == ${lo}\`: \`a[${lo}] = ${a[lo]}\` ${hit ? '⇒ **TÌM THẤY!**' : '⇒ Không thấy.'}` });
           break;
         }
         const pos = lo + Math.floor(((x - a[lo]) * (hi - lo)) / (a[hi] - a[lo]));
+        const fml = `pos = ${lo} + ⌊(${x} − ${a[lo]}) × (${hi} − ${lo}) / (${a[hi]} − ${a[lo]})⌋ = ${pos}  →  a[${pos}] = ${a[pos]}`;
         comparisons++;
         if (a[pos] === x) {
           foundIdx = pos;
           steps.push({
-            lo, hi, probe: pos, comparisons, hit: true,
+            lo, hi, probe: pos, comparisons, hit: true, formula: fml + ` == ${x} ✓`,
             desc: `Bước ${comparisons}: \`pos = ${lo} + ⌊(${x}−${a[lo]})×(${hi}−${lo})/(${a[hi]}−${a[lo]})⌋ = ${pos}\` → \`a[${pos}] = ${a[pos]} == ${x}\` ⇒ **TÌM THẤY sau ${comparisons} lần dò!**`
           });
           break;
         } else if (a[pos] < x) {
           steps.push({
-            lo, hi, probe: pos, comparisons, hit: false,
+            lo, hi, probe: pos, comparisons, hit: false, formula: fml + ` < ${x} ⇒ lo = ${pos + 1}`,
             desc: `Bước ${comparisons}: \`pos = ${lo} + ⌊(${x}−${a[lo]})×(${hi}−${lo})/(${a[hi]}−${a[lo]})⌋ = ${pos}\` → \`a[${pos}] = ${a[pos]} < ${x}\` ⇒ cập nhật \`lo = ${pos + 1}\`.`
           });
           lo = pos + 1;
         } else {
           steps.push({
-            lo, hi, probe: pos, comparisons, hit: false,
+            lo, hi, probe: pos, comparisons, hit: false, formula: fml + ` > ${x} ⇒ hi = ${pos - 1}`,
             desc: `Bước ${comparisons}: \`pos = ${lo} + ⌊(${x}−${a[lo]})×(${hi}−${lo})/(${a[hi]}−${a[lo]})⌋ = ${pos}\` → \`a[${pos}] = ${a[pos]} > ${x}\` ⇒ cập nhật \`hi = ${pos - 1}\`.`
           });
           hi = pos - 1;
@@ -460,10 +604,10 @@
     const fnType = cfg.hashFn || 'mod';
     const a = Number(cfg.a ?? 3);
     const b = Number(cfg.b ?? 1);
-    const method = cfg.method || 'linear'; // 'chaining' | 'linear' | 'quadratic' | 'double'
+    const method = cfg.method || 'linear';
     const c1 = Number(cfg.c1 ?? 1);
     const c2 = Number(cfg.c2 ?? 0);
-    const b0 = Number(cfg.b0 ?? 0); // extra constant when i>0 (like CK-HK221 Q2: h(k) + 2*i + 1)
+    const b0 = Number(cfg.b0 ?? 0);
     const h2Type = cfg.h2Type || '1_plus_mod';
     const R = Math.max(2, parseInt(cfg.r2 ?? cfg.c2 ?? 7, 10) || 7);
     const keys = parseNumbers(cfg.keys);
@@ -483,6 +627,13 @@
       return ((k % M) + M) % M;
     }
 
+    function h1Expr(k, val) {
+      if (fnType === 'linear-ab') return `h₁(${k}) = (${a}×${k} + ${b}) mod ${M} = ${val}`;
+      if (fnType === 'mult') return `h₁(${k}) = ⌊${M} × frac(${k}×A)⌋ = ${val}`;
+      if (fnType === 'rot') return `h₁(${k}) = rot(${k}) mod ${M} = ${val}`;
+      return `h₁(${k}) = ${k} mod ${M} = ${val}`;
+    }
+
     function h2(k) {
       if (h2Type === 'raw_mod') {
         const v = ((k % R) + R) % R;
@@ -497,7 +648,6 @@
       if (i === 0) return base;
       if (method === 'linear') return (((base + c1 * i) % M) + M) % M;
       if (method === 'quadratic') {
-        // When b0 != 0 (like CK-HK221 Q2: p(k, i) = h(k) + 2*i + 1 applied starting at i=0 on collision)
         const pIdx = b0 !== 0 ? (i - 1) : i;
         return (((base + c1 * pIdx + c2 * pIdx * pIdx + b0) % M) + M) % M;
       }
@@ -522,6 +672,7 @@
           placedIdx: idx,
           probes: [idx],
           collided,
+          formula: `${h1Expr(k, idx)}  →  ${collided ? `⚡ Đụng độ: nối vào chuỗi [${idx}]` : `✓ Đặt vào khe [${idx}]`}`,
           buckets: buckets.map(arr => [...arr]),
           desc: `Chèn \`${k}\`: \`h(${k}) = ${idx}\`${collided ? ` — **Đụng độ!** Nối vào danh sách liên kết ở khe \`${idx}\` (độ dài = ${buckets[idx].length}).` : ` → Đặt vào khe \`${idx}\`.`}`
         });
@@ -531,8 +682,7 @@
       return { M, method, fnType, totalCollisions, buckets, maxLen, singleSlots, loadFactor: keys.length / M, steps };
     }
 
-    // Open Addressing
-    const table = Array(M).fill(null); // null = empty, 'DEL' = tombstone
+    const table = Array(M).fill(null);
     const placements = {};
     for (const k of keys) {
       const base = h1(k);
@@ -551,7 +701,9 @@
         }
       }
       const collided = probes.length > 1;
-      const h2Info = method === 'double' ? `, \`h₂(${k}) = ${h2(k)}\`` : '';
+      const h2Val = method === 'double' ? h2(k) : null;
+      const h2Info = method === 'double' ? `, \`h₂(${k}) = ${h2Val}\`` : '';
+      const chainFormula = probes.map((p, i) => `i=${i}→[${p}]${p === placed ? '✓' : '⚡'}`).join('  ');
       steps.push({
         op: `INSERT ${k}`,
         key: k,
@@ -559,6 +711,7 @@
         placedIdx: placed,
         probes,
         collided,
+        formula: `${h1Expr(k, base)}${h2Val !== null ? ` · h₂(${k}) = ${h2Val}` : ''}  |  ${chainFormula}`,
         table: [...table],
         warn: placed === -1,
         desc: placed >= 0
@@ -567,7 +720,6 @@
       });
     }
 
-    // Optional deletions (e.g. CK 182 F2: delete 12 with linear probing tombstone/shift!)
     for (const dk of delKeys) {
       const base = h1(dk);
       const probes = [];
@@ -587,6 +739,7 @@
           placedIdx: foundAt,
           probes,
           collided: false,
+          formula: `Xóa ${dk}: ${h1Expr(dk, base)} → tìm tại [${foundAt}] → đánh dấu DEL (Tombstone)`,
           table: [...table],
           desc: `Xóa khóa \`${dk}\` tại ô **\`${foundAt}\`**: Đánh dấu **Tombstone (\`DEL\`)** (hoặc dịch/rehash các khóa phía sau trong cụm để không làm đứt mạch tìm kiếm Linear Probing!).`
         });

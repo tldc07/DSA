@@ -332,17 +332,26 @@
           <div id="cx-rec-svg" class="mt-2"></div>
           ${res.formula ? `<div class="callout callout-emerald mt-2">${fmtMd(`**Công thức kiểm chứng:** ${res.formula}`)}</div>` : ''}
         `;
-        VR.renderRecursionTreeSVG($('cx-rec-svg'), res);
-        appBridge.renderWalkthroughBox(wtEl, {
-          title: `Truy vết Call Stack (${preset.fn})`,
-          subtitle: `${res.totalCalls} lời gọi`,
-          steps: (res.steps || []).slice(0, 40).map((st, idx) => ({
-            title: `${idx + 1}. ${st.title}`,
-            badge: st.badge || '',
-            tone: idx === 0 ? 'active' : '',
-            body: st.body
-          }))
-        });
+        let recStepIdx = 0;
+        const recSteps = (res.steps || []).slice(0, 60);
+        const renderRecStep = () => {
+          const curSt = recSteps[recStepIdx] || {};
+          const stackIds = (curSt.callStack || []).map(f => f.id).filter(id => id !== undefined);
+          VR.renderRecursionTreeSVG($('cx-rec-svg'), res, { activeNodeId: curSt.activeNodeId, stackIds });
+          appBridge.renderWalkthroughBox(wtEl, {
+            title: `Truy vết Call Stack (${preset.fn})`,
+            subtitle: `Bước ${recStepIdx + 1}/${Math.max(1, recSteps.length)} · ${res.totalCalls} lời gọi`,
+            onStepClick: (i) => { recStepIdx = i; renderRecStep(); },
+            steps: recSteps.map((st, idx) => ({
+              title: `${idx + 1}. ${st.title}`,
+              badge: idx === recStepIdx ? 'Đang xem' : (st.badge || ''),
+              badgeCls: idx === recStepIdx ? 'badge-emerald' : 'badge-cyan',
+              tone: idx === recStepIdx ? 'active' : '',
+              body: st.body
+            }))
+          });
+        };
+        renderRecStep();
         lastSummary = `Đệ quy ${preset.fn}(n=${nVal}, k=${kVal}): kết quả=${res.result}, tổng lời gọi=${res.totalCalls}, độ sâu=${res.maxDepth}, Big-O=${res.complexity}.`;
       } else if (mode === 'loop') {
         const lp = CL.LOOP_PRESETS[activeLoopKey] || CL.LOOP_PRESETS.halving_nested;
@@ -510,7 +519,14 @@
     const st = sim.steps[stepIdx] || sim.steps[0];
     if (!st) return '';
     if (mode === 'infix-postfix') {
+      const tks = sim.tokens || [];
+      const tapeHtml = tks.length ? `
+        <div class="expr-token-tape">
+          <span class="text-muted text-sm fw-700">Đầu vào:</span>
+          ${tks.map((tk, i) => `<span class="expr-tk-chip ${i === stepIdx ? 'is-cur' : (i < stepIdx ? 'is-done' : '')}">${esc(tk)}</span>`).join('')}
+        </div>` : '';
       return `
+        ${tapeHtml}
         <div class="callout" style="margin-top:0">
           <div class="text-sm"><strong>Token đang đọc:</strong> <span class="badge badge-amber mono">${esc(st.token)}</span> · <strong>Output hiện tại:</strong> <code class="mono" style="color:var(--emerald)">${esc((st.output || []).join(' ') || '—')}</code></div>
         </div>
@@ -525,7 +541,15 @@
         <div class="callout callout-emerald mt-2">${fmtMd(`**Hậu tố cuối cùng:** \`${sim.postfix}\` (viết liền: \`${sim.postfixCompact}\`) · Max Stack tổng = **${sim.maxStackTotal}**, Max toán tử = **${sim.maxStackOps}**`)}</div>`;
     }
     if (mode === 'eval-prefix') {
+      const seq = (sim.steps || []).map(x => x.token);
+      const isPref = sim.mode === 'prefix';
+      const tapeHtml = seq.length ? `
+        <div class="expr-token-tape">
+          <span class="text-muted text-sm fw-700">${isPref ? 'Quét PHẢI→TRÁI:' : 'Quét TRÁI→PHẢI:'}</span>
+          ${seq.map((tk, i) => `<span class="expr-tk-chip ${i === stepIdx ? 'is-cur' : (i < stepIdx ? 'is-done' : '')}">${esc(tk)}</span>`).join('')}
+        </div>` : '';
       return `
+        ${tapeHtml}
         <div class="callout" style="margin-top:0">
           <div class="text-sm"><strong>Chế độ:</strong> <span class="badge badge-cyan">${esc((sim.mode || 'auto').toUpperCase())}</span> · <strong>Token:</strong> <span class="badge badge-amber mono">${esc(st.token)}</span></div>
         </div>
@@ -567,18 +591,48 @@
         </div>
         <div class="callout mt-2 text-sm mono">front = <strong>${st.front}</strong> · rear = <strong>${st.rear}</strong> · count = <strong>${st.count}</strong> / ${sim.size}</div>`;
     }
-    // linked-list
+    // linked-list (with full pointer tags, reverse arrows, cut/bypass & code tracer!)
     const list = st.list || [];
     const hl = new Set(st.hl || []);
+    const ptrs = st.ptrs || {};
+    const revEnd = typeof st.reversedEnd === 'number' ? st.reversedEnd : -2;
+    const isRevPhase = st.phase === 'reverse' && revEnd >= -1;
+    const tagCls = (t) => {
+      const s = String(t).toLowerCase();
+      if (s.includes('dup')) return 'is-dup';
+      if (s.includes('prev')) return 'is-prev';
+      if (s.includes('nxt')) return 'is-nxt';
+      if (s.includes('cur')) return 'is-cur';
+      return 'is-head';
+    };
+    const renderTags = (idx) => {
+      const arr = ptrs[idx] || [];
+      if (!arr.length) return '<span class="ll-ptr-tags is-empty">&nbsp;</span>';
+      return `<span class="ll-ptr-tags">${arr.map(t => `<span class="ll-tag ${tagCls(t)}">${esc(t)}</span>`).join('')}</span>`;
+    };
+    const leftNull = isRevPhase
+      ? `<div class="ll-slot">${renderTags(-1)}<span class="badge">NULL</span></div><span class="ll-arrow ${revEnd >= 0 ? 'is-rev' : 'is-cut'}">${revEnd >= 0 ? '←' : ' '}</span>`
+      : `<div class="ll-slot"><span class="ll-ptr-tags is-empty">&nbsp;</span><span class="badge badge-cyan">HEAD</span></div><span class="ll-arrow">→</span>`;
+    const bodyNodes = list.map((v, i) => {
+      const isDel = st.deletedIdx === i;
+      const isRevNode = isRevPhase && i <= revEnd;
+      const cls = isDel ? 'is-del' : (isRevNode ? 'hl-warn' : (hl.has(i) ? 'hl' : ''));
+      const nodeBox = `<div class="ll-slot">${renderTags(i)}<span class="ll-node ${cls}"><span class="ll-data">${esc(v)}</span><span class="ll-ptr">${isRevNode ? '←prev' : (isDel ? 'del!' : 'next')}</span></span></div>`;
+      if (i === list.length - 1) return nodeBox;
+      let arrow = '<span class="ll-arrow">→</span>';
+      if (st.bypassAfter === i) arrow = '<span class="ll-arrow is-bypass" title="Nối tắt bỏ qua nút trùng">⤵</span>';
+      else if (st.brokenAfter === i) arrow = '<span class="ll-arrow is-cut" title="Liên kết cũ đã bị cắt">✂</span>';
+      else if (isRevPhase && i < revEnd) arrow = '<span class="ll-arrow is-rev" title="Mũi tên đã lật ngược sang trái">←</span>';
+      return nodeBox + arrow;
+    }).join('');
+    const rightNull = `<span class="ll-arrow">${isRevPhase && revEnd === list.length - 1 ? '✂' : '→'}</span><div class="ll-slot">${renderTags(list.length)}<span class="badge">NULL</span></div>`;
+    const codeTracer = st.codeLines
+      ? `<div class="teach-code-tracer mt-2"><div class="teach-code-tracer-head">💻 Dòng C++ đang thực thi</div><div class="teach-code-tracer-body">${st.codeLines.map((ln, idx) => `<div class="teach-ct-line ${idx === st.codeLine ? 'is-cur' : ''}"><span class="teach-ct-num">${idx === st.codeLine ? '▶' : (idx + 1)}</span><span>${esc(ln)}</span></div>`).join('')}</div></div>`
+      : '';
     return `
       <div class="text-sm fw-700 mb-2">Trạng thái Danh sách Liên kết (<code>${list.length}</code> nút):</div>
-      <div class="ll-row">
-        <span class="badge badge-cyan">HEAD</span><span>→</span>
-        ${list.length
-          ? list.map((v, i) => `<span class="ll-node ${hl.has(i) ? 'is-hl' : ''}">${esc(v)}</span><span>→</span>`).join('')
-          : ''}
-        <span class="badge">NULL</span>
-      </div>`;
+      <div class="ll-row ll-ptr-row">${leftNull}${bodyNodes}${rightNull}</div>
+      ${codeTracer}`;
   }
 
   function initLinearLab() {
@@ -614,8 +668,8 @@
         mode: 'circular-queue', input: 'deq, deq, enq 5, enq 2, enq 6', param: '6;2;5;3,5,1,8'
       },
       ll_reverse_dedup: {
-        name: 'Lab HK203/241 — Linked List: addTail, reduceDuplicate & reverse',
-        mode: 'linked-list', input: 'addtail 1, addtail 2, addtail 2, addtail 3, addtail 4, addtail 4, dedup, reverse', param: ''
+        name: 'Lab HK203/241 — Linked List: reduceDuplicate & reverseList từng con trỏ',
+        mode: 'linked-list', input: 'init 1 2 2 3 4 4, dedup, reverse', param: ''
       }
     };
 

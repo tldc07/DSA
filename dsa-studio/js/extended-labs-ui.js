@@ -119,7 +119,7 @@
           info: res.info,
           steps: res.error
             ? [{ op: 'LỖI', tree: null, highlight: [], desc: res.error }]
-            : (res.steps || []).map((s, i) => ({ op: `Bước ${i + 1}`, tree: res.root, highlight: s.key ? [s.key] : [], desc: s.desc || s }))
+            : (res.steps || [])
         };
         if (!sim.steps.length) sim.steps.push({ op: 'HOÀN TẤT', tree: res.root, highlight: [], desc: 'Đã khôi phục cây từ PreOrder + InOrder.' });
       } else if (m === 'in-post') {
@@ -129,7 +129,7 @@
           info: res.info,
           steps: res.error
             ? [{ op: 'LỖI', tree: null, highlight: [], desc: res.error }]
-            : (res.steps || []).map((s, i) => ({ op: `Bước ${i + 1}`, tree: res.root, highlight: s.key ? [s.key] : [], desc: s.desc || s }))
+            : (res.steps || [])
         };
         if (!sim.steps.length) sim.steps.push({ op: 'HOÀN TẤT', tree: res.root, highlight: [], desc: 'Đã khôi phục cây từ InOrder + PostOrder.' });
       } else if (m === 'post-bst') {
@@ -139,7 +139,7 @@
           info: res.info,
           steps: res.error
             ? [{ op: 'LỖI', tree: null, highlight: [], desc: res.error }]
-            : [{ op: 'POST-BST', tree: res.root, highlight: res.root ? [res.root.key] : [], desc: `Khôi phục BST từ PostOrder: gốc là phần tử cuối \`${res.root ? res.root.key : 'NULL'}\`, tách nửa nhỏ hơn làm cây con trái và lớn hơn làm cây con phải.` }]
+            : (res.steps && res.steps.length ? res.steps : [{ op: 'POST-BST', tree: res.root, highlight: res.root ? [res.root.key] : [], desc: `Khôi phục BST từ PostOrder.` }])
         };
       } else {
         const root = TE.parseBracketTree($('bst-bracket-input').value);
@@ -169,8 +169,8 @@
         { label: 'Kiểm tra BST / AVL', val: `${curInfo.isBST ? 'BST ✓' : 'Không BST'} · ${curInfo.isAVL ? 'AVL ✓' : 'Lệch'}`, cls: curInfo.isBST ? 'emerald' : 'rose' }
       ]);
 
-      VR.renderBinaryTreeSVG($('bst-svg-container'), cur.tree, { highlight: cur.highlight || [], showBF: false });
-      if ($('bst-traversals-box')) $('bst-traversals-box').innerHTML = renderTreeSummaryHTML(curInfo);
+      VR.renderBinaryTreeSVG($('bst-svg-container'), cur.tree, VR.treeStepOpts(cur, { showBF: false }));
+      if ($('bst-traversals-box')) $('bst-traversals-box').innerHTML = VR.renderReconstructSplitHTML(cur) + renderTreeSummaryHTML(curInfo);
 
       if (global.AppBridge) {
         global.AppBridge.renderWalkthroughBox($('bst-walkthrough'), {
@@ -332,7 +332,7 @@
         { label: 'Tổng lá / L1 / L2', val: `${curInfo.leafSum} / ${curInfo.levelSums[1] || 0} / ${curInfo.levelSums[2] || 0}`, cls: 'amber' }
       ]);
 
-      VR.renderBinaryTreeSVG($('avls-svg-container'), cur.tree, { highlight: cur.highlight || [], showBF: isAVL });
+      VR.renderBinaryTreeSVG($('avls-svg-container'), cur.tree, VR.treeStepOpts(cur, { showBF: isAVL, showHeight: isAVL }));
       if ($('avls-summary-box')) $('avls-summary-box').innerHTML = renderTreeSummaryHTML(curInfo);
 
       if (global.AppBridge) {
@@ -465,7 +465,7 @@
         { label: `Nút có tổng ∈ [${rMin}, ${rMax}]`, val: `${rangeNodes.length} nút`, cls: 'amber' }
       ]);
 
-      VR.renderBTreeSVG($('bt-svg-container'), cur.tree, { highlight: cur.highlight || [] });
+      VR.renderBTreeSVG($('bt-svg-container'), cur.tree, VR.btreeStepOpts(cur));
       if ($('bt-summary-box')) {
         const rangeList = rangeNodes.length
           ? rangeNodes.map(nd => `<code>[${nd.keys.join(', ')}]</code> (Σ=${nd.sum})`).join(' · ')
@@ -749,8 +749,14 @@
           </table>
         </div>`);
     }
-    if (cur && cur.queue) {
-      parts.push(`<div class="text-sm mt-2"><strong>Queue / Stack hiện tại:</strong> <code class="mono">[${esc(cur.queue.join(', '))}]</code></div>`);
+    if (cur && cur.dsuSets && cur.dsuSets.length) {
+      parts.push(`<div class="text-sm mt-2"><strong>Các thành phần DSU (Union-Find):</strong> <code class="mono">${esc(cur.dsuSets.join('  '))}</code></div>`);
+    }
+    if (cur && cur.cutCandidates && cur.cutCandidates.length) {
+      parts.push(`<div class="text-sm mt-2"><strong>Cạnh ứng viên lát cắt Prim:</strong> <code class="mono">${esc(cur.cutCandidates.slice(0, 7).map(e => `(${e.u},${e.v}:${e.w})`).join(' · '))}</code></div>`);
+    }
+    if (cur && cur.auxLabel && cur.auxData) {
+      parts.push(`<div class="text-sm mt-2"><strong>${esc(cur.auxLabel)}:</strong> <code class="mono">[${esc(cur.auxData.join(', '))}]</code></div>`);
     }
     return parts.length ? `<div class="callout" style="margin-top:0">${parts.join('')}</div>` : '';
   }
@@ -894,7 +900,7 @@
           root: res.root,
           steps: res.error
             ? [{ op: 'LỖI', tree: null, highlight: [], desc: res.error }]
-            : [{ op: rt.toUpperCase(), tree: res.root, highlight: res.root ? [res.root.key] : [], desc: `Khôi phục cây theo **${rt.toUpperCase()}**.` }]
+            : (res.steps && res.steps.length ? res.steps : [{ op: rt.toUpperCase(), tree: res.root, highlight: res.root ? [res.root.key] : [], desc: `Khôi phục cây theo **${rt.toUpperCase()}**.` }])
         };
       } else if (state.submode === 'bracket' || state.bracket) {
         const root = TE.parseBracketTree(state.bracket || '67(51(47(44,N),56(N,63)),71(69,82(73,86)))');
@@ -922,10 +928,11 @@
           <span class="badge badge-emerald">N=${info.nodeCount} · H=${info.height} · Σlá=${info.leafSum}</span>
         </div>
         <div class="dsa-svg-stage mb-2" id="${prefix}-svg"></div>
+        ${VR.renderReconstructSplitHTML(cur)}
         <div class="callout" style="margin:8px 0">${fmtMd(`**${cur.op}:** ${cur.desc}`)}</div>
         ${renderTreeSummaryHTML(info)}
       `;
-      VR.renderBinaryTreeSVG($(`${prefix}-svg`), cur.tree, { highlight: cur.highlight || [] });
+      VR.renderBinaryTreeSVG($(`${prefix}-svg`), cur.tree, VR.treeStepOpts(cur));
       $(`${prefix}-prev`)?.addEventListener('click', () => { if (state.stepIdx > 0) { state.stepIdx--; rerender(); } });
       $(`${prefix}-next`)?.addEventListener('click', () => { if (state.stepIdx < maxIdx) { state.stepIdx++; rerender(); } });
       state._lastSummary = `BST/Tree (Bước ${state.stepIdx + 1}/${sim.steps.length}): N=${info.nodeCount}, H=${info.height}, NLR=[${info.nlr.join(' ')}], LNR=[${info.lnr.join(' ')}], LRN=[${info.lrn.join(' ')}], LeafSum=${info.leafSum}. ${cur.desc}`;
@@ -958,7 +965,7 @@
         <div class="callout ${cur.rotation ? 'callout-emerald' : ''}" style="margin:8px 0">${fmtMd(`**${cur.op}:** ${cur.desc}`)}</div>
         ${renderTreeSummaryHTML(info)}
       `;
-      VR.renderBinaryTreeSVG($(`${prefix}-svg`), cur.tree, { highlight: cur.highlight || [], showBF: isAVL });
+      VR.renderBinaryTreeSVG($(`${prefix}-svg`), cur.tree, VR.treeStepOpts(cur, { showBF: isAVL, showHeight: isAVL }));
       $(`${prefix}-prev`)?.addEventListener('click', () => { if (state.stepIdx > 0) { state.stepIdx--; rerender(); } });
       $(`${prefix}-next`)?.addEventListener('click', () => { if (state.stepIdx < maxIdx) { state.stepIdx++; rerender(); } });
       state._lastSummary = `${isAVL ? 'AVL' : 'Splay'} (Bước ${state.stepIdx + 1}/${sim.steps.length}): N=${info.nodeCount}, H=${info.height}, NLR=[${info.nlr.join(' ')}], LevelSums=[${info.levelSums.join(', ')}], LeafSum=${info.leafSum}. ${cur.op}: ${cur.desc}`;
@@ -970,7 +977,7 @@
       const order = Number(state.order) || 3;
       const rMin = state.rMin ?? state.rangeMin ?? 10;
       const rMax = state.rMax ?? state.rangeMax ?? 30;
-      const sim = TE.simulateBTree(order, state.insert || '3,7,9,23,45,1,5,14,25', state.del || '', rMin, rMax);
+      const sim = TE.simulateBTree(order, state.insert ?? '3,7,9,23,45,1,5,14,25', state.del || '', rMin, rMax, state.init || '');
       const maxIdx = Math.max(0, sim.steps.length - 1);
       if (state.stepIdx === undefined || state.stepIdx === null) state.stepIdx = 0;
       state.stepIdx = Math.max(0, Math.min(maxIdx, state.stepIdx));
@@ -995,7 +1002,7 @@
           <div class="text-sm mt-1"><strong>Nút có tổng ∈ [${rMin}, ${rMax}] (${rangeNodes.length}):</strong> ${rangeNodes.map(n => `<code>[${n.keys.join(',')}]</code>(${n.sum})`).join(' · ') || '—'}</div>
         </div>
       `;
-      VR.renderBTreeSVG($(`${prefix}-svg`), cur.tree, { highlight: cur.highlight || [] });
+      VR.renderBTreeSVG($(`${prefix}-svg`), cur.tree, VR.btreeStepOpts(cur));
       $(`${prefix}-prev`)?.addEventListener('click', () => { if (state.stepIdx > 0) { state.stepIdx--; rerender(); } });
       $(`${prefix}-next`)?.addEventListener('click', () => { if (state.stepIdx < maxIdx) { state.stepIdx++; rerender(); } });
       state._lastSummary = `B-Tree m=${sim.order} (Bước ${state.stepIdx + 1}/${sim.steps.length}): h=${info.height}, ${info.nodeCount} nút, gốc=[${rKeys.join(',')}], lá=[${(info.leafKeys || []).join(',')}]. ${cur.desc}`;

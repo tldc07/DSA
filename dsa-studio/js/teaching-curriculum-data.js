@@ -1133,6 +1133,10 @@
           ],
           simWatch: 'Bấm từng bước chèn **AVL `[2, 8, 12, 3, 4]`** bên phải (CK231 Q37): bạn sẽ thấy **2 phép xoay RR liên tiếp** — lần 1 tại `2` khi chèn `12`, lần 2 tại `2` khi chèn `4` → cho ra đúng PreOrder `8 3 2 4 12`!',
           simConfig: { mode: 'avl', ops: '2, 8, 12, 3, 4', stepIdx: 0, title: 'Chèn AVL [2, 8, 12, 3, 4] (2 phép xoay đơn RR) · CK231 Q37' },
+          altSimConfigs: [
+            { label: '↺ Xoay đơn RR (CK231 Q37)', cfg: { mode: 'avl', ops: '2, 8, 12, 3, 4', stepIdx: 0, title: 'Chèn AVL [2, 8, 12, 3, 4] (2 phép xoay đơn RR) · CK231 Q37' } },
+            { label: '↻ Xoay đơn LL (kèm T3 dời cha)', cfg: { mode: 'avl', ops: '50, 30, 70, 20, 40, 10', stepIdx: 0, title: 'Chèn AVL [50, 30, 70, 20, 40, 10] — Xoay phải LL & xem T3 (40) dời cha!' } }
+          ],
           checkpoint: {
             q: 'Trong `rotateLeft(x)`, sau khi đổi con trỏ xong, nút nào phải được gọi `updateHeight()` trước: `x` hay `y`? Tại sao?',
             a: 'Phải gọi **`updateHeight(x)` trước**! Vì sau xoay, `x` trở thành con của `y`, nên chiều cao mới của `y` phụ thuộc vào chiều cao mới của `x`!'
@@ -1174,8 +1178,12 @@
           codeNotes: [
             { tag: 'Hàm rebalance()', text: 'Gom cả 4 ca `LL/RR/LR/RL` vào duy nhất 1 hàm `rebalance(u)` dùng `getBF(u->left)` và `getBF(u->right)` giúp tái sử dụng **y hệt** cho cả `insertAVL` lẫn `deleteAVL`!' }
           ],
-          simWatch: 'Chạy từng bước **CK201 Q13** (`2, 1, 4, 5, 9, 3, 6, 7`) ở bên phải: đặc biệt chú ý lúc chèn **`3`** (gây xoay kép **RL** tại `2`) và chèn **`7`** (gây xoay kép **LR** tại `9`)!',
-          simConfig: { mode: 'avl', ops: '2, 1, 4, 5, 9, 3, 6, 7', stepIdx: 0, title: 'Chèn AVL [2, 1, 4, 5, 9, 3, 6, 7] (xoay RR, RL & LR) · CK201 Q13' },
+          simWatch: 'Chạy từng bước **CK201 Q13** (`2, 1, 4, 5, 9, 3, 6, 7`) ở bên phải: quan sát mũi tên xoay cong ngay trên trục — chèn **`9`** gây **`RR`** tại `4`, chèn **`3`** gây xoay kép **`RL`** 2 bước tại `2`, chèn **`6`** gây xoay kép **`RL`** 2 bước tại `5`! Hoặc bấm tab **Xoay kép LR** để xem dáng gấp `<`!',
+          simConfig: { mode: 'avl', ops: '2, 1, 4, 5, 9, 3, 6, 7', stepIdx: 0, title: 'Chèn AVL [2, 1, 4, 5, 9, 3, 6, 7] (xoay RR & 2× RL) · CK201 Q13' },
+          altSimConfigs: [
+            { label: '🌀 CK201 Q13 (RR & RL)', cfg: { mode: 'avl', ops: '2, 1, 4, 5, 9, 3, 6, 7', stepIdx: 0, title: 'Chèn AVL [2, 1, 4, 5, 9, 3, 6, 7] (xoay RR & 2× RL) · CK201 Q13' } },
+            { label: '↩️ Xoay kép LR (gấp <)', cfg: { mode: 'avl', ops: '30, 10, 20, 5, 15, 18', stepIdx: 0, title: 'Xoay kép LR trên AVL [30, 10, 20, 5, 15, 18] (Bước ① duỗi LL → ② xoay Phải)' } }
+          ],
           checkpoint: {
             q: 'Trên cây AVL, nút `71` có `BF = -2` và con phải `82` có `BF = +1`. Đây là trường hợp nào và thứ tự xoay ra sao?',
             a: 'Đây là trường hợp **RL (Left of Right)** (`CK211 Q4 & Q6`): bước 1 **xoay PHẢI tại `82`**, bước 2 **xoay TRÁI tại `71`**!'
@@ -1259,8 +1267,9 @@
           simWatch: 'Chạy từng bước **CK201 Q10** (`7, 15, 6, 16, 9, 11, 4`) ở bên phải: quan sát mỗi khóa vừa chèn bay vèo lên gốc qua các phép `Zag`, `Zig-Zag`, `Zig-Zig` — cuối cùng chiều cao đúng **`H = 5`** (chuẩn 1-based HCMUT; `depth = 4` theo số cạnh)!',
           simConfig: { mode: 'splay', ops: '7, 15, 6, 16, 9, 11, 4', stepIdx: 0, title: 'Splay Tree chèn [7, 15, 6, 16, 9, 11, 4] (H=5, 1-based) · CK201 Q10' },
           altSimConfigs: [
-            { label: '🌀 Splay Insert (CK201)', cfg: { mode: 'splay', ops: '7, 15, 6, 16, 9, 11, 4', stepIdx: 0, title: 'Splay Tree chèn [7, 15, 6, 16, 9, 11, 4] · CK201 Q10' } },
-            { label: '✂️ Top-Down Delete (Quiz)', cfg: { mode: 'splay', ops: '15,10,20,8,12,17,25,S:13', del: '15', splayMode: 'top-down', stepIdx: 0, title: 'Splay Search không thấy & Top-Down Delete' } }
+            { label: '🌀 Splay Insert (CK201 Q10)', cfg: { mode: 'splay', ops: '7, 15, 6, 16, 9, 11, 4', stepIdx: 0, title: 'Splay Tree chèn [7, 15, 6, 16, 9, 11, 4] (Zig / Zag / Zig-Zig / Zig-Zag) · CK201 Q10' } },
+            { label: '✂️ Search trượt & Top-Down Delete', cfg: { mode: 'splay', init: '15(10(8,12),20(17,25))', ops: 'S:13', del: '15', splayMode: 'top-down', stepIdx: 0, title: 'Splay Search 13 (404 → Splay 12) & Top-Down Delete 15 (Tách L | R)' } },
+            { label: '✂️ Bottom-Up Delete (HCMUT)', cfg: { mode: 'splay', init: '30(20(10,25),40(35,50))', ops: '', del: '30', splayMode: 'bottom-up', stepIdx: 0, title: 'Splay Bottom-Up Delete 30 (Thay Max-Left 25 → Splay cha 20)' } }
           ],
           checkpoint: {
             q: 'Tìm kiếm khóa `13` (KHÔNG tồn tại) trên cây Splay, nút nào sẽ bị splay lên gốc?',
@@ -1371,8 +1380,12 @@
           codeNotes: [
             { tag: 'Dòng 10–12', text: 'Nếu tách nút nội (không phải lá), đừng quên tách luôn mảng con trỏ `children` sang nút anh em bên phải tương ứng!' }
           ],
-          simWatch: 'Bấm từng bước chèn 18 khóa **`[3, 7, 9, 23, 45, 1, ...]` vào B-Tree `m = 5`** bên phải (CK201 Q15): chú ý các bước có nhãn màu vàng **`SPLIT`** — thấy ngay nút tràn 5 khóa tách đôi đẩy khóa giữa lên gốc (`9`, rồi `24`, rồi `14` lên làm gốc tầng 0)!',
-          simConfig: { mode: 'btree', order: 5, insert: '3,7,9,23,45,1,5,14,25,24,13,11,8,19,4,31,35,56', del: '', rMin: 10, rMax: 30, stepIdx: 4, title: 'B-Tree m=5, chèn 18 khóa [3, 7, 9, 23, 45, ...] — theo dõi SPLIT · CK201 Q15' },
+          simWatch: 'Bấm từng bước chèn vào **B-Tree** bên phải: mỗi khi nút chạm ngưỡng tràn **`m` khóa**, hệ thống sẽ dừng ở khung **TRÀN (viền đỏ nét đứt + mũi tên `↑` chỉ trung vị)** rồi mới tách thành 2 nửa và đẩy trung vị lên Cha!',
+          simConfig: { mode: 'btree', order: 5, insert: '3,7,9,23,45,1,5,14,25,24,13,11,8,19,4,31,35,56', del: '', rMin: 10, rMax: 30, stepIdx: 0, title: 'B-Tree m=5, chèn 18 khóa [3, 7, 9, 23, 45, ...] — theo dõi TRÀN & SPLIT · CK201 Q15' },
+          altSimConfigs: [
+            { label: '📝 CK201 Q15 (m=5)', cfg: { mode: 'btree', order: 5, insert: '3,7,9,23,45,1,5,14,25,24,13,11,8,19,4,31,35,56', del: '', rMin: 10, rMax: 30, stepIdx: 0, title: 'B-Tree m=5, chèn 18 khóa — theo dõi TRÀN & SPLIT · CK201 Q15' } },
+            { label: '⚡ Split nhanh (m=3)', cfg: { mode: 'btree', order: 3, insert: '10,20,30,40,50,60,70', del: '', rMin: 10, rMax: 50, stepIdx: 0, title: 'B-Tree m=3 chèn [10..70] — Split dây chuyền lên gốc!' } }
+          ],
           checkpoint: {
             q: 'Khi chèn vào B-Tree `m = 3` (tối đa 2 khóa/nút) đang có 1 nút gốc `[10, 20]`, ta chèn thêm `30`. Nút gốc mới và 2 lá mới là gì?',
             a: 'Tạm có `[10, 20, 30]` (tràn 3 khóa) ⇒ đẩy trung vị **`20`** lên làm gốc mới; lá trái là **`[10]`**, lá phải là **`[30]`**!'
@@ -1410,11 +1423,11 @@
           codeNotes: [
             { tag: 'Tại sao qua Cha?', text: 'Nếu chuyển thẳng khóa từ anh em sang mà không đi qua khóa phân cách ở Cha, thứ tự bất biến `Left < Sep < Right` sẽ bị vi phạm ngay lập tức!' }
           ],
-          simWatch: 'Chạy **Quiz B-Tree Q9 (`m = 3`, xóa `3` và `12`)** ở bên phải: bấm tới 2 bước cuối cùng để xem trực tiếp cơ chế **Borrow** và **Merge** tái cấu trúc tầng lá!',
-          simConfig: { mode: 'btree', order: 3, insert: '1,2,3,4,5,6,7,8,9,10,11,12', del: '3, 12', rMin: 5, rMax: 20, stepIdx: 11, title: 'B-Tree m=3 với khóa [1..12]: xóa 3 và 12 (Borrow/Merge) · Quiz Q9' },
+          simWatch: 'Cây B-Tree `m = 3` đã dựng sẵn ngay ở Bước 1! Bấm **Sau ▶** từng bước để xem trực tiếp: **Thay Max-Left Predecessor → Trạng thái THIẾU (Underflow `[∅]`) → Mượn qua Cầu Cha (Borrow) / Hợp nhất (Merge) & Hạ gốc**!',
+          simConfig: { mode: 'btree', order: 3, init: '50,62,70,77,79,85,90,40,30,65', insert: '', del: '62, 77, 79', rMin: 50, rMax: 150, stepIdx: 0, title: 'B-Tree m=3 (dựng sẵn 10 khóa): xóa 62 (Borrow), 77 (Merge), 79 (Hạ gốc!)' },
           altSimConfigs: [
-            { label: '✂️ Xóa 3, 12 (Quiz Q9)', cfg: { mode: 'btree', order: 3, insert: '1,2,3,4,5,6,7,8,9,10,11,12', del: '3, 12', rMin: 5, rMax: 20, stepIdx: 11, title: 'B-Tree m=3 [1..12]: xóa 3 và 12 (Borrow/Merge) · Quiz Q9' } },
-            { label: '✂️ Xóa 62, 77, 79 (m=3)', cfg: { mode: 'btree', order: 3, insert: '50,62,70,77,79,85,90,40,30,65', del: '62, 77, 79', rMin: 50, rMax: 150, stepIdx: 9, title: 'Xóa chuỗi khóa gây Merge liên hoàn' } }
+            { label: '✂️ Xóa 62, 77, 79 (Đủ Borrow + Merge + Hạ gốc)', cfg: { mode: 'btree', order: 3, init: '50,62,70,77,79,85,90,40,30,65', insert: '', del: '62, 77, 79', rMin: 50, rMax: 150, stepIdx: 0, title: 'B-Tree m=3: xóa 62 (Borrow), 77 (Merge), 79 (Merge lan & Hạ gốc!)' } },
+            { label: '✂️ Xóa 3, 12 (Quiz Q9)', cfg: { mode: 'btree', order: 3, init: '1,2,3,4,5,6,7,8,9,10,11,12', insert: '', del: '3, 12', rMin: 5, rMax: 20, stepIdx: 0, title: 'B-Tree m=3 [1..12]: xóa 3 (Merge dây chuyền) và 12 · Quiz Q9' } }
           ],
           checkpoint: {
             q: 'Trong B-Tree, nút gốc có thể giảm chiều cao đi 1 khi nào?',
@@ -1443,7 +1456,7 @@
             { tag: 'CK201 Q15', text: 'Nhớ cộng tổng các khóa trên **từng nút** (cả nút gốc, nút nội lẫn nút lá) rồi kiểm tra có nằm trong `[10, 30]` hay không!' }
           ],
           simWatch: 'Xem hộp tóm tắt bên dưới sơ đồ B-Tree **`m = 4`** bên phải: công cụ tự tính tổng từng nút, liệt kê khóa ở gốc, khóa tầng lá và kiểm chứng giới hạn $m^h - 1$.',
-          simConfig: { mode: 'btree', order: 4, insert: '10,20,30,40,50,60,70,80,90,100,15,25,35', del: '30, 60', rMin: 30, rMax: 100, title: 'B-Tree m=4 chèn [10..100, 15, 25, 35], xóa 30 & 60' },
+          simConfig: { mode: 'btree', order: 4, insert: '10,20,30,40,50,60,70,80,90,100,15,25,35', del: '30, 60', rMin: 30, rMax: 100, stepIdx: 0, title: 'B-Tree m=4 chèn [10..100, 15, 25, 35], xóa 30 & 60' },
           checkpoint: {
             q: 'Trong 4 loại cây (BST, AVL, Splay, B-Tree), loại cây nào có **mọi nút lá chắc chắn nằm trên cùng một mức**?',
             a: '**B-Tree**! (AVL chỉ đảm bảo chênh lệch chiều cao các cây con $\\le 1$, nên các lá có thể nằm ở nhiều mức khác nhau!)'
